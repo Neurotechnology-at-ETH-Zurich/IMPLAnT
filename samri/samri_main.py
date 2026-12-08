@@ -19,7 +19,6 @@ import shutil
 import signal
 import subprocess
 import threading
-from subprocess import call
 import samri.data_fetcher as data_fetcher
 import sys
 import glob
@@ -152,16 +151,42 @@ def _warn_incomplete_scans(raw_base):
 
 
 from paths_config import _base_dir, _exe_dir, _paths, save_paths
-from mrid_utils.atlas_registry import ATLASES, DEFAULT_ATLAS
+from mrid_utils.atlas_registry import ATLASES, DEFAULT_ATLAS, get_atlas_file_path, record_registration_atlas
+from mrid_utils import atlas_switch
 
-# SAMRI registration always runs against WHS specifically, never whatever
-# atlas happens to be _paths['active_atlas'] -- that key is a same-session,
-# visualization-only override for the live in-view atlas switchers in
-# trajectory planning / the ephys 3D view (see mrid_utils/atlas_switch.py);
-# it must never silently steer an actual registration run onto e.g. the
-# microscopic whs_sd_swc_female_rat atlas, whose annotation/reference files
-# aren't meant to be used as SAMRI's registration target.
-_WHS_ATLAS_FILES = ATLASES[DEFAULT_ATLAS]['files']
+
+def _atlas_entry_for(samri_input):
+    """SAMRI registration runs against whichever atlas/species was
+    explicitly chosen in comboBox_samriSpecies (SAMRI_InputDock.get_values,
+    threaded through samri_input['atlas_id']) -- never whatever atlas
+    happens to be _paths['active_atlas'], which is a same-session,
+    visualization-only override for the live in-view atlas switchers in
+    trajectory planning / the ephys 3D view (see mrid_utils/atlas_switch.py)
+    and must never silently steer an actual registration run onto e.g. the
+    microscopic whs_sd_swc_female_rat atlas, whose annotation/reference
+    files aren't meant to be used as a registration target. Falls back to
+    DEFAULT_ATLAS (WHS) for callers/older saved sessions with no atlas_id
+    key at all. Returns the full registry entry (not just ['files']) since
+    resolving an actual path also needs entry['subfolder'] -- see
+    get_atlas_file_path."""
+    return ATLASES[samri_input.get('atlas_id', DEFAULT_ATLAS)]
+
+
+def _registration_template_and_mask(atlas_entry, atlas_folder):
+    """(template_path, mask_path) to actually register against -- atlases
+    with a separate, coarser registration_template/registration_mask pair
+    (e.g. mouse_dsurqe's 200um pair vs. its 40um atlas_template/atlas_mask,
+    see mrid_utils/atlas_registry.py) use that; every other atlas (no such
+    split) falls back to its plain atlas_template/atlas_mask, same as
+    before. Uses get_atlas_file_path (not a bare os.path.join(atlas_folder,
+    filename)) so this also works for an atlas whose files live under a
+    subfolder of atlas_folder."""
+    files = atlas_entry['files']
+    template_key = 'registration_template' if 'registration_template' in files else 'atlas_template'
+    mask_key = 'registration_mask' if 'registration_mask' in files else 'atlas_mask'
+    template = get_atlas_file_path(atlas_folder, atlas_entry, template_key)
+    mask = get_atlas_file_path(atlas_folder, atlas_entry, mask_key)
+    return template, mask
 
 def _resolve_ants_bin(raw):
     if os.path.isabs(raw):
@@ -219,7 +244,9 @@ def _do_bruker2bids(samri_input):
     os.makedirs(samri_reg_dir, exist_ok=True)
 
     bids_base = samri_reg_dir
-    call(['rm','-rf',raw_base+'/.DS_Store'])
+    ds_store = os.path.join(raw_base, '.DS_Store')
+    if os.path.exists(ds_store):
+        os.remove(ds_store)
     #call(['chmod', '-R', 'u+rwX', raw_base]) # every new file is writeable
 
     try:
@@ -294,10 +321,9 @@ def _do_biascorrection(bids_base, animal_id, samri_input):
             if filename.split("ses-")[-1] != samri_input['working_session'][0]:
                 sessions.append(filename.split("ses-")[-1])
 
-    atlas = os.path.join(samri_input['atlas_folder'], _WHS_ATLAS_FILES['atlas_template'])
-    atlas_mask = []
-    if samri_input['atlas_mask']:
-        atlas_mask = os.path.join(samri_input['atlas_folder'], _WHS_ATLAS_FILES['atlas_mask'])
+    atlas_entry = _atlas_entry_for(samri_input)
+    atlas, full_atlas_mask = _registration_template_and_mask(atlas_entry, samri_input['atlas_folder'])
+    atlas_mask = full_atlas_mask if samri_input['atlas_mask'] else []
 
     filepath = biascorrect_only(bids_base=bids_base+'/bids',
         template=atlas,
@@ -347,10 +373,9 @@ def _do_registration(bids_base, animal_id, samri_input):
     if samri_input['moving_mask']:
         moving_img_mask_path = samri_input['moving_img_mask_name']
 
-    atlas = os.path.join(samri_input['atlas_folder'], _WHS_ATLAS_FILES['atlas_template'])
-    atlas_mask = []
-    if samri_input['atlas_mask']:
-        atlas_mask = os.path.join(samri_input['atlas_folder'], _WHS_ATLAS_FILES['atlas_mask'])
+    atlas_entry = _atlas_entry_for(samri_input)
+    atlas, full_atlas_mask = _registration_template_and_mask(atlas_entry, samri_input['atlas_folder'])
+    atlas_mask = full_atlas_mask if samri_input['atlas_mask'] else []
 
     if register:
         filepath = structural(
@@ -372,7 +397,15 @@ def _do_registration(bids_base, animal_id, samri_input):
 
 
         #copy h5 file to registration folder
-        fixedImg = sitk.ReadImage(os.path.join(samri_input['atlas_folder'], _WHS_ATLAS_FILES['atlas_volume']))
+        # Deliberately the fine-resolution atlas_volume (labels grid), NOT
+        # the (possibly coarser) registration_template used just above for
+        # the actual ANTs registration -- see mrid_utils/atlas_registry.py's
+        # mouse_dsurqe entry: its 40um and 200um files were confirmed to
+        # share an identical physical origin/orientation, so applying the
+        # transform (fit at 200um) onto this finer 40um grid is exactly what
+        # produces geometrically correct, higher-precision channel-to-region
+        # mapping downstream.
+        fixedImg = sitk.ReadImage(get_atlas_file_path(samri_input['atlas_folder'], atlas_entry, 'atlas_volume'))
         # actually call ResampleData.resampling25um (file_handling/resample_data.py)
         # instead of reimplementing it -- it only needs a LoadMRI-shaped
         # object exposing .volumes[index].file_path/.raw_DICOMOrient and
@@ -408,6 +441,11 @@ def _do_registration(bids_base, animal_id, samri_input):
             f"{folder}/moving_img_resampled25um-indeces.npy",
         )
         shutil.copy(transformPath, f"{folder}/output_Composite.h5")
+        # Records which atlas this correspondence/transform was actually
+        # built against, so every later consumer (trajectory planning,
+        # electrode localization) can detect a mismatched atlas/species
+        # selection loudly and specifically -- see check_registration_atlas.
+        record_registration_atlas(folder, samri_input.get('atlas_id', DEFAULT_ATLAS))
 
 
     return filepath
@@ -556,6 +594,10 @@ class InitSAMRI:
         return result.get('filepath')
 
     def start_registration(self,samri_input,on_progress=None,cancel_token=None):
+        # Stashed for visualize_results below (called later, after this
+        # returns, with no samri_input of its own) so it shows the same
+        # atlas/species this subject was actually just registered against.
+        self.atlas_id = samri_input.get('atlas_id', DEFAULT_ATLAS)
         payload = dict(samri_input, _bids_base=self.bids_base, _animal_id=self.animal_id)
         result = _run_worker_subprocess('register', payload, on_progress=on_progress,
                                          cancel_token=cancel_token)
@@ -566,7 +608,8 @@ class InitSAMRI:
 
         MW.ui.stackedWidget_3d.setVisible(False)
 
-        path_main = os.path.join(_paths['atlas_folder'], _WHS_ATLAS_FILES['atlas_volume'])
+        atlas_id = getattr(self, 'atlas_id', DEFAULT_ATLAS)
+        path_main = get_atlas_file_path(_paths['atlas_folder'], ATLASES[atlas_id], 'atlas_volume')
         MW.restart_gui(path_main, full_restart=False,label_file=True,data_view='coronal')
         MW.ui.dockWidget_ephys.setVisible(False)
         MW.ui.textEdit_SAMRI_reg.setVisible(True)
@@ -721,6 +764,14 @@ class SAMRI_InputDock:
 
         self.ui.comboBox_tasks.addItems(["coronal", "sagittal", "axial"])
 
+        # Explicit per-screen atlas/species choice (see mrid_utils/atlas_
+        # switch.py's module docstring) -- SAMRI registers this session
+        # against whatever's picked here, not whatever the live-
+        # visualization "active atlas" happens to be (see samri_main.py's
+        # _atlas_entry_for/get_values below).
+        for atlas_id, entry in ATLASES.items():
+            self.ui.comboBox_samriSpecies.addItem(entry['display_name'], userData=atlas_id)
+
         #fill spinbox
         self.ui.spinBox_num_threads.setValue(6) #int(os.cpu_count()-7)) #25
         self.ui.spinBox_num_threads.setRange(1, 8) #29
@@ -819,6 +870,10 @@ class SAMRI_InputDock:
         samri_input["moving_mask"]=         use_moving_mask
         samri_input["atlas_mask"]=          self.ui.checkBox_atlasmask.isChecked()
         samri_input["biascorrection"]=      biascorrection
+        samri_input["atlas_id"]=            self.ui.comboBox_samriSpecies.currentData()
+
+        if not atlas_switch.ensure_atlas_files_available(samri_input["atlas_id"], self.MW):
+            return
 
         self.MW.start_registration(samri_input)
 

@@ -173,14 +173,19 @@ cp paths_config.example.json paths_config.json
 
 ### Atlas
 
-IMPLAnT can register and plan against either of two atlases:
+IMPLAnT can register and plan against any of these atlases:
 
 | Atlas | What it is | Source |
 |-------|------------|--------|
 | **WHS SD rat (MRI/DTI)** *(default)* | The bundled Waxholm Space atlas described above | Downloaded once, as above |
 | **WHS-aligned SWC female rat (microscopy)** | A higher-resolution microscopy atlas, resampled onto the same WHS coordinate grid | Fetched automatically via [BrainGlobe](https://brainglobe.info/) the first time you select it |
+| **DSURQE mouse** | The [Dorr-Steadman-Ullmann-Richards-Qiu-Egan](https://www.mouseimaging.ca) mouse atlas — 40µm template/labels for display and channel-to-region mapping, plus a 200µm pair used specifically as the SAMRI registration target | Fetched automatically (one ~600MB download) from the [mouse-brain-templates](https://github.com/IBT-FMI/mouse-brain-templates_generator) package the first time you select it |
 
-Switch between them via **File → Atlas…**, or live from the dropdown on the Trajectory Planning screen itself. The first time you select the microscopy atlas, IMPLAnT downloads and converts it automatically (a one-time step, same idea as the initial WHS atlas download); every switch after that is instant.
+Switch the *live-visualization* atlas via **File → Atlas…**, or from the dropdown on the Trajectory Planning / ephys 3D screens. The first time you select a non-default atlas, IMPLAnT downloads and converts it automatically (a one-time step); every switch after that is instant.
+
+For actual analysis (SAMRI registration, trajectory-planning region overlay, electrode channel-to-region mapping), each of those three screens has its **own** explicit atlas/species selector — pick the same one consistently for a given subject, since these are separate, per-subject choices rather than a single global setting (this is deliberate: a live-visualization toggle must never silently change a saved registration result).
+
+> **Mouse users:** the DSURQE atlas's bregma voxel coordinate is verified (its NIfTI origin is deliberately set to Paxinos bregma by the [mouse-brain-templates_generator](https://github.com/IBT-FMI/mouse-brain-templates_generator/blob/master/code/dsurqec.sh) pipeline itself). Lambda is **estimated**, not atlas-measured — its anteroposterior position is derived from a published, strain- and age-matched bregma-lambda distance (~4.80mm, C57BL/6J, [Knight & Jang 2026, bioRxiv preprint, not yet peer-reviewed](https://doi.org/10.64898/2026.04.24.720718)), but its dorsoventral (height) offset is assumed equal to bregma's rather than independently measured. See `mrid_utils/atlas_registry.py`'s `mouse_dsurqe` entry for the full derivation and caveats.
 
 [![Atlas switching](Icons/Github/Atlas_Switch.png)](Icons/Github/videos/Atlas_Switch_Demo.mp4)
 *(click the screenshot for a recorded demo of switching atlases)*
@@ -244,7 +249,7 @@ your-session/
 IMPLAnT follows a four-stage workflow:
 
 **1. Pre-surgical planning**
-1. Open *File → Start SAMRI process* to register the subject MRI to the WHS atlas. Registration time depends on image resolution and the *Num Threads* setting — typically a few hours on a modern workstation with multiple threads.
+1. Open *File → Start SAMRI process* to register the subject MRI to an atlas — pick the species/atlas from the *Atlas / Species* dropdown on this screen (see [Atlas](#atlas); defaults to WHS rat). Registration time depends on image resolution and the *Num Threads* setting — typically a few hours on a modern workstation with multiple threads.
 
    ![SAMRI registration setup](Icons/Github/samri_dock.png)
 2. Optionally, use *Create Moving Mask* to manually segment a brain mask before registration, which improves accuracy. The mask is saved as `filename-mask.nii.gz`.

@@ -1,5 +1,5 @@
 # This Python file uses the following encoding: utf-8
-from mrid_utils import handlers, gauss_aux, warper, chmap, atlas_registry
+from mrid_utils import handlers, gauss_aux, warper, chmap, atlas_registry, atlas_switch
 import numpy as np
 import pandas as pd
 import nibabel as nib
@@ -29,7 +29,9 @@ from gui_utils.busy_worker import BusyWorker, show_worker_error
 
 
 def process_in_parallel(args):
-    mrid, mrid_dict, sessionpath, atlas, atlaslabelsdf, dwi_path,t2s_path,mask_path,fixed_coordinates_path, moving_coordinates_path, channel_separation, total_ch,chMap_file,channel_depths_um = args
+    (mrid, mrid_dict, sessionpath, atlas, atlaslabelsdf, dwi_path,t2s_path,mask_path,fixed_coordinates_path,
+     moving_coordinates_path, channel_separation, total_ch,chMap_file,channel_depths_um,
+     ca1_region_name) = args
 
     mrid = mrid.lower()
     savepath = os.path.join(sessionpath, 'analysed',mrid)
@@ -67,7 +69,8 @@ def process_in_parallel(args):
         channel_separation,
         total_ch,
         chMap_file,
-        channel_depths_um=channel_depths_um
+        channel_depths_um=channel_depths_um,
+        ca1_region_name=ca1_region_name,
     )
 
     return fitted_points,regionNames,regionNumbers,df,barcode_r,barcode_d, mrid,CA1,dwi1Dsignal,pyrChIdx,chMap,atlasCoordinates_pkl,bundle_fit_converged
@@ -161,7 +164,9 @@ class ElectrodeLoc:
             if result is None:
                 on_done(None)
                 return
-            pklfile_path,atlas,atlaslabelsdf,dwi_path,t2s_path,mask_path,moving_coordinates_path, fixed_coordinates_path,channel_separation,total_ch,chMap_file,channel_depths_um = result
+            (pklfile_path,atlas,atlaslabelsdf,dwi_path,t2s_path,mask_path,moving_coordinates_path,
+             fixed_coordinates_path,channel_separation,total_ch,chMap_file,channel_depths_um,
+             ca1_region_name) = result
 
             # buttons_gui_time_series closed its own overlay before this, to keep the
             # geometry dock clickable -- raise a fresh one now that the
@@ -199,7 +204,8 @@ class ElectrodeLoc:
                     (mrid, mrid_dict, self.sessionpath, atlas, atlaslabelsdf,
                      dwi_path,t2s_path,mask_path,fixed_coordinates_path, moving_coordinates_path,
                      channel_separation, total_ch[i] if total_ch is not None else None,chMap_file,
-                     channel_depths_um.get(mrid) if channel_depths_um else None)
+                     channel_depths_um.get(mrid) if channel_depths_um else None,
+                     ca1_region_name)
                     for i, mrid in enumerate(roi_names)
                 ]
 
@@ -866,20 +872,38 @@ class ElectrodeLoc:
             on_done(None)
             return
 
-        pklfile, mode, channel_separation, total_ch, moving_coordinates_path, fixed_coordinates_path, chMap_file = dlg.get_values()
-        # Channel-to-region mapping is always built against WHS specifically,
-        # never whatever _paths['active_atlas'] happens to be -- same pin as
-        # samri/samri_main.py and trajectory_planning/registration_mri.py (a
-        # global, switchable atlas must never leak into a persistent,
-        # per-subject analysis result).
-        whs_atlas = atlas_registry.ATLASES[atlas_registry.DEFAULT_ATLAS]
-        whs_files = whs_atlas['files']
-        self.atlas_path=os.path.join(_paths['atlas_folder'], whs_files['atlas_volume'])
+        (pklfile, mode, channel_separation, total_ch, moving_coordinates_path,
+         fixed_coordinates_path, chMap_file, atlas_id) = dlg.get_values()
+        # Channel-to-region mapping is built against whichever atlas/species
+        # was explicitly chosen in ChannelVariablesInput's own combobox
+        # above, never whatever _paths['active_atlas'] happens to be -- same
+        # pattern as samri/samri_main.py and trajectory_planning/
+        # registration_mri.py (a global, switchable atlas must never leak
+        # into a persistent, per-subject analysis result). This must match
+        # whichever atlas the subject was actually registered against
+        # (SAMRI tab) -- the fixed/moving correspondence files being loaded
+        # here were computed against that registration, not against
+        # whatever's picked in this dialog.
+        chosen_atlas = atlas_registry.ATLASES[atlas_id]
+        # Fails loudly and specifically if this session was actually SAMRI-
+        # registered against a different atlas than atlas_id -- must run
+        # before channel_mapper.map_channels_to_atlas (via chmap.main, see
+        # below) indexes the atlas array using fixed_coordinates. That
+        # function has its own array-bounds guard too, but this is the
+        # direct check (not an inference from array shapes, which can't
+        # always catch a mismatch -- see check_registration_atlas's own
+        # docstring), and fails before any file is even read.
+        atlas_registry.check_registration_atlas(os.path.dirname(fixed_coordinates_path), atlas_id)
+        # get_atlas_file_path (not a bare os.path.join(atlas_folder,
+        # filename)) -- this atlas may keep its files under a subfolder of
+        # atlas_folder (e.g. mouse_dsurqe), which a plain join silently
+        # ignores.
+        self.atlas_path=atlas_registry.get_atlas_file_path(_paths['atlas_folder'], chosen_atlas, 'atlas_volume')
         nii_atlas=nib.load(self.atlas_path)
         atlas=np.asanyarray(nii_atlas.dataobj)
 
-        labels_path=os.path.join(_paths['atlas_folder'], whs_files['atlas_labels'])
-        if whs_atlas['label_format'] == 'whs_legacy':
+        labels_path=atlas_registry.get_atlas_file_path(_paths['atlas_folder'], chosen_atlas, 'atlas_labels')
+        if chosen_atlas['label_format'] == 'whs_legacy':
             atlaslabelsdf=handlers.read_whs_labels(labels_path)
         else:
             itk_labels = handlers.read_itk_snap_labels(labels_path)
@@ -891,24 +915,34 @@ class ElectrodeLoc:
         # None here, rather than a path to a nonexistent file, so downstream
         # consumers (channel_mapper.map_channels_to_atlas) can skip the
         # DWI-marker step gracefully.
-        dwi_path=os.path.join(_paths['atlas_folder'], whs_files['atlas_dwi']) if whs_atlas['has_dwi'] else None
-        t2s_path=os.path.join(_paths['atlas_folder'], whs_files['atlas_template'])
-        mask_path=os.path.join(_paths['atlas_folder'], whs_files['atlas_mask'])
-        # kept for show_atlas_3d, which displays this same WHS template
-        # once results are shown -- always WHS specifically, same pin as
-        # self.atlas_path above (never _paths['active_atlas'])
+        dwi_path=atlas_registry.get_atlas_file_path(_paths['atlas_folder'], chosen_atlas, 'atlas_dwi') if chosen_atlas['has_dwi'] else None
+        t2s_path=atlas_registry.get_atlas_file_path(_paths['atlas_folder'], chosen_atlas, 'atlas_template')
+        mask_path=atlas_registry.get_atlas_file_path(_paths['atlas_folder'], chosen_atlas, 'atlas_mask')
+        # kept for show_atlas_3d, which displays this same template once
+        # results are shown -- always the chosen atlas specifically, same
+        # pin as self.atlas_path above (never _paths['active_atlas'])
         self.atlas_template_path = t2s_path
+
+        # Threaded through to channel_mapper.map_channels_to_atlas (via
+        # chmap.main) for pyramidal-layer/DWI-marker detection -- same
+        # explicit-choice reasoning as atlas/atlaslabelsdf/dwi_path above;
+        # NOT read from _paths['atlas_ca1_region_name'] down there, which
+        # would silently be the wrong species' CA1 name (and, worse, a
+        # process-pool worker's own freshly-imported _paths always resets
+        # to WHS's regardless of what's active in this GUI process).
+        ca1_region_name = chosen_atlas['ca1_region_name']
 
         if mode == "uniform":
             on_done((pklfile,atlas,atlaslabelsdf,dwi_path,t2s_path,mask_path,
-                      moving_coordinates_path, fixed_coordinates_path,channel_separation, total_ch,chMap_file,None))
+                      moving_coordinates_path, fixed_coordinates_path,channel_separation, total_ch,chMap_file,None,
+                      ca1_region_name))
             return
 
         self._show_geometry_page(roi_names, pklfile,atlas,atlaslabelsdf,dwi_path,t2s_path,mask_path,
-                                  moving_coordinates_path, fixed_coordinates_path,chMap_file, on_done)
+                                  moving_coordinates_path, fixed_coordinates_path,chMap_file, on_done, ca1_region_name)
 
     def _show_geometry_page(self, roi_names, pklfile,atlas,atlaslabelsdf,dwi_path,t2s_path,mask_path,
-                             moving_coordinates_path, fixed_coordinates_path,chMap_file, on_done):
+                             moving_coordinates_path, fixed_coordinates_path,chMap_file, on_done, ca1_region_name):
         """Reparents the real Shank Geometry widget (page_24, inside
         stackedWidget_dfx/page_3D -- the same widget trajectory planning
         uses for its own DXF-bending step) into data_4d_3d -- the top-level
@@ -980,7 +1014,8 @@ class ElectrodeLoc:
                 return
             _restore_dfx_widget()
             on_done((pklfile,atlas,atlaslabelsdf,dwi_path,t2s_path,mask_path,
-                      moving_coordinates_path, fixed_coordinates_path,None,None,chMap_file, depths))
+                      moving_coordinates_path, fixed_coordinates_path,None,None,chMap_file, depths,
+                      ca1_region_name))
 
         ui.pushButton_dfx_ok.clicked.connect(_on_continue)
 
@@ -1033,6 +1068,23 @@ class ChannelVariablesInput(QtWidgets.QDialog):
         file_layout.addWidget(browse_button)
         file_layout.addWidget(save_button)
         main_layout.addLayout(file_layout)
+
+        # Explicit per-screen atlas/species choice (see mrid_utils/atlas_
+        # switch.py's module docstring) -- this subject's channel-to-region
+        # mapping (get_atlas_points below) is built against whatever's
+        # picked here, not whatever the live-visualization "active atlas"
+        # happens to be.
+        species_layout = QtWidgets.QHBoxLayout()
+        species_layout.addWidget(QtWidgets.QLabel("Atlas / species"))
+        self.combo_atlas = QtWidgets.QComboBox()
+        self._atlas_ids = list(atlas_registry.ATLASES.keys())
+        for atlas_id in self._atlas_ids:
+            self.combo_atlas.addItem(atlas_registry.ATLASES[atlas_id]['display_name'])
+        current_id = atlas_registry.get_active_atlas_id(_paths)
+        if current_id in self._atlas_ids:
+            self.combo_atlas.setCurrentIndex(self._atlas_ids.index(current_id))
+        species_layout.addWidget(self.combo_atlas)
+        main_layout.addLayout(species_layout)
 
         main_layout.addWidget(QtWidgets.QLabel("Contact geometry:"))
         self.radio_uniform = QtWidgets.QRadioButton(
@@ -1123,13 +1175,18 @@ class ChannelVariablesInput(QtWidgets.QDialog):
             QtWidgets.QDialogButtonBox.StandardButton.Ok |
             QtWidgets.QDialogButtonBox.StandardButton.Cancel
         )
-        buttons.accepted.connect(self.accept)
+        buttons.accepted.connect(self._validate_and_accept)
         buttons.rejected.connect(self.reject)
         # Add the buttons to the same layout
         button_layout.addWidget(buttons)
         # Add the whole layout to your main layout
         main_layout.addLayout(button_layout)
 
+    def _validate_and_accept(self):
+        atlas_id = self._atlas_ids[self.combo_atlas.currentIndex()]
+        if not atlas_switch.ensure_atlas_files_available(atlas_id, self):
+            return
+        self.accept()
 
     def browse_file_chMap(self):
         """
@@ -1222,8 +1279,10 @@ class ChannelVariablesInput(QtWidgets.QDialog):
         fixed_coordinates = self.file_name_fixed
         pklfile = self.file_name_pkl
         chMap_file = self.file_chMap
+        atlas_id = self._atlas_ids[self.combo_atlas.currentIndex()]
 
-        return pklfile, mode, channel_separation, total_channels, moving_coordinates, fixed_coordinates, chMap_file
+        return (pklfile, mode, channel_separation, total_channels, moving_coordinates,
+                fixed_coordinates, chMap_file, atlas_id)
 
 
 if __name__ == "__main__":

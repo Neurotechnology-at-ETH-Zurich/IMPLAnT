@@ -15,16 +15,18 @@ two screens' own live in-view switchers (trajectory_planning/registration.py's
 TpRegistration.reload_atlas_view and ephys/visualisation3D.py's
 Visualisation3D.reload_atlas_view). Persistent, per-subject pipelines (SAMRI
 registration, the trajectory-planning label overlay, channel-to-region
-mapping) never read _paths['active_atlas'] at all -- they always pin WHS
-directly (see samri/samri_main.py's _WHS_ATLAS_FILES pattern), so a switch
-made here can only ever affect live visualization, never an analysis
-result."""
+mapping) never read _paths['active_atlas'] at all -- each instead gets an
+explicit atlas/species choice of its own (a combobox at that specific entry
+point: SAMRI tab, trajectory planning's FileInput dialog, electrode
+localization's ChannelVariablesInput dialog -- see ensure_atlas_files_
+available below, used by all three), so a switch made here can only ever
+affect live visualization, never an analysis result."""
 import os
 
-from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout
+from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QLabel, QMessageBox, QVBoxLayout
 
 from paths_config import _paths
-from mrid_utils import atlas_fetch, atlas_fetch_brainglobe
+from mrid_utils import atlas_fetch, atlas_fetch_brainglobe, atlas_fetch_dsurqe
 from mrid_utils.atlas_registry import ATLASES, get_active_atlas_id
 
 
@@ -36,6 +38,51 @@ def _file_path(entry, key):
     return os.path.join(entry['subfolder'], filename) if entry['subfolder'] else filename
 
 
+def _warn_if_unverified_stereotaxic(entry, parent_widget):
+    """Stereotaxic reference points are unverified for some atlases (see
+    that entry's own bregma_coords/lambda_coords comment in atlas_registry.
+    py) -- warn loudly and let the user back out, rather than silently
+    proceeding and having bregma/lambda-dependent features (misalignment
+    guide line, stereotaxic coordinate readout) either crash or -- worse --
+    silently use some other atlas' numbers. Returns True to proceed, False
+    to abort. No-op (returns True) once both coordinates are actually set."""
+    if entry['bregma_coords'] is not None and entry['lambda_coords'] is not None:
+        return True
+    proceed = QMessageBox.warning(
+        parent_widget, "Unverified stereotaxic reference",
+        f"{entry['display_name']} has no verified bregma/lambda voxel "
+        "coordinates yet. Bregma/lambda picking, the misalignment "
+        "reference line, and stereotaxic coordinate readouts will be "
+        "unreliable until this is fixed.\n\nProceed anyway?",
+        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        QMessageBox.StandardButton.No,
+    )
+    return proceed == QMessageBox.StandardButton.Yes
+
+
+def ensure_atlas_files_available(atlas_id, parent_widget):
+    """Returns True once atlas_id's files are actually present on disk
+    (fetching/converting them first if needed), WITHOUT touching _paths at
+    all -- the fetch-only half of switch_active_atlas, factored out for
+    callers that pick an atlas explicitly for a specific analysis step
+    (SAMRI tab, trajectory planning's FileInput dialog, electrode
+    localization's ChannelVariablesInput dialog -- see each pin site's own
+    comment) rather than changing the global live-visualization atlas.
+    Returns False if the user declines the stereotaxic warning, cancels, or
+    the fetch fails."""
+    entry = ATLASES[atlas_id]
+    if not _warn_if_unverified_stereotaxic(entry, parent_widget):
+        return False
+    if entry['source'] == 'bundle':
+        return atlas_fetch.ensure_atlas_available(parent_widget)
+    elif entry['source'] == 'brainglobe':
+        return atlas_fetch_brainglobe.ensure_brainglobe_atlas_available(parent_widget, atlas_id)
+    elif entry['source'] == 'dsurqe':
+        return atlas_fetch_dsurqe.ensure_dsurqe_atlas_available(parent_widget)
+    else:
+        raise ValueError(f"Unknown atlas source: {entry['source']!r}")
+
+
 def switch_active_atlas(atlas_id, parent_widget):
     """Returns True once atlas_id's files are available and _paths has been
     repointed to it, IN MEMORY ONLY -- deliberately not save_paths'd to
@@ -45,14 +92,7 @@ def switch_active_atlas(atlas_id, parent_widget):
     fails."""
     entry = ATLASES[atlas_id]
 
-    if entry['source'] == 'bundle':
-        available = atlas_fetch.ensure_atlas_available(parent_widget)
-    elif entry['source'] == 'brainglobe':
-        available = atlas_fetch_brainglobe.ensure_brainglobe_atlas_available(parent_widget, atlas_id)
-    else:
-        raise ValueError(f"Unknown atlas source: {entry['source']!r}")
-
-    if not available:
+    if not ensure_atlas_files_available(atlas_id, parent_widget):
         return False
 
     _paths.update(

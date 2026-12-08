@@ -5,7 +5,6 @@ import matplotlib.pyplot as plt
 from mplwidget import MplWidget
 from scipy.spatial import cKDTree
 import pandas as pd
-from paths_config import _paths
 
 
 def map_electrodes_main(fitted_points, mrid_dict, px_size = 25, channel_separation = 50, total_ch = 64):
@@ -124,7 +123,7 @@ def interpolate_channels(bottom_coord, top_coord, nchannels, offset, channel_sep
     return (ch_coords).astype('int'), unitvec
 
 
-def map_channels_to_atlas(ch_coord, fitted_mrid_points,moving_coordinates, fixed_coordinates, savepath,atlas,atlaslabelsdf,dwi,chMap=[]):
+def map_channels_to_atlas(ch_coord, fitted_mrid_points,moving_coordinates, fixed_coordinates, savepath,atlas,atlaslabelsdf,dwi,chMap=[],ca1_region_name="Cornu ammonis 1"):
     # Coronal slice to be plotted selector
     # temp_y = 0
     # To find the minima, 16bit gray-scale pixels
@@ -139,6 +138,31 @@ def map_channels_to_atlas(ch_coord, fitted_mrid_points,moving_coordinates, fixed
     pyr_coord = None
     pyrLyExists = False
     label_to_region = dict(zip(atlaslabelsdf["Labels"],atlaslabelsdf["Anatomical Regions"]))
+
+    # fixed_coordinates (loaded from SAMRI's own fixed_img-indeces.npy) is
+    # only ever produced by SAMRI's registration step, against whichever
+    # atlas was selected AT THAT TIME -- every value in it is simply an
+    # array position into that atlas' own grid. If the atlas passed in here
+    # (atlas/atlaslabelsdf, chosen fresh in this dialog -- see core/
+    # electrode_localization.py's get_atlas_points) is a different one --
+    # e.g. this session was actually registered against a different atlas/
+    # species -- those positions are meaningless for THIS atlas array:
+    # either a raw IndexError (if atlas happens to be smaller along some
+    # axis) or, worse, silently WRONG channel-to-region assignments with no
+    # error at all (if atlas happens to be at least as large in every
+    # dimension). Check explicitly and fail loudly with an actionable
+    # message either way, rather than risking either of those.
+    fixed_max_xyz = np.asarray(fixed_coordinates).max(axis=0).astype(int)
+    if np.any(fixed_max_xyz >= np.array(atlas.shape)):
+        raise ValueError(
+            "This session's atlas<->MRI correspondence was built against a "
+            f"different atlas grid ({tuple((fixed_max_xyz + 1).tolist())} voxels "
+            f"or larger) than the one currently selected ({tuple(atlas.shape)} "
+            "voxels). The atlas/species picked here must match whichever one "
+            "this subject was actually SAMRI-registered against -- re-run SAMRI "
+            "registration with the matching atlas selected to rebuild the "
+            "correspondence.")
+
     tree = cKDTree(moving_coordinates)
     rows = []
 
@@ -221,7 +245,7 @@ def map_channels_to_atlas(ch_coord, fitted_mrid_points,moving_coordinates, fixed
         if dwi is not None:
             currPixVal = dwi[x, y, z]
             dwi1Dsignal[idx] = currPixVal
-            if anat_region == _paths.get('atlas_ca1_region_name', "Cornu ammonis 1"):
+            if anat_region == ca1_region_name:
                 pyrLyExists = True
                 if currPixVal < minPixVal:
                     minPixVal = currPixVal

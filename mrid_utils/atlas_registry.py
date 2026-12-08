@@ -7,6 +7,7 @@ atlas_fetch.py/atlas_fetch_brainglobe.py's file presence checks) reads its
 constants from whichever entry is active via paths_config._paths, rather
 than from hardcoded literals.
 """
+import os
 
 ATLASES = {
     "whs_sd_rat": {
@@ -69,6 +70,106 @@ ATLASES = {
         # no atlas-specific override was actually needed here.
         "ca1_region_name": "Cornu ammonis 1",
     },
+    "mouse_dsurqe": {
+        "display_name": "DSURQE mouse",
+        "source": "dsurqe",  # mrid_utils/atlas_fetch_dsurqe.py
+        "subfolder": "mouse_dsurqe",
+        "files": {
+            # 40um -- used for visualization, channel-to-region mapping, and
+            # the trajectory-planning label overlay (same role WHS's own
+            # ~39um files play). Converted from the plain, uncompressed
+            # dsurqec_40micron*.nii files inside the mouse-brain-templates
+            # package (see atlas_fetch_dsurqe.py).
+            "atlas_volume": "DSURQE_40micron_labels.nii.gz",
+            "atlas_labels": "DSURQE_40micron_labels.label",
+            "atlas_template": "DSURQE_40micron_average.nii.gz",
+            "atlas_mask": "DSURQE_40micron_mask.nii.gz",
+            # 200um -- the exact dsurqec_200micron.nii/_mask.nii pair
+            # vendored SAMRI's own pipeline already recognizes natively for
+            # template="mouse" (samri/samri/pipelines/utils.py::select_
+            # template). Comes from the SAME mouse-brain-templates tarball
+            # as the 40um files above (not a separate source) -- confirmed
+            # by direct affine comparison that both resolutions share an
+            # identical physical origin/orientation (RAS, origin (-6.27,
+            # -10.60, -7.88) mm, just 0.04mm vs 0.2mm spacing), i.e. they're
+            # on the same physical grid. That's exactly what samri_main.py's
+            # _do_registration/_build_fixed_moving_correspondence needs to
+            # produce geometrically correct channel-to-region mapping when
+            # registering at 200um but mapping onto the finer 40um grid.
+            # Consumed only by the SAMRI-registration pin sites (samri_main.
+            # py, trajectory_planning/registration_mri.py, core/electrode_
+            # localization.py) via entry['files'].get('registration_
+            # template'/'registration_mask', ...) -- every other atlas
+            # (which has no such split) falls back to atlas_template/
+            # atlas_mask there.
+            "registration_template": "dsurqec_200micron.nii.gz",
+            "registration_mask": "dsurqec_200micron_mask.nii.gz",
+        },
+        "has_dwi": False,
+        "label_format": "itk_snap",
+        # BREGMA: verified directly from the mouse-brain-templates_generator
+        # pipeline's own source (code/dsurqec.sh) that produced these exact
+        # files -- it contains, verbatim:
+        #   # Set origin to Paxinos Bregma
+        #   fslorient -setsform 0.04 0 0 -6.27  0 0.04 0 -10.6  0 0 0.04 -7.88  0 0 0 1 dsurqec_40micron.nii
+        # https://github.com/IBT-FMI/mouse-brain-templates_generator/blob/master/code/dsurqec.sh
+        # i.e. the maintainers deliberately set this file's NIfTI physical-
+        # space origin (0,0,0) to bregma -- matches this file's own affine
+        # exactly (confirmed by direct inspection when this atlas was added).
+        # Bregma's voxel index is therefore wherever that affine maps
+        # physical (0,0,0) to: solving phys = 0.04*voxel + translation for
+        # voxel gives (6.27/0.04, 10.6/0.04, 7.88/0.04) = (156.75, 265, 197)
+        # in RAS voxel-index order, rounded to (157, 265, 197). Axis-order
+        # convention cross-checked against WHS's own bregma_coords/
+        # lambda_coords below: both land within 1 voxel of physical R=0 (the
+        # midline, as anatomically expected for both landmarks) under this
+        # same (i,j,k)->(R,A,S) convention, and the resulting WHS bregma-
+        # lambda distance (~8.3mm) matches published adult-rat values.
+        "bregma_coords": [157, 265, 197],
+        # LAMBDA: ESTIMATED, not atlas-measured -- no DSURQE-native lambda
+        # landmark was found anywhere (atlas generation pipeline, DSURQE's
+        # own docs, IBL's DSURQE<->Allen-CCF work, or IBT-FMI's own
+        # StereotaXYZ implant-planning toolkit, which explicitly expects the
+        # user to supply lambda empirically rather than shipping one).
+        # Derived instead from a directly-measured, strain- and age-matched
+        # literature value: Knight & Jang, "Age-related morphological
+        # changes in the C57BL/6J mouse calvaria" (bioRxiv, posted
+        # 2026-04-28, NOT YET PEER-REVIEWED), doi:10.64898/2026.04.24.720718
+        # -- young-adult (2-3mo, matching DSURQE's own 12-week source mice)
+        # C57BL/6J bregma-lambda distance: males 4.803+-0.155mm (n=89),
+        # females 4.805+-0.121mm (n=80), i.e. ~4.80mm regardless of sex.
+        # At this atlas's 0.04mm/voxel: 4.80/0.04 = 120 voxels, posterior
+        # (i.e. subtracted from bregma's AP/j index) along the AP axis:
+        #   R (mediolateral): same as bregma (157) -- solid, not just
+        #     copied for convenience: lambda sits on the midline by
+        #     definition, same as bregma.
+        #   A (anteroposterior): 265 - 120 = 145 -- solid, backed by the
+        #     measured distance above.
+        #   S (dorsoventral): same as bregma (197) -- ASSUMED, not
+        #     measured, and NOT well-justified: cross-checking against
+        #     WHS's own bregma_coords/lambda_coords below (both atlas-
+        #     measured, not estimated) shows its bregma and lambda are
+        #     NOT at the same S index (they differ by ~0.94mm) -- "same
+        #     DV height" is a real stereotaxic LEVELING convention (tilt
+        #     a live animal's head until bregma/lambda both read the same
+        #     manipulator Z), not a claim that they sit at the same height
+        #     in a fixed atlas/average-skull coordinate frame. Revisit if
+        #     a real DSURQE-specific lambda DV measurement ever turns up.
+        "lambda_coords": [157, 145, 197],
+        # Confirmed directly against dsurqe_labels.csv (inside the mouse-
+        # brain-templates package): DSURQE splits CA1 into three sub-layers
+        # (CA1Py = pyramidal, CA1Rad = radiatum, CA10r = oriens) rather than
+        # one umbrella "CA1" region like WHS's "Cornu ammonis 1" -- CA1Py
+        # (the pyramidal cell layer) is the correct analogue for this app's
+        # existing CA1 lookups (ephys/visualisation3D.py's get_last_ca1_
+        # channels etc. are specifically about pyramidal-layer channels; see
+        # e.g. _compute_pyl_from_lfp). atlas_fetch_dsurqe.py's label
+        # converter deliberately gives both hemisphere ids of CA1Py the
+        # SAME name "CA1Py" (no left/right suffix), matching WHS's own
+        # single-name-per-region convention, so this exact-match string
+        # still works regardless of which hemisphere a channel falls in.
+        "ca1_region_name": "CA1Py",
+    },
 }
 
 DEFAULT_ATLAS = "whs_sd_rat"
@@ -76,6 +177,75 @@ DEFAULT_ATLAS = "whs_sd_rat"
 
 def get_active_atlas_id(paths):
     return paths.get("active_atlas", DEFAULT_ATLAS)
+
+
+def get_atlas_file_path(atlas_folder, entry, key):
+    """Full path to entry['files'][key] (e.g. 'atlas_volume', 'atlas_labels',
+    'registration_template', ...) under atlas_folder -- the ONE place this
+    join happens, correctly accounting for entry['subfolder'] when the atlas
+    keeps its converted files in a subdirectory rather than directly in
+    atlas_folder (e.g. mouse_dsurqe, whs_sd_swc_female_rat). Every explicit-
+    atlas call site (SAMRI registration, trajectory-planning label overlay,
+    electrode-localization channel mapping) must use this instead of
+    re-deriving the join inline -- os.path.join(atlas_folder, filename)
+    alone silently 404s for any atlas with a subfolder while happening to
+    work for WHS's own subfolder-less entry, which is exactly how that bug
+    first shipped (each call site re-implemented the join and forgot the
+    subfolder). mrid_utils/atlas_switch.py's own _file_path serves a
+    different purpose (a subfolder-relative path stored into _paths, joined
+    with atlas_folder later by its own readers) and is intentionally
+    separate."""
+    filename = entry['files'][key]
+    return os.path.join(atlas_folder, entry['subfolder'], filename) if entry['subfolder'] \
+        else os.path.join(atlas_folder, filename)
+
+
+_REGISTRATION_ATLAS_MARKER = "atlas_id.txt"
+
+
+def record_registration_atlas(session_registration_dir, atlas_id):
+    """Records which atlas_id a session's registration folder (fixed_img-
+    indeces.npy, output_Composite.h5) was actually built against -- written
+    once, right after a successful SAMRI registration (samri_main.py's
+    _do_registration). Read back by check_registration_atlas so every later
+    consumer of that correspondence/transform data (trajectory planning's
+    label overlay and bregma/lambda picking, electrode localization's
+    channel-to-region mapping) can fail loudly and specifically on a
+    mismatch, instead of either an incidental IndexError or -- worse --
+    silently misinterpreting foreign correspondence data as if it were
+    valid (see check_registration_atlas's own docstring for why an array-
+    bounds check alone can't catch every case of this)."""
+    with open(os.path.join(session_registration_dir, _REGISTRATION_ATLAS_MARKER), 'w') as f:
+        f.write(atlas_id)
+
+
+def check_registration_atlas(session_registration_dir, chosen_atlas_id):
+    """Raises ValueError if this session was actually SAMRI-registered
+    against a DIFFERENT atlas than chosen_atlas_id (see
+    record_registration_atlas). This is the direct, positive answer to "was
+    this session registered against this atlas" -- an array-bounds check on
+    the correspondence data alone (mri_label_overlay.py's and channel_
+    mapper.py's own guards) cannot always catch a mismatch: if the two
+    atlases happen to share the same voxel grid size, indexing "succeeds"
+    with silently WRONG data, no error at all. Call this FIRST, before any
+    such indexing/transform math runs. No-ops (never raises) if no marker
+    file exists at all -- an older session registered before this marker
+    existed, back when WHS was the only atlas anyway."""
+    marker_path = os.path.join(session_registration_dir, _REGISTRATION_ATLAS_MARKER)
+    if not os.path.exists(marker_path):
+        return
+    with open(marker_path) as f:
+        registered_atlas_id = f.read().strip()
+    if registered_atlas_id and registered_atlas_id != chosen_atlas_id:
+        registered_name = ATLASES.get(registered_atlas_id, {}).get('display_name', registered_atlas_id)
+        chosen_name = ATLASES.get(chosen_atlas_id, {}).get('display_name', chosen_atlas_id)
+        raise ValueError(
+            f"This session was actually SAMRI-registered against "
+            f"{registered_name!r}, but {chosen_name!r} is selected here. "
+            "The atlas/species picked at each step must match whichever one "
+            "this subject was actually registered against -- pick "
+            f"{registered_name!r} to match, or re-run SAMRI registration "
+            f"with {chosen_name!r} selected if that's what you actually want.")
 
 
 def get_active_atlas(paths):

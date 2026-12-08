@@ -10,7 +10,7 @@ import pandas as pd
 #def main(mrid, savepath, sessionpath, root, weighted_loss_f="density", bundle_start=0, map_channels_boolean=True, px_size=25):
 
 
-def main(mrid_dict,mrid, savepath, sessionpath,atlas,atlaslabelsdf,dwi,t2s,mask,fixed_coordinates,moving_coordinates,channel_separation, total_ch, chMap_file,weighted_loss_f="density", bundle_start=0, map_channels_boolean=True, px_size=25, channel_depths_um=None):
+def main(mrid_dict,mrid, savepath, sessionpath,atlas,atlaslabelsdf,dwi,t2s,mask,fixed_coordinates,moving_coordinates,channel_separation, total_ch, chMap_file,weighted_loss_f="density", bundle_start=0, map_channels_boolean=True, px_size=25, channel_depths_um=None, ca1_region_name="Cornu ammonis 1"):
     """
     Localizes the electrode channels. Takes input;
     mrid_dict: from pkl file
@@ -62,7 +62,7 @@ def main(mrid_dict,mrid, savepath, sessionpath,atlas,atlaslabelsdf,dwi,t2s,mask,
             #extract chMap from file
             chMap = []
 
-        dwi1Dsignal,regionNames,regionNumbers,CA1,pyrChIdx,atlasCoordinates_pkl = channel_mapper.map_channels_to_atlas(ch_coords, fitted_points, moving_coordinates, fixed_coordinates, savepath,atlas,atlaslabelsdf,dwi) #,chMap)
+        dwi1Dsignal,regionNames,regionNumbers,CA1,pyrChIdx,atlasCoordinates_pkl = channel_mapper.map_channels_to_atlas(ch_coords, fitted_points, moving_coordinates, fixed_coordinates, savepath,atlas,atlaslabelsdf,dwi,ca1_region_name=ca1_region_name) #,chMap)
         np.save(os.path.join(savepath, "dwi_1D_cross_section_pixel_values.npy"), dwi1Dsignal)
 
     if gaussian_sigmas_sagittal.any():

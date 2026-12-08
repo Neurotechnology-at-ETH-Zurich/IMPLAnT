@@ -160,24 +160,62 @@ After `structural()` returns the warped image path:
 ### 2.5 Atlas configuration layer — getting the atlas files
 
 - `mrid_utils/atlas_registry.py`: static registry of every atlas IMPLAnT
-  can register against — currently `whs_sd_rat` (source: `"bundle"` — the
-  raw WHS SD rat MRI/DTI atlas) and `whs_sd_swc_female_rat` (source:
-  `"brainglobe"` — a BrainGlobe microscopy atlas resampled onto WHS's own
-  grid). Each entry carries its file names, a `subfolder` (or none), its
-  `source`, and per-atlas bregma/lambda voxel coordinates + corpus-callosum
-  label id — everything else in the codebase reads these constants rather
-  than hardcoding them, so a third atlas is a registry entry, not a code
-  change.
-- `mrid_utils/atlas_switch.py::switch_active_atlas`: the single entry point
-  for making a registry entry the *active* atlas — dispatches to whichever
-  of the two fetchers below matches `entry['source']`, then repoints every
-  `_paths['atlas_*']` key (`atlas_volume`, `atlas_labels`, `atlas_template`,
-  `atlas_mask`, `atlas_bregma_coords`, …) and persists them via
-  `save_paths`. `ensure_atlas_available`/`ensure_brainglobe_atlas_available`
-  (called from `switch_active_atlas`, and directly by `main_window.py`
-  before SAMRI registration, trajectory planning, ephys, and electrode
-  localization) are what actually trigger a fetch — both no-op instantly if
-  the active atlas's files are already present locally.
+  can register against — `whs_sd_rat` (source: `"bundle"` — the raw WHS SD
+  rat MRI/DTI atlas), `whs_sd_swc_female_rat` (source: `"brainglobe"` — a
+  BrainGlobe microscopy atlas resampled onto WHS's own grid), and
+  `mouse_dsurqe` (source: `"dsurqe"` — the DSURQE mouse atlas, see Path C
+  below). Each entry carries its file names, a `subfolder` (or none), its
+  `source`, and per-atlas bregma/lambda voxel coordinates + CA1 region name
+  — everything else in the codebase reads these constants rather than
+  hardcoding them, so a new atlas is a registry entry, not a code change.
+  `mouse_dsurqe` additionally carries `registration_template`/
+  `registration_mask` keys (see Path C) and has `bregma_coords`/
+  `lambda_coords` set to `None` — no verified stereotaxic reference exists
+  for it yet.
+- `mrid_utils/atlas_switch.py::ensure_atlas_files_available`: the
+  fetch-only half, factored out for callers that pick an atlas explicitly
+  for one specific analysis step rather than changing the global live-
+  visualization atlas (see below) — dispatches to whichever of the three
+  fetchers matches `entry['source']`, after first warning (and letting the
+  user back out) if the chosen atlas has unverified bregma/lambda
+  coordinates. `switch_active_atlas` (unchanged in shape) calls this, then
+  additionally repoints every `_paths['atlas_*']` key for live
+  visualization only — it does **not** persist the switch (see that
+  function's own docstring: a fresh launch always resets to
+  `DEFAULT_ATLAS`).
+- **Explicit per-screen atlas/species choice, not a single pinned/global
+  atlas.** Earlier, SAMRI registration, the trajectory-planning label
+  overlay, and channel-to-region mapping were all hardwired to WHS
+  regardless of `_paths['active_atlas']`, specifically so a live
+  visualization toggle could never silently corrupt a saved analysis
+  result. That's still true, but "hardwired to WHS" became "explicitly
+  chosen per screen, per subject" once a second species existed to choose
+  from:
+  - **SAMRI tab** (`samri_main.py::SAMRI_InputDock`): `comboBox_samriSpecies`
+    (`samri/tab_samri.ui`), read in `get_values()` into
+    `samri_input['atlas_id']`. `_atlas_files_for(samri_input)` resolves the
+    files to use per-call (replacing the old module-level `_WHS_ATLAS_FILES`
+    constant); `InitSAMRI.start_registration` stashes it as `self.atlas_id`
+    so `visualize_results` (called later, after registration finishes) shows
+    the same atlas.
+  - **Trajectory planning** (`trajectory_planning/file_input_output.py::
+    FileInput`): a combobox in this (plain, runtime-built, not
+    Designer-.ui-based) dialog; its 4th `get_values()` return threads
+    through `TrajectoryPlanningMri.__init__` as `self.active_atlas_id`,
+    read by `TpRegistrationMri._atlas_files` (`registration_mri.py`).
+    Reopening a saved session restores the same choice (`atlas_id` in
+    `_save_session_state('trajectory', ...)`).
+  - **Electrode localization** (`core/electrode_localization.py::
+    ChannelVariablesInput`): same pattern — a combobox in this dialog,
+    read in `get_atlas_points` to resolve the atlas used for channel-to-
+    region mapping, instead of always `ATLASES[DEFAULT_ATLAS]`.
+
+  Each of these three explicit choices must match whichever atlas the
+  subject was actually *registered* against (SAMRI tab) for downstream
+  steps (trajectory planning, electrode localization) to produce correct
+  results — there is deliberately no persisted "which atlas was this
+  subject registered against" record; the user states it explicitly each
+  time (see each site's own comment for the rationale).
 
 **Path A — `mrid_utils/atlas_fetch.py` (bundle source, `whs_sd_rat`).**
 Downloads a fixed, pinned tarball (`ATLAS_BUNDLE_URL`, a public GitHub
@@ -214,6 +252,24 @@ Path A's bundle, so every downstream consumer (`coord_transform.py`,
 `registration.py`, `rendering.py`, ephys code) is agnostic to which path
 produced them. No subprocess calls; pure Python (`nibabel`/`numpy`); also
 runs synchronously on the GUI thread, not wrapped in a `SamriWorker`.
+
+**Path C — `mrid_utils/atlas_fetch_dsurqe.py` (dsurqe source,
+`mouse_dsurqe`).** Downloads one ~600MB tarball
+(`DSURQE_BUNDLE_URL` — the `mouse-brain-templates` package, the same one
+vendored SAMRI's own README documents installing system-wide for its
+native `template="mouse"` support) over plain `requests.get(...,
+stream=True)` into a temp file, then extracts five specific members with
+`tarfile` (40µm template/labels/mask + the 200µm registration
+template/mask — verified directly, by comparing NIfTI affines, to share an
+identical physical origin/orientation, just 0.04mm vs 0.2mm spacing) and a
+`dsurqe_labels.csv` structure-name table, converting the plain
+uncompressed `.nii` members to `.nii.gz` via `nibabel` and the CSV into
+IMPLAnT's itk_snap `.label` format (deliberately reusing the SAME name for
+a structure's left/right label ids, since DSURQE splits every bilateral
+structure into two ids with no shared "region" id the way WHS's own labels
+do — see that function's own docstring). **No integrity check yet**
+(unlike Path A's pinned SHA-256) since this isn't an IMPLAnT-published
+release; a fast-follow once the observed hash is confirmed.
 
 - `paths_config.py`: the one place that loads `paths_config.json`
   (falling back to `paths_config.example.json`), resolves `atlas_folder`

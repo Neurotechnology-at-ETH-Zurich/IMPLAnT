@@ -23,7 +23,7 @@ class Ui_tab_samri(object):
     def setupUi(self, tab_samri):
         if not tab_samri.objectName():
             tab_samri.setObjectName(u"tab_samri")
-        tab_samri.resize(1428, 990)
+        tab_samri.resize(1490, 990)
         self.gridLayout = QGridLayout(tab_samri)
         self.gridLayout.setObjectName(u"gridLayout")
         self.lineEdit_4 = QLineEdit(tab_samri)
@@ -146,80 +146,69 @@ class Ui_tab_samri(object):
         self.frame_samri.setFrameShadow(QFrame.Raised)
         self.gridLayout_139 = QGridLayout(self.frame_samri)
         self.gridLayout_139.setObjectName(u"gridLayout_139")
-        self.pushButton_register = QPushButton(self.frame_samri)
-        self.pushButton_register.setObjectName(u"pushButton_register")
-        self.pushButton_register.setMinimumSize(QSize(0, 50))
-        self.pushButton_register.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.checkBox_elastic = QCheckBox(self.frame_samri)
+        self.checkBox_elastic.setObjectName(u"checkBox_elastic")
+        self.checkBox_elastic.setChecked(True)
 
-        self.gridLayout_139.addWidget(self.pushButton_register, 16, 2, 1, 2)
+        self.gridLayout_139.addWidget(self.checkBox_elastic, 15, 1, 1, 1)
+
+        self.lineEdit_animalID = QLineEdit(self.frame_samri)
+        self.lineEdit_animalID.setObjectName(u"lineEdit_animalID")
+        self.lineEdit_animalID.setStyleSheet(u"color: rgb(224, 27, 36);")
+        self.lineEdit_animalID.setReadOnly(True)
+
+        self.gridLayout_139.addWidget(self.lineEdit_animalID, 0, 1, 1, 3)
+
+        self.spinBox_num_threads = QSpinBox(self.frame_samri)
+        self.spinBox_num_threads.setObjectName(u"spinBox_num_threads")
+
+        self.gridLayout_139.addWidget(self.spinBox_num_threads, 8, 2, 1, 2)
+
+        self.pushButton_biascorrection = QPushButton(self.frame_samri)
+        self.pushButton_biascorrection.setObjectName(u"pushButton_biascorrection")
+        self.pushButton_biascorrection.setMinimumSize(QSize(0, 50))
+        self.pushButton_biascorrection.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+
+        self.gridLayout_139.addWidget(self.pushButton_biascorrection, 16, 1, 1, 1)
+
+        self.lineEdit_base_path = QTextEdit(self.frame_samri)
+        self.lineEdit_base_path.setObjectName(u"lineEdit_base_path")
+        self.lineEdit_base_path.setMaximumSize(QSize(16777215, 70))
+
+        self.gridLayout_139.addWidget(self.lineEdit_base_path, 2, 2, 1, 1)
+
+        self.lineEdit_15 = QLineEdit(self.frame_samri)
+        self.lineEdit_15.setObjectName(u"lineEdit_15")
+        self.lineEdit_15.setReadOnly(True)
+
+        self.gridLayout_139.addWidget(self.lineEdit_15, 5, 1, 1, 1)
 
         self.pushButton_browseAtlas = QPushButton(self.frame_samri)
         self.pushButton_browseAtlas.setObjectName(u"pushButton_browseAtlas")
 
         self.gridLayout_139.addWidget(self.pushButton_browseAtlas, 3, 3, 1, 1)
 
-        self.pushButton_browseBru2 = QPushButton(self.frame_samri)
-        self.pushButton_browseBru2.setObjectName(u"pushButton_browseBru2")
+        self.lineEdit_11 = QLineEdit(self.frame_samri)
+        self.lineEdit_11.setObjectName(u"lineEdit_11")
+        self.lineEdit_11.setReadOnly(True)
 
-        self.gridLayout_139.addWidget(self.pushButton_browseBru2, 1, 3, 1, 1)
+        self.gridLayout_139.addWidget(self.lineEdit_11, 12, 1, 1, 1)
 
-        self.lineEdit_7 = QLineEdit(self.frame_samri)
-        self.lineEdit_7.setObjectName(u"lineEdit_7")
-        self.lineEdit_7.setReadOnly(True)
+        self.lineEdit_17 = QLineEdit(self.frame_samri)
+        self.lineEdit_17.setObjectName(u"lineEdit_17")
+        self.lineEdit_17.setReadOnly(True)
 
-        self.gridLayout_139.addWidget(self.lineEdit_7, 2, 1, 1, 1)
+        self.gridLayout_139.addWidget(self.lineEdit_17, 6, 1, 1, 1)
 
-        self.lineEdit_movMask = QTextEdit(self.frame_samri)
-        self.lineEdit_movMask.setObjectName(u"lineEdit_movMask")
-        self.lineEdit_movMask.setMaximumSize(QSize(16777215, 100))
-        self.lineEdit_movMask.setReadOnly(True)
+        self.comboBox_register_key = QComboBox(self.frame_samri)
+        self.comboBox_register_key.setObjectName(u"comboBox_register_key")
 
-        self.gridLayout_139.addWidget(self.lineEdit_movMask, 12, 2, 1, 1)
-
-        self.checkBox_presurgery = QCheckBox(self.frame_samri)
-        self.checkBox_presurgery.setObjectName(u"checkBox_presurgery")
-
-        self.gridLayout_139.addWidget(self.checkBox_presurgery, 14, 1, 1, 1)
-
-        self.lineEdit_bru2_path = QTextEdit(self.frame_samri)
-        self.lineEdit_bru2_path.setObjectName(u"lineEdit_bru2_path")
-        self.lineEdit_bru2_path.setMaximumSize(QSize(16777215, 70))
-
-        self.gridLayout_139.addWidget(self.lineEdit_bru2_path, 1, 2, 1, 1)
-
-        self.comboBox_working_session = QComboBox(self.frame_samri)
-        self.comboBox_working_session.setObjectName(u"comboBox_working_session")
-
-        self.gridLayout_139.addWidget(self.comboBox_working_session, 5, 2, 1, 2)
-
-        self.lineEdit_5 = QLineEdit(self.frame_samri)
-        self.lineEdit_5.setObjectName(u"lineEdit_5")
-        self.lineEdit_5.setReadOnly(True)
-
-        self.gridLayout_139.addWidget(self.lineEdit_5, 1, 1, 1, 1)
-
-        self.lineEdit_10 = QLineEdit(self.frame_samri)
-        self.lineEdit_10.setObjectName(u"lineEdit_10")
-        self.lineEdit_10.setReadOnly(True)
-
-        self.gridLayout_139.addWidget(self.lineEdit_10, 3, 1, 1, 1)
+        self.gridLayout_139.addWidget(self.comboBox_register_key, 7, 2, 1, 2)
 
         self.pushButton_browseBase = QPushButton(self.frame_samri)
         self.pushButton_browseBase.setObjectName(u"pushButton_browseBase")
 
         self.gridLayout_139.addWidget(self.pushButton_browseBase, 2, 3, 1, 1)
-
-        self.checkBox_atlasmask = QCheckBox(self.frame_samri)
-        self.checkBox_atlasmask.setObjectName(u"checkBox_atlasmask")
-        self.checkBox_atlasmask.setChecked(True)
-
-        self.gridLayout_139.addWidget(self.checkBox_atlasmask, 4, 1, 1, 1)
-
-        self.lineEdit_14 = QLineEdit(self.frame_samri)
-        self.lineEdit_14.setObjectName(u"lineEdit_14")
-        self.lineEdit_14.setReadOnly(True)
-
-        self.gridLayout_139.addWidget(self.lineEdit_14, 8, 1, 1, 1)
 
         self.frame_6 = QFrame(self.frame_samri)
         self.frame_6.setObjectName(u"frame_6")
@@ -241,23 +230,80 @@ class Ui_tab_samri(object):
 
         self.gridLayout_139.addWidget(self.frame_6, 12, 3, 1, 1)
 
-        self.lineEdit_atlas_path = QTextEdit(self.frame_samri)
-        self.lineEdit_atlas_path.setObjectName(u"lineEdit_atlas_path")
-        self.lineEdit_atlas_path.setMaximumSize(QSize(16777215, 70))
+        self.lineEdit_5 = QLineEdit(self.frame_samri)
+        self.lineEdit_5.setObjectName(u"lineEdit_5")
+        self.lineEdit_5.setReadOnly(True)
 
-        self.gridLayout_139.addWidget(self.lineEdit_atlas_path, 3, 2, 1, 1)
+        self.gridLayout_139.addWidget(self.lineEdit_5, 1, 1, 1, 1)
 
-        self.pushButton_biascorrection = QPushButton(self.frame_samri)
-        self.pushButton_biascorrection.setObjectName(u"pushButton_biascorrection")
-        self.pushButton_biascorrection.setMinimumSize(QSize(0, 50))
-        self.pushButton_biascorrection.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_paths = QPushButton(self.frame_samri)
+        self.pushButton_paths.setObjectName(u"pushButton_paths")
 
-        self.gridLayout_139.addWidget(self.pushButton_biascorrection, 16, 1, 1, 1)
+        self.gridLayout_139.addWidget(self.pushButton_paths, 15, 2, 1, 2)
 
-        self.spinBox_num_threads = QSpinBox(self.frame_samri)
-        self.spinBox_num_threads.setObjectName(u"spinBox_num_threads")
+        self.lineEdit_7 = QLineEdit(self.frame_samri)
+        self.lineEdit_7.setObjectName(u"lineEdit_7")
+        self.lineEdit_7.setReadOnly(True)
 
-        self.gridLayout_139.addWidget(self.spinBox_num_threads, 8, 2, 1, 2)
+        self.gridLayout_139.addWidget(self.lineEdit_7, 2, 1, 1, 1)
+
+        self.lineEdit_10 = QLineEdit(self.frame_samri)
+        self.lineEdit_10.setObjectName(u"lineEdit_10")
+        self.lineEdit_10.setReadOnly(True)
+
+        self.gridLayout_139.addWidget(self.lineEdit_10, 3, 1, 1, 1)
+
+        self.pushButton_browseBru2 = QPushButton(self.frame_samri)
+        self.pushButton_browseBru2.setObjectName(u"pushButton_browseBru2")
+
+        self.gridLayout_139.addWidget(self.pushButton_browseBru2, 1, 3, 1, 1)
+
+        self.lineEdit_movMask = QTextEdit(self.frame_samri)
+        self.lineEdit_movMask.setObjectName(u"lineEdit_movMask")
+        self.lineEdit_movMask.setMaximumSize(QSize(16777215, 100))
+        self.lineEdit_movMask.setReadOnly(True)
+
+        self.gridLayout_139.addWidget(self.lineEdit_movMask, 12, 2, 1, 1)
+
+        self.pushButton_register = QPushButton(self.frame_samri)
+        self.pushButton_register.setObjectName(u"pushButton_register")
+        self.pushButton_register.setMinimumSize(QSize(0, 50))
+        self.pushButton_register.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+
+        self.gridLayout_139.addWidget(self.pushButton_register, 16, 2, 1, 2)
+
+        self.lineEdit_14 = QLineEdit(self.frame_samri)
+        self.lineEdit_14.setObjectName(u"lineEdit_14")
+        self.lineEdit_14.setReadOnly(True)
+
+        self.gridLayout_139.addWidget(self.lineEdit_14, 8, 1, 1, 1)
+
+        self.checkBox_presurgery = QCheckBox(self.frame_samri)
+        self.checkBox_presurgery.setObjectName(u"checkBox_presurgery")
+
+        self.gridLayout_139.addWidget(self.checkBox_presurgery, 14, 1, 1, 1)
+
+        self.comboBox_working_session = QComboBox(self.frame_samri)
+        self.comboBox_working_session.setObjectName(u"comboBox_working_session")
+
+        self.gridLayout_139.addWidget(self.comboBox_working_session, 5, 2, 1, 2)
+
+        self.lineEdit_bru2_path = QTextEdit(self.frame_samri)
+        self.lineEdit_bru2_path.setObjectName(u"lineEdit_bru2_path")
+        self.lineEdit_bru2_path.setMaximumSize(QSize(16777215, 70))
+
+        self.gridLayout_139.addWidget(self.lineEdit_bru2_path, 1, 2, 1, 1)
+
+        self.lineEdit_species = QLineEdit(self.frame_samri)
+        self.lineEdit_species.setObjectName(u"lineEdit_species")
+        self.lineEdit_species.setReadOnly(True)
+
+        self.gridLayout_139.addWidget(self.lineEdit_species, 10, 1, 1, 1)
+
+        self.comboBox_samriSpecies = QComboBox(self.frame_samri)
+        self.comboBox_samriSpecies.setObjectName(u"comboBox_samriSpecies")
+
+        self.gridLayout_139.addWidget(self.comboBox_samriSpecies, 10, 2, 1, 2)
 
         self.checkBox_mov_mask = QCheckBox(self.frame_samri)
         self.checkBox_mov_mask.setObjectName(u"checkBox_mov_mask")
@@ -265,17 +311,16 @@ class Ui_tab_samri(object):
 
         self.gridLayout_139.addWidget(self.checkBox_mov_mask, 9, 1, 1, 1)
 
-        self.lineEdit_11 = QLineEdit(self.frame_samri)
-        self.lineEdit_11.setObjectName(u"lineEdit_11")
-        self.lineEdit_11.setReadOnly(True)
+        self.checkBox_atlasmask = QCheckBox(self.frame_samri)
+        self.checkBox_atlasmask.setObjectName(u"checkBox_atlasmask")
+        self.checkBox_atlasmask.setChecked(True)
 
-        self.gridLayout_139.addWidget(self.lineEdit_11, 12, 1, 1, 1)
+        self.gridLayout_139.addWidget(self.checkBox_atlasmask, 4, 1, 1, 1)
 
-        self.lineEdit_17 = QLineEdit(self.frame_samri)
-        self.lineEdit_17.setObjectName(u"lineEdit_17")
-        self.lineEdit_17.setReadOnly(True)
+        self.comboBox_tasks = QComboBox(self.frame_samri)
+        self.comboBox_tasks.setObjectName(u"comboBox_tasks")
 
-        self.gridLayout_139.addWidget(self.lineEdit_17, 6, 1, 1, 1)
+        self.gridLayout_139.addWidget(self.comboBox_tasks, 6, 2, 1, 2)
 
         self.lineEdit_16 = QLineEdit(self.frame_samri)
         self.lineEdit_16.setObjectName(u"lineEdit_16")
@@ -283,45 +328,11 @@ class Ui_tab_samri(object):
 
         self.gridLayout_139.addWidget(self.lineEdit_16, 7, 1, 1, 1)
 
-        self.checkBox_elastic = QCheckBox(self.frame_samri)
-        self.checkBox_elastic.setObjectName(u"checkBox_elastic")
-        self.checkBox_elastic.setChecked(True)
+        self.lineEdit_atlas_path = QTextEdit(self.frame_samri)
+        self.lineEdit_atlas_path.setObjectName(u"lineEdit_atlas_path")
+        self.lineEdit_atlas_path.setMaximumSize(QSize(16777215, 70))
 
-        self.gridLayout_139.addWidget(self.checkBox_elastic, 15, 1, 1, 1)
-
-        self.comboBox_register_key = QComboBox(self.frame_samri)
-        self.comboBox_register_key.setObjectName(u"comboBox_register_key")
-
-        self.gridLayout_139.addWidget(self.comboBox_register_key, 7, 2, 1, 2)
-
-        self.lineEdit_base_path = QTextEdit(self.frame_samri)
-        self.lineEdit_base_path.setObjectName(u"lineEdit_base_path")
-        self.lineEdit_base_path.setMaximumSize(QSize(16777215, 70))
-
-        self.gridLayout_139.addWidget(self.lineEdit_base_path, 2, 2, 1, 1)
-
-        self.lineEdit_animalID = QLineEdit(self.frame_samri)
-        self.lineEdit_animalID.setObjectName(u"lineEdit_animalID")
-        self.lineEdit_animalID.setStyleSheet(u"color: rgb(224, 27, 36);")
-        self.lineEdit_animalID.setReadOnly(True)
-
-        self.gridLayout_139.addWidget(self.lineEdit_animalID, 0, 1, 1, 3)
-
-        self.lineEdit_15 = QLineEdit(self.frame_samri)
-        self.lineEdit_15.setObjectName(u"lineEdit_15")
-        self.lineEdit_15.setReadOnly(True)
-
-        self.gridLayout_139.addWidget(self.lineEdit_15, 5, 1, 1, 1)
-
-        self.comboBox_tasks = QComboBox(self.frame_samri)
-        self.comboBox_tasks.setObjectName(u"comboBox_tasks")
-
-        self.gridLayout_139.addWidget(self.comboBox_tasks, 6, 2, 1, 2)
-
-        self.pushButton_paths = QPushButton(self.frame_samri)
-        self.pushButton_paths.setObjectName(u"pushButton_paths")
-
-        self.gridLayout_139.addWidget(self.pushButton_paths, 15, 2, 1, 2)
+        self.gridLayout_139.addWidget(self.lineEdit_atlas_path, 3, 2, 1, 1)
 
 
         self.gridLayout.addWidget(self.frame_samri, 2, 2, 1, 1)
@@ -377,36 +388,31 @@ class Ui_tab_samri(object):
         self.checkBox_bidsflag.setText(QCoreApplication.translate("tab_samri", u"Enable bids_flag", None))
         self.pushButton_credentials.setText(QCoreApplication.translate("tab_samri", u"Save Credentials", None))
 #if QT_CONFIG(tooltip)
-        self.pushButton_register.setToolTip(QCoreApplication.translate("tab_samri", u"Run registration using the settings configured on this tab.", None))
+        self.checkBox_elastic.setToolTip(QCoreApplication.translate("tab_samri", u"Use elastic (deformable) registration instead of rigid/affine.", None))
 #endif // QT_CONFIG(tooltip)
-        self.pushButton_register.setText(QCoreApplication.translate("tab_samri", u"Register", None))
+        self.checkBox_elastic.setText(QCoreApplication.translate("tab_samri", u"Elastic", None))
+        self.lineEdit_animalID.setText(QCoreApplication.translate("tab_samri", u"Animal ID", None))
+#if QT_CONFIG(tooltip)
+        self.spinBox_num_threads.setToolTip(QCoreApplication.translate("tab_samri", u"Number of CPU threads to use for registration (1\u20138).", None))
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(tooltip)
+        self.pushButton_biascorrection.setToolTip(QCoreApplication.translate("tab_samri", u"Run bias-field correction only, without registration.", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_biascorrection.setText(QCoreApplication.translate("tab_samri", u"Biascorrection ONLY", None))
+        self.lineEdit_15.setText(QCoreApplication.translate("tab_samri", u"Working Session", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_browseAtlas.setToolTip(QCoreApplication.translate("tab_samri", u"Browse for the atlas folder to register against.", None))
 #endif // QT_CONFIG(tooltip)
         self.pushButton_browseAtlas.setText(QCoreApplication.translate("tab_samri", u"Browse", None))
+        self.lineEdit_11.setText(QCoreApplication.translate("tab_samri", u"Moving Mask", None))
+        self.lineEdit_17.setText(QCoreApplication.translate("tab_samri", u"Tasks", None))
 #if QT_CONFIG(tooltip)
-        self.pushButton_browseBru2.setToolTip(QCoreApplication.translate("tab_samri", u"Browse for the raw Bruker2Bids data folder.", None))
+        self.comboBox_register_key.setToolTip(QCoreApplication.translate("tab_samri", u"Which scan sequence (protocol name) to use for registration.", None))
 #endif // QT_CONFIG(tooltip)
-        self.pushButton_browseBru2.setText(QCoreApplication.translate("tab_samri", u"Browse", None))
-        self.lineEdit_7.setText(QCoreApplication.translate("tab_samri", u"Base path", None))
-#if QT_CONFIG(tooltip)
-        self.checkBox_presurgery.setToolTip(QCoreApplication.translate("tab_samri", u"Mark this session as the pre-surgery scan (affects how it's registered).", None))
-#endif // QT_CONFIG(tooltip)
-        self.checkBox_presurgery.setText(QCoreApplication.translate("tab_samri", u"Presurgery", None))
-#if QT_CONFIG(tooltip)
-        self.comboBox_working_session.setToolTip(QCoreApplication.translate("tab_samri", u"Which session (ses-*) of this animal to register.", None))
-#endif // QT_CONFIG(tooltip)
-        self.lineEdit_5.setText(QCoreApplication.translate("tab_samri", u"Bru2 path", None))
-        self.lineEdit_10.setText(QCoreApplication.translate("tab_samri", u"Atlas Files", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_browseBase.setToolTip(QCoreApplication.translate("tab_samri", u"Browse for the base (reference) data folder.", None))
 #endif // QT_CONFIG(tooltip)
         self.pushButton_browseBase.setText(QCoreApplication.translate("tab_samri", u"Browse", None))
-#if QT_CONFIG(tooltip)
-        self.checkBox_atlasmask.setToolTip(QCoreApplication.translate("tab_samri", u"Restrict the registration metric to the atlas mask region instead of the whole brain volume.", None))
-#endif // QT_CONFIG(tooltip)
-        self.checkBox_atlasmask.setText(QCoreApplication.translate("tab_samri", u"Use Atlas Mask", None))
-        self.lineEdit_14.setText(QCoreApplication.translate("tab_samri", u"Num Threads", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_createMovMask.setToolTip(QCoreApplication.translate("tab_samri", u"Create a moving mask for registration by segmenting the working-session anatomical scan.", None))
 #endif // QT_CONFIG(tooltip)
@@ -416,32 +422,41 @@ class Ui_tab_samri(object):
         self.pushButton_browseMov.setToolTip(QCoreApplication.translate("tab_samri", u"Browse for an existing moving-mask NIfTI file.", None))
 #endif // QT_CONFIG(tooltip)
         self.pushButton_browseMov.setText(QCoreApplication.translate("tab_samri", u"Browse", None))
+        self.lineEdit_5.setText(QCoreApplication.translate("tab_samri", u"Bru2 path", None))
+        self.pushButton_paths.setText(QCoreApplication.translate("tab_samri", u"Save  all paths", None))
+        self.lineEdit_7.setText(QCoreApplication.translate("tab_samri", u"Base path", None))
+        self.lineEdit_10.setText(QCoreApplication.translate("tab_samri", u"Atlas Files", None))
 #if QT_CONFIG(tooltip)
-        self.pushButton_biascorrection.setToolTip(QCoreApplication.translate("tab_samri", u"Run bias-field correction only, without registration.", None))
+        self.pushButton_browseBru2.setToolTip(QCoreApplication.translate("tab_samri", u"Browse for the raw Bruker2Bids data folder.", None))
 #endif // QT_CONFIG(tooltip)
-        self.pushButton_biascorrection.setText(QCoreApplication.translate("tab_samri", u"Biascorrection ONLY", None))
+        self.pushButton_browseBru2.setText(QCoreApplication.translate("tab_samri", u"Browse", None))
 #if QT_CONFIG(tooltip)
-        self.spinBox_num_threads.setToolTip(QCoreApplication.translate("tab_samri", u"Number of CPU threads to use for registration (1\u20138).", None))
+        self.pushButton_register.setToolTip(QCoreApplication.translate("tab_samri", u"Run registration using the settings configured on this tab.", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_register.setText(QCoreApplication.translate("tab_samri", u"Register", None))
+        self.lineEdit_14.setText(QCoreApplication.translate("tab_samri", u"Num Threads", None))
+#if QT_CONFIG(tooltip)
+        self.checkBox_presurgery.setToolTip(QCoreApplication.translate("tab_samri", u"Mark this session as the pre-surgery scan (affects how it's registered).", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkBox_presurgery.setText(QCoreApplication.translate("tab_samri", u"Presurgery", None))
+#if QT_CONFIG(tooltip)
+        self.comboBox_working_session.setToolTip(QCoreApplication.translate("tab_samri", u"Which session (ses-*) of this animal to register.", None))
+#endif // QT_CONFIG(tooltip)
+        self.lineEdit_species.setText(QCoreApplication.translate("tab_samri", u"Atlas / Species", None))
+#if QT_CONFIG(tooltip)
+        self.comboBox_samriSpecies.setToolTip(QCoreApplication.translate("tab_samri", u"Which atlas/species to register this session against.", None))
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.checkBox_mov_mask.setToolTip(QCoreApplication.translate("tab_samri", u"Use a moving-image mask during registration; enables the mask path field and the button to create one.", None))
 #endif // QT_CONFIG(tooltip)
         self.checkBox_mov_mask.setText(QCoreApplication.translate("tab_samri", u"Use moving mask", None))
-        self.lineEdit_11.setText(QCoreApplication.translate("tab_samri", u"Moving Mask", None))
-        self.lineEdit_17.setText(QCoreApplication.translate("tab_samri", u"Tasks", None))
-        self.lineEdit_16.setText(QCoreApplication.translate("tab_samri", u"Register Key", None))
 #if QT_CONFIG(tooltip)
-        self.checkBox_elastic.setToolTip(QCoreApplication.translate("tab_samri", u"Use elastic (deformable) registration instead of rigid/affine.", None))
+        self.checkBox_atlasmask.setToolTip(QCoreApplication.translate("tab_samri", u"Restrict the registration metric to the atlas mask region instead of the whole brain volume.", None))
 #endif // QT_CONFIG(tooltip)
-        self.checkBox_elastic.setText(QCoreApplication.translate("tab_samri", u"Elastic", None))
-#if QT_CONFIG(tooltip)
-        self.comboBox_register_key.setToolTip(QCoreApplication.translate("tab_samri", u"Which scan sequence (protocol name) to use for registration.", None))
-#endif // QT_CONFIG(tooltip)
-        self.lineEdit_animalID.setText(QCoreApplication.translate("tab_samri", u"Animal ID", None))
-        self.lineEdit_15.setText(QCoreApplication.translate("tab_samri", u"Working Session", None))
+        self.checkBox_atlasmask.setText(QCoreApplication.translate("tab_samri", u"Use Atlas Mask", None))
 #if QT_CONFIG(tooltip)
         self.comboBox_tasks.setToolTip(QCoreApplication.translate("tab_samri", u"Anatomical view/orientation (coronal, sagittal, or axial) of the acquired scan to register.", None))
 #endif // QT_CONFIG(tooltip)
-        self.pushButton_paths.setText(QCoreApplication.translate("tab_samri", u"Save  all paths", None))
+        self.lineEdit_16.setText(QCoreApplication.translate("tab_samri", u"Register Key", None))
     # retranslateUi
 
