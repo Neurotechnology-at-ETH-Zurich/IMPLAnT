@@ -70,7 +70,8 @@ def get_ffprobe_path():
     shipped one (see MRID_GUI.spec), otherwise the bare command name so
     subprocess resolves it via PATH -- the normal case when running from
     source with a system ffmpeg install (see README's Dependencies section)."""
-    bundled = os.path.join(_paths['ffprobe_bin'], 'ffprobe')
+    exe_name = 'ffprobe.exe' if os.name == 'nt' else 'ffprobe'
+    bundled = os.path.join(_paths['ffprobe_bin'], exe_name)
     return bundled if os.path.isfile(bundled) else 'ffprobe'
 
 

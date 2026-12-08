@@ -19,6 +19,7 @@ hiddenimports = []
 # at 'ants/bin' in the bundle to match _resolve_ants_bin's first search
 # path in samri/samri_main.py (next to the executable).
 _ANTS_BIN_DIR = os.path.join('ants', 'bin')
+_EXE_SUFFIX = '.exe' if sys.platform == 'win32' else ''
 _ANTS_TOOLS = [
     'antsRegistration',
     'antsApplyTransforms',
@@ -28,7 +29,7 @@ _ANTS_TOOLS = [
     'WarpTimeSeriesImageMultiTransform',
 ]
 for _tool in _ANTS_TOOLS:
-    _tool_path = os.path.join(_ANTS_BIN_DIR, _tool)
+    _tool_path = os.path.join(_ANTS_BIN_DIR, _tool + _EXE_SUFFIX)
     if os.path.isfile(_tool_path):
         binaries.append((_tool_path, _ANTS_BIN_DIR))
     else:
@@ -45,7 +46,7 @@ for _tool in _ANTS_TOOLS:
 # whoever runs the built app. Placed at 'ffmpeg/bin' to match
 # get_ffprobe_path's exe-relative lookup in paths_config.py.
 _FFPROBE_BIN_DIR = os.path.join('ffmpeg', 'bin')
-_FFPROBE_PATH = os.path.join(_FFPROBE_BIN_DIR, 'ffprobe')
+_FFPROBE_PATH = os.path.join(_FFPROBE_BIN_DIR, 'ffprobe' + _EXE_SUFFIX)
 if os.path.isfile(_FFPROBE_PATH):
     binaries.append((_FFPROBE_PATH, _FFPROBE_BIN_DIR))
 else:
