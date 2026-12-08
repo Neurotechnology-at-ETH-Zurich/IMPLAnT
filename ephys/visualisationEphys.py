@@ -1,8 +1,10 @@
 # This Python file uses the following encoding: utf-8
 import numpy as np
 import pyqtgraph as pg
+import pyqtgraph.exporters
 from PySide6.QtCore import Qt
 import os
+import xml.dom.minidom as minidom
 
 from gui_utils.busy_overlay import BusyOverlay
 
@@ -23,6 +25,240 @@ EVENT_STYLES = {
 # skipped instead of drawn (see _refresh_theta_cycles).
 THETA_CYCLE_PEN = (0, 220, 120, 170)
 MAX_THETA_CYCLE_LINES = 500
+
+
+def _force_continuous_curves(scene):
+    """PlotCurveItem's 'auto' segmentedLineMode switches any wide/solid/opaque
+    pen (width > 1, which is every data trace here -- see each widget's
+    TRACE_PEN/HIGHLIGHT_PEN/SW_PEN/etc.) to painting disconnected per-sample
+    line segments (QPainter.drawLines) instead of one continuous QPainterPath,
+    purely as an on-screen speed optimization (PlotCurveItem._shouldUseDraw
+    LineSegments). SVGExporter bakes whatever paint() actually does straight
+    into the file, so that optimization turns every trace into hundreds of
+    disjoint <path>/<line> fragments on export: they render with visible gaps
+    at each sample (looks like dots, not a line) and there is no single object
+    a vector editor (Inkscape/Illustrator) can click to select or edit "the
+    trace" as a whole.
+
+    Forcing continuous-path mode just for the scene items being exported (and
+    restoring it right after, via _restore_curve_modes) keeps the fast
+    segmented painting for normal on-screen interaction and makes each curve
+    export as one continuous, selectable <path>."""
+    restore = []
+    for item in scene.items():
+        if hasattr(item, 'setSegmentedLineMode'):
+            restore.append((item, item.opts.get('segmentedLineMode', 'auto')))
+            item.setSegmentedLineMode('off')
+    return restore
+
+
+def _restore_curve_modes(restore):
+    for item, mode in restore:
+        item.setSegmentedLineMode(mode)
+
+
+def _force_full_resolution(scene):
+    """PlotItem.addItem() unconditionally re-applies the PlotItem's OWN
+    downsample/clip-to-view settings to every item added to it -- see
+    PlotItem.addItem's `item.setDownsampling(*self.downsampleMode())` --
+    regardless of what was passed to the PlotDataItem/PlotCurveItem
+    constructor. Those settings are exactly what the plot's right-click
+    context menu's "Downsample"/"Auto"/"peak" controls edit, so once that's
+    been turned on for a plot (even just via that menu, not from any of our
+    own code) every curve on it draws a min/max envelope instead of the real
+    samples whenever more samples than pixel columns are visible -- which
+    turns into a blocky zigzag once SVGExporter bakes it into a vector path
+    far wider than one screen pixel. Good tradeoff for interactive
+    scrolling over a long recording; wrong for an export meant to show the
+    real trace. Forcing full resolution just for the duration of the export
+    (and restoring after, via _restore_full_resolution) leaves on-screen
+    behaviour, and whatever the user has that context menu set to,
+    untouched."""
+    restore = []
+    for item in scene.items():
+        if hasattr(item, 'setDownsampling') and hasattr(item, 'opts'):
+            restore.append((item, item.opts.get('downsample', 1),
+                             item.opts.get('autoDownsample', False),
+                             item.opts.get('downsampleMethod', 'peak'),
+                             item.opts.get('clipToView', False)))
+            item.setDownsampling(ds=1, auto=False)
+            item.setClipToView(False)
+    return restore
+
+
+def _restore_full_resolution(restore):
+    for item, ds, auto, method, clip in restore:
+        item.setDownsampling(ds=ds, auto=auto, method=method)
+        item.setClipToView(clip)
+
+
+def _localize_curve_x(scene):
+    """SVGExporter writes each curve's path in the item's own coordinates, with
+    limited precision. Curves whose x are absolute recording times (e.g. 958.331
+    ... 959.331 s) therefore get rounded to ~10 ms, so ~20 neighbouring samples
+    share one x and the trace exports as a staircase. Move the time offset into
+    the item position (x_local = x - x0, item.setPos(x0, 0)): same picture, but
+    the path coordinates are now small numbers that keep full precision.
+    Returns what _restore_curve_x needs to undo it."""
+    import numpy as np
+    restore = []
+    for item in scene.items():
+        if not (hasattr(item, 'getData') and hasattr(item, 'setData') and hasattr(item, 'curve')):
+            continue
+        x, y = item.getData()
+        if x is None or len(x) == 0 or abs(float(x[0])) < 1.0:
+            continue
+        x0 = float(x[0])
+        restore.append((item, x, y))
+        item.setData(np.asarray(x) - x0, y)
+        item.setPos(x0, 0)
+    return restore
+
+
+def _restore_curve_x(restore):
+    for item, x, y in restore:
+        item.setPos(0, 0)
+        item.setData(x, y)
+
+
+def _smooth_svg_images(file_path):
+    """Make embedded rasters (ImageItem: CSD map, spectrograms, ...) look like
+    the GUI instead of blocky.
+
+    1. pyqtgraph's SVGExporter tags each image with image-rendering=
+       "optimizeSpeed" and adds a CSS rule forcing pixelated/crisp-edges;
+       both are dropped.
+    2. Not every viewer interpolates a low-res embedded image when it is
+       stretched (Illustrator/Inkscape/preview tools often use nearest
+       neighbour). The GUI draws it with Qt's smooth transform, so the PNG
+       itself is resampled (bicubic-quality Qt smooth transform) to about
+       four times its on-page size. Page layout is unchanged: the <image>
+       width/height attributes stay the same, only the pixels get denser."""
+    import re, base64
+    from PySide6.QtCore import QByteArray, QBuffer, QIODevice, Qt
+    from PySide6.QtGui import QImage
+
+    with open(file_path, encoding='utf-8') as f:
+        text = f.read()
+    text = re.sub(r'\s*image-rendering="[^"]*"', '', text)
+    text = re.sub(r'<style>.*?</style>', '', text, flags=re.S)
+
+    def scale_of(pos):
+        """|a|, |d| of the closest enclosing matrix(a,0,0,d,e,f) transform."""
+        m = None
+        for m in re.finditer(r'transform="matrix\(([^)]*)\)"', text[:pos]):
+            pass
+        if m is None:
+            return 1.0, 1.0
+        v = [float(x) for x in m.group(1).split(',')]
+        return abs(v[0]), abs(v[3])
+
+    def upsample(m):
+        tag = m.group(0)
+        w = re.search(r'\swidth="([\d.]+)"', tag)
+        h = re.search(r'\sheight="([\d.]+)"', tag)
+        href = re.search(r'href="data:image/png;base64,([^"]+)"', tag)
+        if not (w and h and href):
+            return tag
+        sx, sy = scale_of(m.start())
+        img = QImage()
+        img.loadFromData(QByteArray(base64.b64decode(href.group(1))), 'PNG')
+        if img.isNull():
+            return tag
+        # only upscale axes that are shown larger than their pixel count;
+        # skip 1-px-wide strips (the colour bar) on that axis
+        tw = img.width()
+        th = img.height()
+        if img.width() > 1:
+            tw = min(8000, max(img.width(), int(round(float(w.group(1)) * sx * 4))))
+        if img.height() > 1:
+            th = min(8000, max(img.height(), int(round(float(h.group(1)) * sy * 4))))
+        if (tw, th) == (img.width(), img.height()):
+            return tag
+        img = img.convertToFormat(QImage.Format_ARGB32).scaled(
+            tw, th, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+        buf = QBuffer()
+        buf.open(QIODevice.WriteOnly)
+        img.save(buf, 'PNG')
+        b64 = base64.b64encode(bytes(buf.data())).decode('ascii')
+        return tag[:href.start(1)] + b64 + tag[href.end(1):]
+
+    text = re.sub(r'<image\b[^>]*>', upsample, text)
+    with open(file_path, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+def _flatten_svg_groups(file_path):
+    """SVGExporter wraps each data curve in its own chain of purely structural
+    groups -- one per GraphicsItem it passed through plus one for the
+    ViewBox's clip region (ViewBox -> clip-group -> PlotDataItem_N ->
+    PlotCurveItem_N -> colour-group -> path). None of that carries a real
+    transform (coordinates are already baked in by correctCoordinates); it
+    only exists because each item/colour/clip was captured as its own SVG
+    fragment and glued back together as nested <g>s.
+
+    A click in a vector editor (Inkscape/Illustrator) selects the outermost
+    group under the pointer, so with that nesting every curve's click target
+    is the shared wrapper around ALL curves, not the one curve -- the whole
+    plot moves together instead of one trace at a time. The axis/channel
+    labels don't have this problem because AxisItem draws all of its ticks
+    in one paint() call, so they land as flat <text> siblings one level
+    down, with no per-label grouping.
+
+    This collapses every one of those structural <g>s after export: each
+    group's attributes (clip-path, colour, stroke width, ...) are copied onto
+    its child(ren) first -- exactly what SVG's own inheritance would already
+    do visually -- then the now-redundant group is removed and its children
+    spliced into its place. Groups that still carry a `transform` (the axis
+    label positioning groups) are left alone since that transform is not
+    baked into their children's own coordinates. The end result is that each
+    curve ends up as one flat, directly clickable/movable <path>."""
+    doc = minidom.parse(file_path)
+    changed = True
+    while changed:
+        changed = False
+        for g in doc.getElementsByTagName('g'):
+            if g.getAttribute('transform'):
+                continue
+            parent = g.parentNode
+            if parent is None:
+                continue
+            children = [c for c in g.childNodes if c.nodeType == c.ELEMENT_NODE]
+            if not children:
+                continue
+            # A clip-path (or any other attribute) pushed onto a child that has
+            # its OWN transform would be evaluated inside that transform's
+            # coordinate system instead of this (untransformed) one -- e.g. the
+            # ViewBox's clip rect, in absolute scene coordinates, would get
+            # re-scaled by an ImageItem's local-to-scene matrix and shrink to a
+            # sliver. Leave this wrapper in place rather than risk that.
+            if any(ch.getAttribute('transform') for ch in children):
+                continue
+            attrs = g.attributes
+            for ch in children:
+                for i in range(attrs.length):
+                    attr = attrs.item(i)
+                    if not ch.hasAttribute(attr.name):
+                        ch.setAttribute(attr.name, attr.value)
+            for ch in children:
+                parent.insertBefore(ch, g)
+            parent.removeChild(g)
+            changed = True
+            break  # child list of other nodes may have changed too; rescan
+    with open(file_path, 'wb') as fh:
+        fh.write(doc.toxml(encoding='utf-8'))
+
+
+def _plot_widget_for_export(widget):
+    """The real pg.PlotWidget (a QGraphicsView) backing one of
+    save_selected_plots' exportable widgets, for SVGExporter -- it needs
+    the actual scene-owning widget, not a PlotItem. PgWidget
+    (ephys_utils/pgwidget.py) names that widget .plot; every other
+    exportable widget (SpikeRuster, LFPSpectrogram, CSDWidget,
+    AllChannelsSpectrogram, ThetaPhaseReversalWidget) keeps .plot for its
+    PlotItem instead and names the PlotWidget itself .plot_widget (see each
+    one's own __init__)."""
+    return getattr(widget, 'plot_widget', None) or getattr(widget, 'plot', None)
 
 
 class VisualisationEphys:
@@ -107,10 +343,12 @@ class VisualisationEphys:
         self.Vis3D.fill_table(self.Ephys.ephys_data.all_channels,self.Ephys.ephys_data.dead_channels)
         self.Vis3D.table_excel.cellClicked.connect(self.Vis3D.on_table_click)
 
-        # export ephys plots to PNG (groupBox_3 on the "Popups for ephys" tab)
+        # export ephys plots to PNG or SVG (groupBox_3 on the "Popups for
+        # ephys" tab)
         self.MW.ui.pushButton_saveData.setText("Export Plots...")
         self.MW.ui.pushButton_saveData.clicked.connect(self.open_save_plots_popup)
         self.MW.ui.pushButton_folder.clicked.connect(self.browse_save_plots_folder)
+        self.MW.ui.pushButton_toggleFormat.clicked.connect(self.toggle_plot_export_format)
         self.MW.ui.buttonBox_okcancel.accepted.connect(self.save_selected_plots)
         self.MW.ui.buttonBox_okcancel.rejected.connect(self.cancel_save_plots)
 
@@ -177,6 +415,7 @@ class VisualisationEphys:
         self.update_spectrogram()
         self.update_csd()
         self.update_channel_spectrogram()
+        self.update_theta_phase()
 
     def teardown(self):
         """Stops any in-flight prewarm worker on the spectrogram/CSD widgets
@@ -193,6 +432,9 @@ class VisualisationEphys:
         channel_spec = getattr(self, 'channel_spectrogram', None)
         if channel_spec is not None:
             channel_spec.teardown()
+        theta_phase = getattr(self, 'theta_phase_widget', None)
+        if theta_phase is not None:
+            theta_phase.teardown()
 
     def prewarm_tabs(self):
         """Force-compute the LFP spectrogram, CSD and all-channels spectrogram
@@ -267,6 +509,11 @@ class VisualisationEphys:
                 ripple_channels=self._ripple_detection_channels(),
                 on_finished=on_one_finished,
             )
+
+        # cheap (a bandpass + Hilbert transform over the visible window), so
+        # unlike the three above this just runs inline rather than through
+        # BusyWorker/the overlay's pending count
+        self.update_theta_phase(force=True)
 
     def update_spectrogram(self, force=False):
         """Redraw the LFP spectrogram for the window currently shown in the ephys
@@ -362,6 +609,30 @@ class VisualisationEphys:
             force=force,
         )
 
+    def update_theta_phase(self, force=False):
+        """Redraw the theta phase-reversal weave (pyl = row 0). Same channels
+        and depth order as the CSD/all-channels-spectrogram tabs. No-op until
+        the widget is created."""
+        widget = getattr(self, 'theta_phase_widget', None)
+        if widget is None:
+            return
+
+        channels, ele_pos_1d = self._csd_inputs()
+        if len(channels) < 2:
+            widget._clear()
+            return
+
+        widget.update_view(
+            self.Ephys.ephys_data.lfp_memmap,
+            self.Ephys.ephys_data.lfp_sample_rate,
+            self.time_start, self.time_end,
+            active_channels=channels,
+            ele_pos_1d=ele_pos_1d,
+            pyl_channel=self.Vis3D.get_pyl_channel(),
+            theta_events=self.events.get('theta'),
+            force=force,
+        )
+
     def _ripple_detection_channels(self):
         """Channels rippl-AI detection was run on (saved alongside the ripple
         events at detection time), so the all-channels spectrogram's ripple
@@ -441,6 +712,8 @@ class VisualisationEphys:
              getattr(self, 'csd_widget', None)),
             (self.MW.ui.checkBox_saveChannelSpectrogram, self.MW.ui.lineEdit_saveChannelSpectrogram,
              getattr(self, 'channel_spectrogram', None)),
+            (self.MW.ui.checkBox_saveThetaPhase, self.MW.ui.lineEdit_saveThetaPhase,
+             getattr(self, 'theta_phase_widget', None)),
         ]
 
     def open_save_plots_popup(self):
@@ -461,9 +734,14 @@ class VisualisationEphys:
             self.MW.ui.lineEdit_saveSpectrogram: 'lfp_spectrogram',
             self.MW.ui.lineEdit_saveCSD: 'current_source_density',
             self.MW.ui.lineEdit_saveChannelSpectrogram: 'channel_spectrogram',
+            self.MW.ui.lineEdit_saveThetaPhase: 'theta_phase',
         }
         for line_edit, name in default_names.items():
             line_edit.setText(f"{name}_{timestamp}.png")
+        # filenames above always reset to .png on (re)open, so the toggle
+        # button must match -- otherwise it could claim "Format: SVG" right
+        # next to a row of freshly-reset .png names.
+        self.MW.ui.pushButton_toggleFormat.setText("Format: PNG")
 
         # default output folder to where the recording's .dat file lives;
         # only if not already set, so a folder picked earlier is kept on reopen
@@ -503,9 +781,81 @@ class VisualisationEphys:
         if folder:
             self.MW.ui.lineEdit.setText(folder)
 
+    def toggle_plot_export_format(self):
+        """pushButton_toggleFormat: swaps every plot's filename (every row,
+        regardless of which are checked/enabled) between .png and .svg in
+        one click, instead of retyping each one. Which way it switches is
+        read off the button's own current label, then flipped -- not off
+        any per-line-edit state, so it stays correct even if one filename
+        was hand-edited to a different extension in between clicks."""
+        to_svg = self.MW.ui.pushButton_toggleFormat.text().strip().endswith('PNG')
+        new_ext = '.svg' if to_svg else '.png'
+        for _, line_edit, _ in self._save_plots_targets():
+            name = line_edit.text().strip()
+            if not name:
+                continue
+            base, ext = os.path.splitext(name)
+            if ext.lower() in ('.png', '.jpg', '.jpeg', '.svg'):
+                line_edit.setText(base + new_ext)
+            else:
+                line_edit.setText(name + new_ext)
+        self.MW.ui.pushButton_toggleFormat.setText(f"Format: {'SVG' if to_svg else 'PNG'}")
+
+    def _show_for_export(self, widget, tab_restores):
+        """Switch every QTabWidget ancestor of `widget` to the tab that
+        actually contains it, recording (tab_widget, previous_index) in
+        tab_restores the first time each tab_widget is touched.
+
+        A QTabWidget never gives a page a real resize/layout pass while it
+        isn't the current tab -- its pyqtgraph PlotWidget just sits at its
+        default 640x480 size hint. On screen that's invisible (the page
+        itself isn't shown, so nothing paints), but SVGExporter doesn't care
+        about on-screen visibility: it bakes whatever transform the ViewBox
+        currently has into the exported path data, so a plot on a tab the
+        user never clicked into exports with that stale 640x480 transform --
+        coordinates thousands of units outside the real canvas. Switching to
+        the real tab first forces Qt to lay it out at its actual size before
+        export."""
+        from PySide6.QtWidgets import QTabWidget, QApplication
+        chain = [widget]
+        while chain[-1] is not None:
+            chain.append(chain[-1].parentWidget())
+
+        # QTabWidget.addTab reparents each page under its own internal
+        # QStackedWidget, not the QTabWidget itself -- so the page's real
+        # ancestor one level up is that stack, never the QTabWidget directly.
+        # Match every QTabWidget found in the chain against every CLOSER
+        # (earlier) entry instead of just the adjacent one, since one of
+        # those closer entries is the actual registered page.
+        for i, node in enumerate(chain):
+            if not isinstance(node, QTabWidget):
+                continue
+            for candidate in chain[:i]:
+                idx = node.indexOf(candidate)
+                if idx != -1:
+                    if node not in tab_restores:
+                        tab_restores[node] = node.currentIndex()
+                    node.setCurrentIndex(idx)
+                    break
+        QApplication.processEvents()
+
     def save_selected_plots(self):
-        """Wired to buttonBox_okcancel.accepted: grabs each checked widget's
-        current on-screen appearance and writes it out as a PNG."""
+        """Wired to buttonBox_okcancel.accepted: writes out each checked
+        widget's current plot. A name ending in .svg exports the real
+        vector scene (pyqtgraph.exporters.SVGExporter, via
+        _plot_widget_for_export) instead of a PNG screenshot -- exporting
+        the PlotWidget's own scene() rather than just its PlotItem so
+        anything added straight to the scene rather than as a PlotItem
+        child (e.g. AllChannelsSpectrogram's depth-profile ViewBox overlay)
+        is still included. Any other/no recognized extension falls back to
+        the original QWidget.grab() raster screenshot.
+
+        Every widget here lives on some QTabWidget's page (tabWidget_LFP's,
+        or an outer one of those); _show_for_export makes sure each one is
+        actually laid out at its real size right before its own export, not
+        just whichever tab happened to be open -- see its docstring. The
+        tabs the user actually had open are restored once every checked
+        widget is done."""
         from PySide6.QtWidgets import QMessageBox
 
         folder = self.MW.ui.lineEdit.text().strip()
@@ -513,15 +863,48 @@ class VisualisationEphys:
             QMessageBox.warning(self.MW, 'Export Plots', 'Please choose a valid output folder first.')
             return
 
+        BusyOverlay(self._save_plots_dialog, "Exporting plots…").run(self._do_save_selected_plots, folder)
+
+    def _do_save_selected_plots(self, folder):
+        from PySide6.QtWidgets import QMessageBox, QApplication
+
+        tab_restores = {}
         saved = []
         for checkbox, line_edit, widget in self._save_plots_targets():
             if not checkbox.isChecked() or widget is None:
                 continue
+            self._show_for_export(widget, tab_restores)
             name = line_edit.text().strip() or checkbox.text().replace(' ', '_')
-            if not name.lower().endswith(('.png', '.jpg', '.jpeg')):
-                name += '.png'
-            widget.grab().save(os.path.join(folder, name), 'PNG')
+            if name.lower().endswith('.svg'):
+                plot_widget = _plot_widget_for_export(widget)
+                restore = _force_continuous_curves(plot_widget.scene())
+                res_restore = _force_full_resolution(plot_widget.scene())
+                x_restore = (_localize_curve_x(plot_widget.scene())
+                             if widget in (getattr(self, 'csd_widget', None), self.MW.ui.widget_pgEphys)
+                             else [])
+                out_path = os.path.join(folder, name)
+                try:
+                    pyqtgraph.exporters.SVGExporter(plot_widget.scene()).export(out_path)
+                finally:
+                    _restore_curve_x(x_restore)
+                    _restore_full_resolution(res_restore)
+                    _restore_curve_modes(restore)
+                _flatten_svg_groups(out_path)
+                _smooth_svg_images(out_path)
+            else:
+                if name.lower().endswith(('.jpg', '.jpeg')):
+                    fmt = 'JPG'
+                else:
+                    if not name.lower().endswith('.png'):
+                        name += '.png'
+                    fmt = 'PNG'
+                widget.grab().save(os.path.join(folder, name), fmt)
             saved.append(name)
+
+        for tab_widget, prev_idx in tab_restores.items():
+            tab_widget.setCurrentIndex(prev_idx)
+        if tab_restores:
+            QApplication.processEvents()
 
         if saved:
             QMessageBox.information(self.MW, 'Export Plots',

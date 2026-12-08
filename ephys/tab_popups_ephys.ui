@@ -111,7 +111,7 @@
         </property>
        </widget>
       </item>
-      <item row="10" column="1" colspan="2">
+      <item row="11" column="1" colspan="2">
        <widget class="QDialogButtonBox" name="buttonBox_okcancel">
         <property name="minimumSize">
          <size>
@@ -123,6 +123,41 @@
          <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
         </property>
        </widget>
+      </item>
+      <item row="10" column="0">
+       <widget class="QCheckBox" name="checkBox_saveThetaPhase">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="sizeIncrement">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">QCheckBox::indicator {
+     width: 20px;
+     height: 20px;
+}
+</string>
+        </property>
+        <property name="text">
+         <string>Theta Phase</string>
+        </property>
+        <property name="iconSize">
+         <size>
+          <width>40</width>
+          <height>40</height>
+         </size>
+        </property>
+       </widget>
+      </item>
+      <item row="10" column="1" colspan="2">
+       <widget class="QLineEdit" name="lineEdit_saveThetaPhase"/>
       </item>
       <item row="9" column="0">
        <widget class="QCheckBox" name="checkBox_saveChannelSpectrogram">
@@ -262,6 +297,22 @@
         </property>
         <property name="text">
          <string>Browse Folder To Save Files</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="2">
+       <widget class="QPushButton" name="pushButton_toggleFormat">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>50</height>
+         </size>
+        </property>
+        <property name="toolTip">
+         <string>Switch every filename above between .png and .svg</string>
+        </property>
+        <property name="text">
+         <string>Format: PNG</string>
         </property>
        </widget>
       </item>

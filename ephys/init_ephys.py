@@ -11,11 +11,16 @@ from ephys.mrid_info import MRIDInfo
 from ephys.visualisationEphys import VisualisationEphys
 import xml.etree.ElementTree as ET
 from ephys.change_anatRegion import Change_AnatRegion
+from ephys.manual_region_setup import (
+    analysed_dir_missing, load_region_labels, ManualShankRegionDialog,
+    write_manual_analysed_folder,
+)
 from ephys_utils.lfp_creation_dialog import LFPCreationDialog
 from ephys_utils.spiking_ruster import SpikeRuster
 from ephys_utils.lfp_spectrogram import LFPSpectrogram
 from ephys_utils.csd_widget import CSDWidget
 from ephys_utils.all_channels_spectrogram import AllChannelsSpectrogram
+from ephys_utils.theta_phase_reversal_widget import ThetaPhaseReversalWidget
 from ephys_utils import theta_detection
 from gui_utils.busy_overlay import BusyOverlay
 from gui_utils.busy_worker import BusyWorker, show_worker_error, run_off_thread, stop_worker
@@ -79,6 +84,25 @@ class InitEphys:
 
         self.MW.ui.pushButton_AddVideo.clicked.connect(self.add_video)
 
+        # No MRI-based electrode localization for this session yet -- ask the
+        # user to manually tag each shank's brain region (or skip, tagging
+        # them all "Unknown") instead of requiring the MRI registration
+        # pipeline to have run first. Writes a real analysed/ folder so
+        # everything below (MRIDInfo.from_file, Visualisation3D,
+        # Change_AnatRegion) runs completely unchanged.
+        if analysed_dir_missing(self.session_path):
+            xml_path = filename.replace('.dat', '.xml')
+            shank_channel_lists = EphysRecording.open_all_groups(xml_path)
+            dlg = ManualShankRegionDialog(shank_channel_lists, load_region_labels(), parent=self.MW)
+            dlg.exec()
+            region_assignments = dlg.region_assignments()
+            if region_assignments is None:
+                region_assignments = {
+                    i: ["Unknown"] * len(channels) for i, channels in enumerate(shank_channel_lists)
+                }
+            write_manual_analysed_folder(
+                self.session_path, shank_channel_lists, region_assignments, load_region_labels())
+
         # MRIDInfo.from_file loops pd.read_excel over every mrid tag in the
         # session (get_mrid_tag) -- pure pandas/numpy/file-IO, no Qt/VTK
         # object touched -- so it runs in a separate process (ephys/
@@ -111,10 +135,12 @@ class InitEphys:
         self.MW.ui.actionRippl_AI.triggered.connect(self.detect_ripples)
         self.MW.ui.actionTheta_Detection.triggered.connect(self.detect_theta)
         self.MW.ui.actionLoad_Spike_Sorting.triggered.connect(lambda: self.load_spike_sorting())
+        self.MW.ui.actionSetup_Shank_Regions.triggered.connect(self.setup_shank_regions)
         # only usable once ephys data is actually loaded (this method is that signal)
         self.MW.ui.actionRippl_AI.setEnabled(True)
         self.MW.ui.actionTheta_Detection.setEnabled(True)
         self.MW.ui.actionLoad_Spike_Sorting.setEnabled(True)
+        self.MW.ui.actionSetup_Shank_Regions.setEnabled(True)
 
         # embed spike raster into widget_spike_ruster (reuse its existing layout)
         self.spike_ruster = SpikeRuster(self.MW.ui.widget_spike_ruster)
@@ -187,6 +213,25 @@ class InitEphys:
             self.channel_spectrogram.ripple_mode)
         self.MW.ui.pushButton_Timeframe_spectrogram.toggled.connect(self._set_allChannels_ripple_mode)
         self._set_allChannels_ripple_mode(self.channel_spectrogram.ripple_mode)
+
+        # theta phase-reversal weave (pyl = row 0), in the "Theta Phase" tab
+        container = self.MW.ui.widget_ThetaPhaseReversal
+        self.theta_phase_widget = ThetaPhaseReversalWidget(container)
+        theta_phase_layout = container.layout()
+        if theta_phase_layout is None:
+            theta_phase_layout = QVBoxLayout(container)
+        theta_phase_layout.setContentsMargins(0, 0, 0, 0)
+        theta_phase_layout.addWidget(self.theta_phase_widget)
+        self.VisEphys.theta_phase_widget = self.theta_phase_widget
+
+        # pushButton_thetaplot flips the weave between the detected bout under
+        # the current window and a pooled summary of the entire theta detection.
+        btn = self.MW.ui.pushButton_thetaplot
+        btn.setCheckable(True)
+        btn.setChecked(self.theta_phase_widget.whole_recording)
+        btn.toggled.connect(self._set_theta_plot_mode)
+        self.theta_phase_widget.busyChanged.connect(lambda busy: btn.setEnabled(not busy))
+        self._set_theta_plot_mode(btn.isChecked())
 
         # ripple-triggered mode runs on a background thread (can take minutes on
         # a session with many ripples); block the buttons that would start an
@@ -263,6 +308,15 @@ class InitEphys:
         self.MW.ui.pushButton_Timeframe_spectrogram.setText(
             "Timeframe: Around Ripple (±25ms)" if checked
             else "Timeframe: Entire Frame")
+
+    def _set_theta_plot_mode(self, checked):
+        """pushButton_thetaplot: current-window bout vs. all detected theta."""
+        self.theta_phase_widget.set_whole_recording(checked)
+        self.MW.ui.pushButton_thetaplot.setText(
+            "Entire Theta Detection" if checked else "Current Frame Window")
+        # initial call happens before any file is loaded: nothing to redraw yet
+        if getattr(self.VisEphys.Ephys.ephys_data, 'lfp_memmap', None) is not None:
+            self.VisEphys.update_theta_phase(force=True)
 
     def _set_allChannels_busy(self, busy):
         """channel_spectrogram.busyChanged: block the buttons that would start
@@ -437,6 +491,46 @@ class InitEphys:
         self.open_dat_newly(self.ephys_data.file_path)
 
         overlay.close()
+
+    def setup_shank_regions(self):
+        """Ephys Analysis > Set Up Shank Regions...: (re)run manual per-channel
+        region tagging (ephys/manual_region_setup.py) for this session,
+        pre-filled with whatever is already assigned. Only available for
+        sessions that were manually tagged in the first place -- a session
+        localized through the real MRI pipeline has actual per-channel 3D
+        coordinates behind it, which this never touches."""
+        analysed = os.path.join(self.session_path, "analysed")
+        tags = self.mrid_info.mrid_tags
+        is_manual = all(
+            not os.path.exists(os.path.join(analysed, tag, "gaussian_centers_3D.npy"))
+            for tag in tags
+        )
+        if not is_manual:
+            QtWidgets.QMessageBox.information(
+                self.MW, "Not available",
+                "This session was localized through the MRI-based pipeline, which "
+                "already has real per-channel 3D coordinates -- manual region "
+                "tagging isn't available for it.")
+            return
+
+        shank_channel_lists = EphysRecording.open_all_groups(self.ephys_data.xml_path)
+        initial_assignments = {}
+        for i in range(len(shank_channel_lists)):
+            xlsx_path = os.path.join(analysed, f"shank_{i:02d}", 'channel_atlas_coordinates.xlsx')
+            if os.path.exists(xlsx_path):
+                initial_assignments[i] = pd.read_excel(xlsx_path)['Channel Label'].tolist()
+
+        dlg = ManualShankRegionDialog(
+            shank_channel_lists, load_region_labels(),
+            initial_assignments=initial_assignments, parent=self.MW)
+        dlg.exec()
+        region_assignments = dlg.region_assignments()
+        if region_assignments is None:
+            return   # dismissed without Save/Skip -- leave existing tags untouched
+
+        write_manual_analysed_folder(
+            self.session_path, shank_channel_lists, region_assignments, load_region_labels())
+        self.change_mridTAG(self.mrid_info.xml_group_idx)
 
 
 

@@ -85,7 +85,25 @@ class Ui_tab(object):
         self.buttonBox_okcancel.setMinimumSize(QSize(0, 50))
         self.buttonBox_okcancel.setStandardButtons(QDialogButtonBox.Cancel|QDialogButtonBox.Ok)
 
-        self.gridLayout.addWidget(self.buttonBox_okcancel, 10, 1, 1, 2)
+        self.gridLayout.addWidget(self.buttonBox_okcancel, 11, 1, 1, 2)
+
+        self.checkBox_saveThetaPhase = QCheckBox(self.groupBox_3)
+        self.checkBox_saveThetaPhase.setObjectName(u"checkBox_saveThetaPhase")
+        self.checkBox_saveThetaPhase.setMinimumSize(QSize(0, 0))
+        self.checkBox_saveThetaPhase.setSizeIncrement(QSize(0, 0))
+        self.checkBox_saveThetaPhase.setStyleSheet(u"QCheckBox::indicator {\n"
+"     width: 20px;\n"
+"     height: 20px;\n"
+"}\n"
+"")
+        self.checkBox_saveThetaPhase.setIconSize(QSize(40, 40))
+
+        self.gridLayout.addWidget(self.checkBox_saveThetaPhase, 10, 0, 1, 1)
+
+        self.lineEdit_saveThetaPhase = QLineEdit(self.groupBox_3)
+        self.lineEdit_saveThetaPhase.setObjectName(u"lineEdit_saveThetaPhase")
+
+        self.gridLayout.addWidget(self.lineEdit_saveThetaPhase, 10, 1, 1, 2)
 
         self.checkBox_saveChannelSpectrogram = QCheckBox(self.groupBox_3)
         self.checkBox_saveChannelSpectrogram.setObjectName(u"checkBox_saveChannelSpectrogram")
@@ -144,6 +162,12 @@ class Ui_tab(object):
         self.pushButton_folder.setMinimumSize(QSize(0, 50))
 
         self.gridLayout.addWidget(self.pushButton_folder, 1, 2, 1, 1)
+
+        self.pushButton_toggleFormat = QPushButton(self.groupBox_3)
+        self.pushButton_toggleFormat.setObjectName(u"pushButton_toggleFormat")
+        self.pushButton_toggleFormat.setMinimumSize(QSize(0, 50))
+
+        self.gridLayout.addWidget(self.pushButton_toggleFormat, 2, 2, 1, 1)
 
         self.lineEdit = QLineEdit(self.groupBox_3)
         self.lineEdit.setObjectName(u"lineEdit")
@@ -209,11 +233,16 @@ class Ui_tab(object):
 #endif // QT_CONFIG(tooltip)
         self.groupBox_3.setTitle("")
         self.checkBox_saveTrace.setText(QCoreApplication.translate("tab", u"Raw / Lfp Data", None))
+        self.checkBox_saveThetaPhase.setText(QCoreApplication.translate("tab", u"Theta Phase", None))
         self.checkBox_saveChannelSpectrogram.setText(QCoreApplication.translate("tab", u"ChannelSpectrogram", None))
         self.checkBox_saveSpikeRuster.setText(QCoreApplication.translate("tab", u"Spike Raster", None))
         self.checkBox_saveCSD.setText(QCoreApplication.translate("tab", u"Current Source Density", None))
         self.checkBox_saveSpectrogram.setText(QCoreApplication.translate("tab", u"Spectrogram", None))
         self.pushButton_folder.setText(QCoreApplication.translate("tab", u"Browse Folder To Save Files", None))
+#if QT_CONFIG(tooltip)
+        self.pushButton_toggleFormat.setToolTip(QCoreApplication.translate("tab", u"Switch every filename above between .png and .svg", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_toggleFormat.setText(QCoreApplication.translate("tab", u"Format: PNG", None))
         self.lineEdit_title.setText(QCoreApplication.translate("tab", u"Please Select Which Plots you want to save", None))
         pass
     # retranslateUi

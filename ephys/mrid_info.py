@@ -31,16 +31,31 @@ class MRIDInfo:
 
     @staticmethod
     def get_mrid_tag(session_path,xml_group_idx):
-        mrid_tags = [f.name for f in os.scandir(os.path.join(session_path,"analysed")) if f.is_dir()]
+        analysed_dir = os.path.join(session_path,"analysed")
+        mrid_tags = [f.name for f in os.scandir(analysed_dir) if f.is_dir()]
+
+        # Manually-tagged shanks (ephys/manual_region_setup.py, used when a
+        # session has no MRI-based localization) have no bead markers to have
+        # gaussian_centers_3D.npy for, so there's no physical position to sort
+        # tags by -- fall back to name order instead (manual entry writes tags
+        # zero-padded, e.g. "shank_00", "shank_01", ... so this preserves the
+        # intended shank order).
+        has_bead_coords = all(
+            os.path.exists(os.path.join(analysed_dir,mrid,"gaussian_centers_3D.npy"))
+            for mrid in mrid_tags
+        )
 
         mrid_coordinates = {}
-        for idx, mrid in enumerate(mrid_tags):
-            coords = np.load(os.path.join(session_path,"analysed",mrid,"gaussian_centers_3D.npy"))
-            print(mrid,flush=True)
-            mrid_coordinates[mrid]=coords[0][0]
-
-        #Atlas Coordinate System: RAS -> higher X = more Right
-        mrid_coordinates = dict(sorted(mrid_coordinates.items(), key=lambda item: item[1], reverse=True))
+        if has_bead_coords:
+            for idx, mrid in enumerate(mrid_tags):
+                coords = np.load(os.path.join(analysed_dir,mrid,"gaussian_centers_3D.npy"))
+                print(mrid,flush=True)
+                mrid_coordinates[mrid]=coords[0][0]
+            #Atlas Coordinate System: RAS -> higher X = more Right
+            mrid_coordinates = dict(sorted(mrid_coordinates.items(), key=lambda item: item[1], reverse=True))
+        else:
+            mrid_tags = sorted(mrid_tags)
+            mrid_coordinates = {mrid: np.float64(len(mrid_tags) - i) for i, mrid in enumerate(mrid_tags)}
         mrid_tags = list(mrid_coordinates.keys())
         # get coordinates, set to 0 by default
         mrid = list(mrid_coordinates.keys())[xml_group_idx]  #'trio' #A->0

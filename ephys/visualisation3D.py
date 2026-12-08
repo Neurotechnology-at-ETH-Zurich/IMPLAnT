@@ -521,7 +521,12 @@ class Visualisation3D:
         else:
             point = np.array(point) #*self.spacing
 
-        target_idx = self.atlaslabelsdf['IDX'].values[index]
+        # index == -1 means this channel's saved "Channel Label" string has no
+        # match in the currently loaded atlaslabelsdf (e.g. channel was labelled
+        # under a different atlas than the one now active) -- treat the same as
+        # "Clear Label" (target_idx 0) instead of silently wrapping to
+        # atlaslabelsdf['IDX'].values[-1], an unrelated region.
+        target_idx = self.atlaslabelsdf['IDX'].values[index] if index != -1 else 0
         if self.old_target_idx != target_idx or resetTo3D:
             self.old_target_idx = target_idx
             if target_idx==0:
@@ -553,7 +558,12 @@ class Visualisation3D:
             else:
                 volomue_thresholded = self.mesh_atlas.threshold([target_idx - 0.5, target_idx + 0.5], scalars='NIFTI', invert=True)
                 nifti_vals = np.round(volomue_thresholded.cell_data['NIFTI']).astype(int)
-                colors = np.array([self.cmap.colors[int(v)] for v in nifti_vals])
+                if nifti_vals.size == 0:
+                    print(f"[visualisation3D] WARNING: target_idx={target_idx} matches every cell in "
+                          f"mesh_atlas (inverted threshold returned 0 cells) -- skipping background mesh.")
+                    colors = np.empty((0, 3))
+                else:
+                    colors = np.array([self.cmap.colors[int(v)] for v in nifti_vals])
                 volomue_thresholded.cell_data['colors']= (colors[:, :3]*255).astype(np.uint8)
                 surface = volomue_thresholded.extract_surface(algorithm='dataset_surface')
                 smoothed_vol = surface.smooth_taubin(n_iter=50, pass_band=0.1)

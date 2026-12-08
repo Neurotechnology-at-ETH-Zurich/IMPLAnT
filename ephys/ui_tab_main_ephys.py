@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QAbstract
     QGroupBox, QHeaderView, QLabel, QLineEdit,
     QPushButton, QSizePolicy, QSlider, QSpinBox,
     QStackedWidget, QTabWidget, QTableWidget, QTableWidgetItem,
-    QWidget)
+    QTextEdit, QWidget)
 
 from vtkmodules.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
 
@@ -418,6 +418,33 @@ class Ui_tab_ephys(object):
         self.gridLayout_207.addWidget(self.widget_Spectrogram_allChannels, 2, 0, 1, 2)
 
         self.tabWidget_LFP.addTab(self.tab_9, "")
+        self.tab = QWidget()
+        self.tab.setObjectName(u"tab")
+        self.gridLayout_208 = QGridLayout(self.tab)
+        self.gridLayout_208.setObjectName(u"gridLayout_208")
+        self.pushButton_thetaplot = QPushButton(self.tab)
+        self.pushButton_thetaplot.setObjectName(u"pushButton_thetaplot")
+
+        self.gridLayout_208.addWidget(self.pushButton_thetaplot, 0, 1, 1, 1)
+
+        self.widget_ThetaPhaseReversal = QWidget(self.tab)
+        self.widget_ThetaPhaseReversal.setObjectName(u"widget_ThetaPhaseReversal")
+
+        self.gridLayout_208.addWidget(self.widget_ThetaPhaseReversal, 1, 0, 1, 2)
+
+        self.textEdit = QTextEdit(self.tab)
+        self.textEdit.setObjectName(u"textEdit")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.textEdit.sizePolicy().hasHeightForWidth())
+        self.textEdit.setSizePolicy(sizePolicy)
+        self.textEdit.setMaximumSize(QSize(16777215, 100))
+        self.textEdit.setReadOnly(True)
+
+        self.gridLayout_208.addWidget(self.textEdit, 0, 0, 1, 1)
+
+        self.tabWidget_LFP.addTab(self.tab, "")
 
         self.gridLayout_185.addWidget(self.tabWidget_LFP, 0, 1, 3, 1)
 
@@ -531,7 +558,7 @@ class Ui_tab_ephys(object):
         self.tabWidget_ephys.setCurrentIndex(2)
         self.resetCamera_ephys.setDefault(False)
         self.stackedWidget_video.setCurrentIndex(0)
-        self.tabWidget_LFP.setCurrentIndex(0)
+        self.tabWidget_LFP.setCurrentIndex(4)
 
 
         QMetaObject.connectSlotsByName(tab_ephys)
@@ -648,7 +675,17 @@ class Ui_tab_ephys(object):
         self.pushButton_Timeframe_spectrogram.setText(QCoreApplication.translate("tab_ephys", u"Entire Frame / Around Ripple", None))
         self.lineEdit_66.setText(QCoreApplication.translate("tab_ephys", u"Spectrogram at selected time over all channels", None))
         self.tabWidget_LFP.setTabText(self.tabWidget_LFP.indexOf(self.tab_9), QCoreApplication.translate("tab_ephys", u"Spectrogram all Channels", None))
-        self.pushButton_saveData.setText(QCoreApplication.translate("tab_ephys", u"Save ", None))
+        self.pushButton_thetaplot.setText(QCoreApplication.translate("tab_ephys", u"Entire Theta Detection", None))
+        self.textEdit.setHtml(QCoreApplication.translate("tab_ephys", u"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\n"
+"p, li { white-space: pre-wrap; }\n"
+"hr { height: 1px; border-width: 0; }\n"
+"li.unchecked::marker { content: \"\\2610\"; }\n"
+"li.checked::marker { content: \"\\2612\"; }\n"
+"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Theta phase across channels (pyl = row 0) \u2014 red: ground-truth pyramidal layer, blue: detected phase-reversal channel</p></body></html>", None))
+        self.tabWidget_LFP.setTabText(self.tabWidget_LFP.indexOf(self.tab), QCoreApplication.translate("tab_ephys", u"Theta Phase", None))
+        self.pushButton_saveData.setText(QCoreApplication.translate("tab_ephys", u"Export Plots as Images", None))
         self.tabWidget_ephys.setTabText(self.tabWidget_ephys.indexOf(self.tab_7), QCoreApplication.translate("tab_ephys", u"Analysis", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_deselectAll.setToolTip(QCoreApplication.translate("tab_ephys", u"Uncheck every channel, hiding them all from the 3D view.", None))
