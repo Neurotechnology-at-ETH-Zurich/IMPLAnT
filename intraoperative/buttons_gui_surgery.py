@@ -18,9 +18,14 @@ plan-derived, no MRI file needed, unlike mri_preview.py's 3D view.
 import os
 import numpy as np
 from PySide6.QtCore import Qt, QRectF, QPointF
-from PySide6.QtGui import QPixmap, QColor, QBrush, QPen
+from PySide6.QtGui import QPixmap, QColor, QBrush, QPen, QFont, QPainterPath, QPolygonF
 from PySide6.QtWidgets import (QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QGraphicsEllipseItem,
+                                QGraphicsRectItem, QGraphicsSimpleTextItem, QGraphicsPathItem,
                                 QVBoxLayout, QApplication, QLabel)
+try:
+    from PySide6.QtSvgWidgets import QGraphicsSvgItem
+except ImportError:  # falls back to the raster photo
+    QGraphicsSvgItem = None
 from intraoperative.mri_preview import _SHANK_COLORS
 from intraoperative.reprojection import null_point_ap_rl
 
@@ -28,7 +33,111 @@ _SKULL_PHOTO = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "Icons", "skull-horizontal.png")
 
+# Vector skull outline traced from the PNG above by tools/trace_skull_png.py
+# (same 421x685 coordinate space, so the Bregma/Lambda calibration below is
+# unchanged). All letters/arrows/labels are drawn as real vector items by
+# _add_reference_art instead of being baked into a raster -- that is what
+# keeps the SVG export's text as text and the outline sharp at any size.
+_SKULL_ART = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "Icons", "skull-horizontal-art.svg")
+
 _PHOTO_CREDIT = ""
+
+_BLUE = QColor(31, 73, 140)
+_ORANGE = QColor(240, 140, 20)
+_GREEN = QColor(110, 190, 40)
+_RED = QColor(200, 20, 20)
+
+
+def _add_text(scene, text, cx, cy, px, color, bold=False, italic=False):
+    """Real text item centred on (cx, cy); px = font height in scene px."""
+    item = QGraphicsSimpleTextItem(text)
+    font = QFont()
+    font.setFamilies(["Palatino Linotype", "Book Antiqua", "Palatino", "Georgia", "serif"])
+    font.setPixelSize(int(px))
+    font.setBold(bold)
+    font.setItalic(italic)
+    item.setFont(font)
+    item.setBrush(QBrush(color))
+    item.setPen(QPen(Qt.NoPen))
+    r = item.boundingRect()
+    item.setPos(cx - r.width() / 2, cy - r.height() / 2)
+    item.setZValue(2)
+    scene.addItem(item)
+    return item
+
+
+def _add_arrow(scene, x0, y0, x1, y1, color, width=1.6, head=7):
+    """Straight arrow (x0,y0)->(x1,y1) with a filled head at the end."""
+    v = np.array([x1 - x0, y1 - y0], dtype=float)
+    n = np.linalg.norm(v)
+    if n < 1e-6:
+        return
+    u = v / n
+    perp = np.array([-u[1], u[0]])
+    base = np.array([x1, y1]) - u * head
+    scene.addLine(x0, y0, base[0], base[1], QPen(color, width)).setZValue(2)
+    tri = QPolygonF([QPointF(x1, y1),
+                     QPointF(*(base + perp * head * 0.45)),
+                     QPointF(*(base - perp * head * 0.45))])
+    item = scene.addPolygon(tri, QPen(Qt.NoPen), QBrush(color))
+    item.setZValue(2)
+
+
+def _add_curved_arrow(scene, cx, cy, radius, a0_deg, a1_deg, color, width=2.2, head=8):
+    """Circular arc about (cx, cy) from a0 to a1 (degrees, screen y down,
+    increasing = clockwise) with an arrow head at a1."""
+    path = QPainterPath()
+    steps = 40
+    pts = []
+    for i in range(steps + 1):
+        a = np.radians(a0_deg + (a1_deg - a0_deg) * i / steps)
+        pts.append((cx + radius * np.cos(a), cy + radius * np.sin(a)))
+    path.moveTo(*pts[0])
+    for pt in pts[1:]:
+        path.lineTo(*pt)
+    item = QGraphicsPathItem(path)
+    item.setPen(QPen(color, width))
+    item.setZValue(2)
+    scene.addItem(item)
+    sign = 1 if a1_deg > a0_deg else -1
+    a = np.radians(a1_deg)
+    tip = np.array([cx + radius * np.cos(a), cy + radius * np.sin(a)])
+    tangent = sign * np.array([-np.sin(a), np.cos(a)])
+    perp = np.array([-tangent[1], tangent[0]])
+    base = tip - tangent * head
+    tri = QPolygonF([QPointF(*(tip + tangent * head * 0.6)),
+                     QPointF(*(base + perp * head * 0.6)),
+                     QPointF(*(base - perp * head * 0.6))])
+    scene.addPolygon(tri, QPen(Qt.NoPen), QBrush(color)).setZValue(2)
+
+
+def _add_reference_art(scene):
+    """Everything the old PNG had baked in, as vector items: A/P/L/R, the
+    roll/pitch legend, the Bregma axes and the Bregma/Lambda labels."""
+    for txt, x, y in (("A", 193, 26), ("P", 193, 660), ("L", 20, 375), ("R", 368, 375)):
+        _add_text(scene, txt, x, y, 52, _BLUE, bold=True)
+
+    # roll legend (top right): vertical A-P arrow with a clockwise roll arc
+    _add_text(scene, "A", 361, 27, 20, _BLUE, bold=True)
+    _add_arrow(scene, 361, 117, 361, 47, _BLUE, 1.4, 7)
+    _add_text(scene, "P", 361, 127, 20, _BLUE, bold=True)
+    _add_curved_arrow(scene, 361, 80, 26, -165, 45, _GREEN)
+    _add_text(scene, "roll", 340, 78, 17, _GREEN, italic=True)
+
+    # pitch legend: horizontal L-R arrow with a curved pitch arrow
+    _add_text(scene, "L", 318, 196, 20, _BLUE, bold=True)
+    _add_arrow(scene, 330, 196, 399, 196, _BLUE, 1.4, 7)
+    _add_text(scene, "R", 411, 196, 20, _BLUE, bold=True)
+    _add_curved_arrow(scene, 363, 175, 26, -165, 45, _RED)
+    _add_text(scene, "pitch", 355, 173, 17, _RED, italic=True)
+
+    # Bregma axes (anterior / right) and the point labels
+    _add_arrow(scene, 188, 417, 188, 383, _ORANGE, 1.6, 7)
+    _add_arrow(scene, 189, 417, 226, 417, _ORANGE, 1.6, 7)
+    _add_text(scene, "Bregma", 152, 425, 13, QColor(70, 150, 30))
+    _add_text(scene, "Lambda", 194, 551, 13, _RED)
 
 # Pixel coordinates of Bregma/Lambda in the photo ABOVE -- this image is
 # already nose-up/portrait (unlike the old csm_SBIR photo, which was
@@ -186,10 +295,23 @@ def build_skull_reference_scene(data=None):
     file_input_output.py's _cover_page) -- both show identical content,
     rendered from the exact same drawing code."""
     scene = QGraphicsScene()
-    pixmap = QPixmap(_SKULL_PHOTO)
-    photo_item = QGraphicsPixmapItem(pixmap)
-    scene.addItem(photo_item)
-    scene.setSceneRect(photo_item.boundingRect())
+    photo_item = None
+    if QGraphicsSvgItem is not None and os.path.exists(_SKULL_ART):
+        svg_item = QGraphicsSvgItem(_SKULL_ART)
+        if svg_item.renderer().isValid():
+            photo_item = svg_item
+            scene.addItem(photo_item)
+            scene.setSceneRect(QRectF(0, 0, 421, 685))
+            _add_reference_art(scene)
+    if photo_item is None:   # raster fallback (text baked into the PNG)
+        photo_item = QGraphicsPixmapItem(QPixmap(_SKULL_PHOTO))
+        scene.addItem(photo_item)
+        scene.setSceneRect(photo_item.boundingRect())
+    background = QGraphicsRectItem(scene.sceneRect())
+    background.setBrush(QBrush(QColor(255, 255, 255)))
+    background.setPen(QPen(Qt.NoPen))
+    background.setZValue(-10)
+    scene.addItem(background)
 
     _add_marker(scene, _BREGMA_PX, QColor(255, 0, 0))
     _add_marker(scene, _LAMBDA_PX, QColor(0, 0, 255))
