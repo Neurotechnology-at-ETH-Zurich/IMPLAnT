@@ -1005,6 +1005,9 @@ class RenderingMri(Rendering):
         caption.SetHeight(0.05)
         renderer.AddActor(caption)
 
+        # remembered so the SVG export can hide them (angles are left out of it)
+        self._oblique_angle_actors = getattr(self, '_oblique_angle_actors', {})
+        self._oblique_angle_actors[kind] = [arc_actor, caption]
         return [arc_actor, caption]
 
     def _register_zoom_camera(self, camera):

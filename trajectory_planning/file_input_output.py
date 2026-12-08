@@ -1,7 +1,8 @@
 # This Python file uses the following encoding: utf-8
 from PySide6 import QtWidgets, QtGui
 from PySide6.QtWidgets import QFileDialog
-from PySide6.QtCore import QBuffer, QIODevice, Qt
+from PySide6.QtCore import QBuffer, QIODevice, QRectF, QSize, Qt
+from PySide6.QtSvg import QSvgGenerator
 import os
 import re
 import sys
@@ -15,9 +16,11 @@ from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfReader, PdfWriter
 import sys
 from gui_utils.busy_overlay import BusyOverlay
-from paths_config import get_raw_base
+from paths_config import get_raw_base, _paths
 from intraoperative.buttons_gui_surgery import build_skull_reference_scene, _PHOTO_CREDIT
 from utils.zoom import Zoom
+from mrid_utils import atlas_switch
+from mrid_utils.atlas_registry import ATLASES, get_active_atlas_id, get_atlas_file_path
 
 class FileInput(QtWidgets.QDialog):
     """
@@ -39,13 +42,29 @@ class FileInput(QtWidgets.QDialog):
         text.setReadOnly(True)
         main_layout.addWidget(text)
 
+        # Atlas-space-only planning: no MRI scan was acquired (or none is
+        # needed yet) -- plan directly on the atlas template instead of a
+        # registered subject scan. Skips file browsing and the SAMRI-
+        # registration requirement entirely (see main_window.py's
+        # initialize_trajectory_planning and trajectory_planning.py's
+        # use_atlas_space branches). Placed before the file rows since
+        # checking it disables them.
+        atlas_space_layout = QtWidgets.QHBoxLayout()
+        self.checkBox_atlas_space = QtWidgets.QCheckBox(
+            "Plan directly on the atlas (no MRI scan / no SAMRI registration needed)")
+        self.checkBox_atlas_space.toggled.connect(self._on_atlas_space_toggled)
+        atlas_space_layout.addWidget(self.checkBox_atlas_space)
+        main_layout.addLayout(atlas_space_layout)
+
         self.first_time = True
+        self._browse_buttons = []
         file_layout = QtWidgets.QHBoxLayout()
         self.file_line_main = QtWidgets.QTextEdit()
         self.file_line_main.setText("Please select your Main Image")
         self.file_line_main.setReadOnly(True)
         browse_button = QtWidgets.QPushButton("Browse")
         browse_button.clicked.connect(self.browse_file_main)
+        self._browse_buttons.append(browse_button)
         file_layout.addWidget(self.file_line_main)
         file_layout.addWidget(browse_button)
         main_layout.addLayout(file_layout)
@@ -57,6 +76,7 @@ class FileInput(QtWidgets.QDialog):
         self.file_line_another.setReadOnly(True)
         browse_button = QtWidgets.QPushButton("Browse")
         browse_button.clicked.connect(self.browse_file_another)
+        self._browse_buttons.append(browse_button)
         file_layout.addWidget(self.file_line_another)
         file_layout.addWidget(browse_button)
         main_layout.addLayout(file_layout)
@@ -71,6 +91,24 @@ class FileInput(QtWidgets.QDialog):
         new_spacing_um.addWidget(label)
         new_spacing_um.addWidget(self.spinbox)
         main_layout.addLayout(new_spacing_um)
+
+        # Explicit per-screen atlas/species choice (see mrid_utils/atlas_
+        # switch.py's module docstring) -- this subject's channel-to-region
+        # mapping and atlas-region-label overlay (trajectory_planning/
+        # registration_mri.py) are built against whatever's picked here, not
+        # whatever the live-visualization "active atlas" happens to be.
+        species_layout = QtWidgets.QHBoxLayout()
+        species_label = QtWidgets.QLabel("Atlas / species")
+        self.combo_atlas = QtWidgets.QComboBox()
+        self._atlas_ids = list(ATLASES.keys())
+        for atlas_id in self._atlas_ids:
+            self.combo_atlas.addItem(ATLASES[atlas_id]['display_name'])
+        current_id = get_active_atlas_id(_paths)
+        if current_id in self._atlas_ids:
+            self.combo_atlas.setCurrentIndex(self._atlas_ids.index(current_id))
+        species_layout.addWidget(species_label)
+        species_layout.addWidget(self.combo_atlas)
+        main_layout.addLayout(species_layout)
 
         #buttons
         button_layout = QtWidgets.QHBoxLayout()
@@ -92,10 +130,28 @@ class FileInput(QtWidgets.QDialog):
         # Add the whole layout to your main layout
         main_layout.addLayout(button_layout)
 
+    def _on_atlas_space_toggled(self, checked):
+        self.file_line_main.setEnabled(not checked)
+        self.file_line_another.setEnabled(not checked)
+        for btn in self._browse_buttons:
+            btn.setEnabled(not checked)
+        if checked:
+            self.file_line_main.setText("Using the atlas template directly -- no MRI scan needed")
+            self.file_line_another.setText("Not used in atlas-space mode")
+        else:
+            self.file_line_main.setText(
+                os.path.basename(self.file_name_main) if self.file_name_main else "Please select your Main Image")
+            self.file_line_another.setText(
+                os.path.basename(self.file_name_another) if self.file_name_another
+                else "Please click to add Another Image. Otherwise only the main image will be used.")
+
     def validate_and_accept(self):
-        if not self.file_name_main:
+        if not self.checkBox_atlas_space.isChecked() and not self.file_name_main:
             QtWidgets.QMessageBox.warning(
                 self, "Missing file", "Please select the Main Image before continuing.")
+            return
+        atlas_id = self._atlas_ids[self.combo_atlas.currentIndex()]
+        if not atlas_switch.ensure_atlas_files_available(atlas_id, self):
             return
         self.accept()
 
@@ -135,7 +191,19 @@ class FileInput(QtWidgets.QDialog):
         return file_name
 
     def get_values(self):
-        return self.file_name_main,self.file_name_another,self.spinbox.value()/1000
+        atlas_id = self._atlas_ids[self.combo_atlas.currentIndex()]
+        use_atlas_space = self.checkBox_atlas_space.isChecked()
+        if use_atlas_space:
+            # The atlas's own template IS the "subject" volume in this mode
+            # -- see trajectory_planning.py/registration_mri.py's
+            # use_atlas_space branches for how bregma/lambda and the region
+            # overlay skip the (nonexistent) SAMRI registration accordingly.
+            main_file = get_atlas_file_path(_paths['atlas_folder'], ATLASES[atlas_id], 'atlas_template')
+            another_file = []
+        else:
+            main_file = self.file_name_main
+            another_file = self.file_name_another
+        return main_file, another_file, self.spinbox.value() / 1000, atlas_id, use_atlas_space
 
 
 if __name__ == "__main__":
@@ -292,6 +360,27 @@ class FileOutput(QtWidgets.QDialog):
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
         pixmap.save(buffer, "PNG")
         return Image.open(io.BytesIO(bytes(buffer.data())))
+
+    def save_skull_reference_svg(self, path):
+        """The PDF's top-down skull reference page (build_skull_reference_
+        scene -- same scene as the Intraoperative tab) as an SVG. The scene
+        is rendered straight into a QSvgGenerator, so markers/axes/text stay
+        vector; the photo itself is embedded as a raster."""
+        summary = self.compute(self.MW.LoadMRI.TrajPlanning)
+        scene, _photo_item = build_skull_reference_scene(summary)
+        rect = scene.sceneRect()
+        gen = QSvgGenerator()
+        gen.setFileName(path)
+        # 3x the scene's pixel size for the SVG's nominal size (all vector,
+        # so this only changes how big it opens, not its sharpness).
+        scale = 3
+        gen.setSize(QSize(int(rect.width() * scale), int(rect.height() * scale)))
+        gen.setViewBox(QRectF(0, 0, rect.width() * scale, rect.height() * scale))
+        gen.setTitle("Skull reference")
+        painter = QtGui.QPainter(gen)
+        painter.setRenderHint(QtGui.QPainter.Antialiasing)
+        scene.render(painter, QRectF(0, 0, rect.width() * scale, rect.height() * scale), rect)
+        painter.end()
 
     def _wrap_text_to_width(self, draw, text, font, max_width):
         """Greedy word-wrap by actual rendered pixel width (via draw.

@@ -25,10 +25,49 @@ from trajectory_planning.rendering_mri import RenderingMri
 from trajectory_planning.registration_mri import TpRegistrationMri
 from trajectory_planning.electrode_mri import ElecGeometryMri
 from trajectory_planning.shank_mri import ShankRenderingMri
+from mrid_utils.atlas_registry import DEFAULT_ATLAS
 
 
 class TrajectoryPlanningMri(RenderingMri, TpRegistrationMri, ElecGeometryMri, ShankRenderingMri, TrajectoryPlanning):
     def __init__(self, MW, ui, file_names, transformPath):
+        # file_names[3] (if present) is the atlas/species chosen in
+        # trajectory_planning/file_input_output.py's FileInput dialog (or
+        # restored from a saved session -- see main_window.py's 'trajectory'
+        # session-reload branch). TrajectoryPlanning.__init__ only ever
+        # indexes file_names[0]/[1] (main/second file), so this extra
+        # element passes through it untouched. Stored BEFORE super().
+        # __init__ since build_mri_label_overlay (registration_mri.py) can
+        # run as early as do_get_shank_line, which happens well before any
+        # method defined directly on this class would get a chance to set it.
+        self.active_atlas_id = file_names[3] if len(file_names) > 3 else DEFAULT_ATLAS
+
+        # Atlas-space-only planning: no subject MRI, no SAMRI registration
+        # -- the atlas is its own "subject". Set before super().__init__()
+        # for the same reason as active_atlas_id above: TrajectoryPlanning.
+        # __init__ reads this (coord_transform.py's get_atlas_coords /
+        # _get_atlas_coords_impl) before any method defined directly on
+        # this class would get a chance to set it.
+        self.use_atlas_space = file_names[4] if len(file_names) > 4 else False
+
+        # Attached BEFORE super().__init__() for the same reentrancy reason
+        # as active_atlas_id/use_atlas_space above, and it matters even more
+        # here: in atlas-space-only mode, TrajectoryPlanning.__init__ queues
+        # a QTimer.singleShot(0, self._auto_fill_bregma_lambda_atlas_space)
+        # and then itself opens a modal "Step 1" popup (show_step_popup ->
+        # QMessageBox.exec()) before returning. That popup's nested Qt event
+        # loop fires the 0ms timer immediately, which drives
+        # _auto_fill_bregma_lambda_atlas_space -> get_shank_line ->
+        # do_get_shank_line -> VisualisationMri.load_atlas all the way
+        # through to completion while TrajectoryPlanning.__init__ (and thus
+        # this whole constructor) is still on the stack. load_atlas reads
+        # self.MW.LoadMRI.TrajPlanning (visualisation3D_mri.py) to get back
+        # to this same instance -- if that assignment is still queued for
+        # after super().__init__() returns, it isn't set yet and that lookup
+        # raises AttributeError. self.LoadMRI isn't set until inside
+        # TrajectoryPlanning.__init__ (self.LoadMRI = MW.LoadMRI), so this
+        # assigns straight onto MW.LoadMRI instead; it's the same object.
+        MW.LoadMRI.TrajPlanning = self
+
         # None of RenderingMri/TpRegistrationMri/ElecGeometryMri/
         # ShankRenderingMri define __init__, so this resolves straight to
         # TrajectoryPlanning.__init__ unchanged -- trajectory_planning.py
@@ -37,14 +76,4 @@ class TrajectoryPlanningMri(RenderingMri, TpRegistrationMri, ElecGeometryMri, Sh
         # dial_missalignment/doubleSpinBox_missalignment (page_5,
         # groupBox_80), which only exists in this MRI-space rewrite.
         super().__init__(MW, ui, file_names, transformPath)
-        # The base (non-Mri) workflow sets this at every restart_gui call
-        # site (do_get_shank_line, the atlas<->MRI insertion round trip,
-        # the atlas switcher) since restart_gui recreates self.LoadMRI each
-        # time. This workflow never calls restart_gui -- self.LoadMRI lives
-        # for the whole session -- so it only needs setting once, here.
-        # Without it, loader.py's binary-overlay LUT check
-        # (hasattr(self.MW.LoadMRI, 'TrajPlanning') and hasattr(...,
-        # 'region_to_avoid_img')) never finds this attribute at all, so the
-        # Forbidden Regions overlay always falls back to red instead of grey.
-        self.LoadMRI.TrajPlanning = self
         self.setup_misalignment_controls()

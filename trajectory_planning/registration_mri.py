@@ -19,7 +19,7 @@ from PySide6.QtWidgets import QDockWidget
 import nibabel as nib
 
 from paths_config import _paths
-from mrid_utils.atlas_registry import ATLASES, DEFAULT_ATLAS
+from mrid_utils.atlas_registry import ATLASES, DEFAULT_ATLAS, get_atlas_file_path, check_registration_atlas
 from trajectory_planning.registration import TpRegistration
 from trajectory_planning.visualisation3D_mri import VisualisationMri
 from trajectory_planning.mri_label_overlay import (
@@ -32,14 +32,29 @@ from core.image_layer import ImageLayer
 from gui_utils.busy_overlay import BusyOverlay
 from gui_utils.busy_worker import run_off_thread
 
-# The atlas-region-label overlay this workflow builds is always warped from
-# WHS specifically, never whatever _paths['active_atlas'] happens to be --
-# see samri/samri_main.py's same pin for why (a global, switchable atlas
-# leaking into a persistent, per-subject analysis result).
-_WHS_ATLAS_FILES = ATLASES[DEFAULT_ATLAS]['files']
-
 
 class TpRegistrationMri(TpRegistration):
+    @property
+    def _atlas_entry(self):
+        """The atlas-region-label overlay this workflow builds is always
+        warped from whichever atlas/species was explicitly chosen for THIS
+        subject (self.active_atlas_id, set once in TrajectoryPlanningMri.
+        __init__ from file_input_output.py's FileInput dialog), never
+        whatever _paths['active_atlas'] happens to be -- see samri/
+        samri_main.py's same pattern for why (a global, switchable atlas
+        leaking into a persistent, per-subject analysis result). Falls back
+        to DEFAULT_ATLAS (WHS) if this workflow was somehow built without
+        going through TrajectoryPlanningMri.__init__."""
+        atlas_id = getattr(self, 'active_atlas_id', DEFAULT_ATLAS)
+        return ATLASES[atlas_id]
+
+    def _atlas_path(self, key):
+        """Full path to self._atlas_entry['files'][key] -- see
+        atlas_registry.get_atlas_file_path's own docstring for why this
+        (not a bare os.path.join(atlas_folder, filename)) is required: this
+        atlas may keep its files under a subfolder of atlas_folder."""
+        return get_atlas_file_path(_paths['atlas_folder'], self._atlas_entry, key)
+
     def build_mri_label_overlay(self):
         """Builds (first call) or refreshes (subsequent calls) the
         atlas-region-label overlay on the MRI's own grid: self.mri_label_vol
@@ -65,7 +80,11 @@ class TpRegistrationMri(TpRegistration):
         run_off_thread. Callers (do_get_shank_line, reload_atlas_view) keep
         calling this exactly as before and still get everything fully
         computed before it returns."""
-        session_registration_dir = os.path.dirname(self.transform_path)
+        # No registration folder exists in atlas-space-only mode (self.
+        # transform_path is None) -- unused there anyway, since
+        # _build_mri_label_overlay_compute's atlas-only branch never reads
+        # session_registration_dir.
+        session_registration_dir = os.path.dirname(self.transform_path) if self.transform_path else None
         self.mri_label_vol, self.tp_labels = run_off_thread(
             lambda: self._build_mri_label_overlay_compute(session_registration_dir))
 
@@ -126,29 +145,53 @@ class TpRegistrationMri(TpRegistration):
         just returned) since nothing outside this lazy callback needs
         them -- do_get_shank_line/reload_atlas_view only ever want
         self.mri_label_vol/self.tp_labels."""
-        def get_correspondence():
-            if not hasattr(self, '_mri_grid_fixed_idx'):
-                # samri_main.py's start_registration now builds moving_img_resampled25um-
-                # indeces.npy against ResampleData.resampling25um's actual output
-                # (<data_pre_resampled>_resampled.nii.gz), not self.movingImg's own
-                # native/anisotropic grid -- read that same file here so
-                # reconcile_raw_to_display_indices interprets the indices correctly.
-                movingImg_25um_path = self.MW.data_pre_resampled[:-len('.nii.gz')] + '_resampled.nii.gz'
-                # plain read, matching samri_main.py's own plain read of this file --
-                # reconcile_raw_to_display_indices's physical-space math already
-                # handles the orientation difference against self.movingImg_resampled
-                # (which does stay "RAS", since that's what's actually displayed).
-                movingImg_25um = sitk.ReadImage(movingImg_25um_path)
-                self._mri_grid_fixed_idx, self._mri_grid_mri_idx = build_mri_grid_correspondence(
-                    session_registration_dir, movingImg_25um, self.movingImg_resampled)
-            return self._mri_grid_fixed_idx, self._mri_grid_mri_idx
+        if getattr(self, 'use_atlas_space', False):
+            # No real registration exists in this mode -- self.
+            # transform_moving2fixed is the in-memory identity
+            # coord_transform.py's _get_atlas_coords_impl sets for
+            # use_atlas_space, so this is just a nearest-neighbour resample
+            # of the atlas's own label grid (self.fixedImg) onto the
+            # displayed grid (self.movingImg_resampled), not a real
+            # correspondence-based scatter -- no disk cache needed either,
+            # it's cheap enough to recompute on every call (atlas switch,
+            # reload_atlas_view).
+            mri_label_vol = sitk.GetArrayFromImage(sitk.Resample(
+                self.fixedImg, self.movingImg_resampled, self.transform_moving2fixed,
+                sitk.sitkNearestNeighbor, 0, self.fixedImg.GetPixelID()))
+        else:
+            # Fails loudly and specifically if this session was actually
+            # SAMRI-registered against a different atlas than self.
+            # active_atlas_id -- must run before any of the correspondence/
+            # atlas-array indexing below, which either an incidental IndexError
+            # or (worse) silent wrong output could otherwise mask. See
+            # check_registration_atlas's own docstring for why an array-bounds
+            # check alone (load_or_build_mri_label_scatter's own guard) isn't
+            # sufficient on its own.
+            check_registration_atlas(session_registration_dir, getattr(self, 'active_atlas_id', DEFAULT_ATLAS))
 
-        atlas_label_volume_path = os.path.join(_paths['atlas_folder'], _WHS_ATLAS_FILES['atlas_volume'])
-        mri_shape = self.LoadMRI.volumes[0].slices[0].shape  # zyx
-        mri_label_vol = load_or_build_mri_label_scatter(
-            session_registration_dir, atlas_label_volume_path, get_correspondence, mri_shape)
+            def get_correspondence():
+                if not hasattr(self, '_mri_grid_fixed_idx'):
+                    # samri_main.py's start_registration now builds moving_img_resampled25um-
+                    # indeces.npy against ResampleData.resampling25um's actual output
+                    # (<data_pre_resampled>_resampled.nii.gz), not self.movingImg's own
+                    # native/anisotropic grid -- read that same file here so
+                    # reconcile_raw_to_display_indices interprets the indices correctly.
+                    movingImg_25um_path = self.MW.data_pre_resampled[:-len('.nii.gz')] + '_resampled.nii.gz'
+                    # plain read, matching samri_main.py's own plain read of this file --
+                    # reconcile_raw_to_display_indices's physical-space math already
+                    # handles the orientation difference against self.movingImg_resampled
+                    # (which does stay "RAS", since that's what's actually displayed).
+                    movingImg_25um = sitk.ReadImage(movingImg_25um_path)
+                    self._mri_grid_fixed_idx, self._mri_grid_mri_idx = build_mri_grid_correspondence(
+                        session_registration_dir, movingImg_25um, self.movingImg_resampled)
+                return self._mri_grid_fixed_idx, self._mri_grid_mri_idx
 
-        label_file_path = os.path.join(_paths['atlas_folder'], _WHS_ATLAS_FILES['atlas_labels'])
+            atlas_label_volume_path = self._atlas_path('atlas_volume')
+            mri_shape = self.LoadMRI.volumes[0].slices[0].shape  # zyx
+            mri_label_vol = load_or_build_mri_label_scatter(
+                session_registration_dir, atlas_label_volume_path, get_correspondence, mri_shape)
+
+        label_file_path = self._atlas_path('atlas_labels')
         tp_labels = parse_itk_snap_label_file(label_file_path)
 
         return mri_label_vol, tp_labels
@@ -264,8 +307,8 @@ class TpRegistrationMri(TpRegistration):
         # sampled at a handful of channel points via the existing
         # mri_to_atlas_via_lookup approximation (see ElecGeometryMri.
         # check_CA1_or_2), not displayed as a full volume.
-        if not hasattr(self, 'dwi') and _WHS_ATLAS_FILES.get('atlas_dwi'):
-            dwi_path = os.path.join(_paths['atlas_folder'], _WHS_ATLAS_FILES['atlas_dwi'])
+        if not hasattr(self, 'dwi') and self._atlas_entry['files'].get('atlas_dwi'):
+            dwi_path = self._atlas_path('atlas_dwi')
             nii_dwi = nib.load(dwi_path)
             dwi = np.asanyarray(nii_dwi.dataobj)
             self.dwi = dwi[:, :, :, 0]

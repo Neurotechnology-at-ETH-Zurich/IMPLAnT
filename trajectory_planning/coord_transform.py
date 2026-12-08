@@ -7,6 +7,7 @@ import os
 import sys
 from paths_config import _paths
 from gui_utils.busy_worker import run_off_thread
+from mrid_utils.atlas_registry import ATLASES, DEFAULT_ATLAS, get_atlas_file_path, check_registration_atlas
 
 class CoordTransform:
     def get_bregma(self):
@@ -38,6 +39,27 @@ class CoordTransform:
             self.ui.pushButton_tp_next0.setEnabled(True)
         self.selecting_point = False
 
+
+    def _auto_fill_bregma_lambda_atlas_space(self):
+        """Atlas-space-only mode's replacement for the manual get_bregma/
+        get_lambda click steps -- see TrajectoryPlanning.__init__'s
+        use_atlas_space branch for why this runs deferred via
+        QTimer.singleShot(0, ...) rather than directly. Mirrors get_bregma/
+        get_lambda's own marker/spinbox/distance tail, then jumps straight
+        to the Shank Setup popup, skipping the "paint forbidden areas?"
+        prompt too (get_shank_line(None), the same call ask_paint_
+        forbidden_areas' own "No, continue" button makes) -- there's no
+        real skull surface in this mode to justify either manual step."""
+        self.coords_bregma = list(self.movingidx_bregma)
+        self.coords_lambda = list(self.movingidx_lambda)
+        self.set_value(self.coords_bregma.copy(), self.ui.spinBox_tp_bregma_x, self.ui.spinBox_tp_bregma_y, self.ui.spinBox_tp_bregma_z)
+        self.set_value(self.coords_lambda.copy(), self.ui.spinBox_tp_lambda_x, self.ui.spinBox_tp_lambda_y, self.ui.spinBox_tp_lambda_z)
+        self.draw_point(self.coords_bregma, (1, 0, 0), 'bregma')
+        self.draw_point(self.coords_lambda, (0, 1, 0), 'lambda')
+        self.calculate_distance(self.coords_bregma, self.coords_lambda)
+        self.ui.pushButton_tp_next0.setEnabled(True)
+        self.render()
+        self.get_shank_line(None)
 
     def change_bregma(self):
         self.coords_bregma = [self.ui.spinBox_tp_bregma_x.value()-1,self.ui.spinBox_tp_bregma_y.value()-1,self.ui.spinBox_tp_bregma_z.value()-1]
@@ -87,23 +109,74 @@ class CoordTransform:
             lambda: self._get_atlas_coords_impl(vol, transformPath, bregma_coords, lamdba_coords))
 
     def _get_atlas_coords_impl(self,vol,transformPath,bregma_coords=None,lamdba_coords=None):
-        # Per-atlas voxel coordinates -- defaults fall back to WHS's own
-        # values when the active atlas doesn't override them (see
-        # mrid_utils/atlas_registry.py).
+        # Per-atlas voxel coordinates/volume -- resolved from self.
+        # active_atlas_id (the atlas/species explicitly chosen in
+        # trajectory_planning/file_input_output.py's FileInput dialog, set
+        # once in TrajectoryPlanningMri.__init__), NOT from _paths['atlas_*'],
+        # which only reflects the separate, global, live-visualization
+        # "active atlas" (see mrid_utils/atlas_switch.py's module docstring)
+        # -- that can be a completely different atlas (or just WHS, since a
+        # fresh launch always resets it), so reading it here would silently
+        # draw the WRONG species' bregma/lambda regardless of what was
+        # picked for this subject. Explicit bregma_coords/lamdba_coords
+        # arguments (neither caller currently passes them) still win if given.
+        atlas_id = getattr(self, 'active_atlas_id', DEFAULT_ATLAS)
+        atlas_entry = ATLASES[atlas_id]
         if bregma_coords is None:
-            bregma_coords = _paths.get('atlas_bregma_coords', [245, 652, 439])
+            bregma_coords = atlas_entry['bregma_coords']
         if lamdba_coords is None:
-            lamdba_coords = _paths.get('atlas_lambda_coords', [243, 441, 463])
-        #load transformation dataf
-        self.fixedImg = sitk.ReadImage(os.path.join(_paths['atlas_folder'], _paths['atlas_volume']))
-        self.atlas_vol = sitk.GetArrayFromImage(self.fixedImg)
+            lamdba_coords = atlas_entry['lambda_coords']
+        # An atlas with unverified coordinates (e.g. mouse_dsurqe) stores
+        # them as an explicit None. Reaching here with either still None
+        # means mrid_utils/atlas_switch.py's own warning dialog was shown
+        # and the user chose to proceed anyway -- silently substituting
+        # WHS's rat numbers at this point would be wrong on non-WHS
+        # anatomy, so this raises clearly instead.
+        if bregma_coords is None or lamdba_coords is None:
+            raise ValueError(
+                f"{atlas_entry['display_name']} has no verified bregma/lambda "
+                "coordinates yet (mrid_utils/atlas_registry.py) -- bregma/"
+                "lambda picking can't proceed.")
         # kept (not just local args) so the insertion/deepest-point step can
         # draw the atlas's own fixed bregma/lambda as reference markers
         self.atlas_bregma_coords = bregma_coords
         self.atlas_lambda_coords = lamdba_coords
-        self.movingImg = sitk.ReadImage(self.MW.data_pre_resampled) #vol.raw_ref_image
+        atlas_volume_path = get_atlas_file_path(_paths['atlas_folder'], atlas_entry, 'atlas_volume')
+        self.fixedImg = sitk.ReadImage(atlas_volume_path)
+        self.atlas_vol = sitk.GetArrayFromImage(self.fixedImg)
         self.movingImg_resampled = self.LoadMRI.volumes[0].oriented_ref_image
-        self.transform_moving2fixed = sitk.ReadTransform(transformPath)
+
+        if getattr(self, 'use_atlas_space', False):
+            # Atlas-space-only planning: no subject scan was ever acquired,
+            # so there is no SAMRI registration to check for or read -- the
+            # atlas IS the "subject" here. 'atlas_volume' (the labels grid
+            # bregma_coords/lamdba_coords are indices into) and
+            # 'atlas_template' (a real anatomical-looking grid, used as the
+            # displayed/resampled working volume instead of label-ID
+            # intensities) are the SAME atlas, never registered against each
+            # other -- the "transform" between them is a true identity, not
+            # a file on disk. Setting it as an in-memory sitk.Transform
+            # (rather than special-casing every caller) lets every other
+            # atlas_to_mri_coordinates/mri_to_atlas_via_lookup consumer
+            # below (electrode_mri.py's CA1 check, the PDF report's
+            # background mask, mesh repositioning, ...) keep working
+            # completely unmodified.
+            self.movingImg = sitk.ReadImage(
+                get_atlas_file_path(_paths['atlas_folder'], atlas_entry, 'atlas_template'))
+            self.transform_moving2fixed = sitk.Transform(3, sitk.sitkIdentity)
+        else:
+            # Fails loudly and specifically if this session was actually
+            # SAMRI-registered against a different atlas than atlas_id --
+            # must run before transform_moving2fixed (transformPath, loaded
+            # below) gets applied: a mismatched atlas here wouldn't crash
+            # (this is continuous physical-space math, not array indexing
+            # with bounds to check), it would just silently compute a
+            # physically meaningless bregma/lambda position. See
+            # check_registration_atlas's own docstring.
+            check_registration_atlas(os.path.dirname(transformPath), atlas_id)
+            self.movingImg = sitk.ReadImage(self.MW.data_pre_resampled) #vol.raw_ref_image
+            self.transform_moving2fixed = sitk.ReadTransform(transformPath)
+
         movingidx_bregma = self.atlas_to_mri_coordinates(bregma_coords)
         movingidx_lambda = self.atlas_to_mri_coordinates(lamdba_coords)
         spacing = np.array(self.movingImg_resampled.GetSpacing())

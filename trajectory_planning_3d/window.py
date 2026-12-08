@@ -10,7 +10,7 @@ from pyvistaqt import QtInteractor
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QIcon
 from PySide6.QtWidgets import (
-    QDockWidget, QHeaderView, QListWidgetItem, QTableWidgetItem, QVBoxLayout, QWidget
+    QDockWidget, QFileDialog, QHeaderView, QListWidgetItem, QTableWidgetItem, QVBoxLayout, QWidget
 )
 
 from gui_utils.busy_overlay import BusyOverlay
@@ -90,6 +90,8 @@ class TrajectoryPlanning3DWindow(QDockWidget):
         # slow down plain camera rotation for no benefit.
 
         self.ui.resetCamera_vis3D.clicked.connect(self.plotter.reset_camera)
+        if hasattr(self.ui, 'pushButton_saveassvg_vis3D'):
+            self.ui.pushButton_saveassvg_vis3D.clicked.connect(lambda: self.save_svg())
         self.ui.change_perspective_vis3D.clicked.connect(self._toggle_perspective)
         self.ui.pushButton_add_region.clicked.connect(self._open_add_region_dialog)
         self.ui.pushButton_selectAll.clicked.connect(lambda: self._set_all_shank_rows(True))
@@ -1083,6 +1085,48 @@ class TrajectoryPlanning3DWindow(QDockWidget):
             render=False)
 
     # ---- camera -------------------------------------------------------------
+
+    def save_svg(self, path=None):
+        """Export the current 3D view as a vector SVG via VTK's GL2PS
+        (pyvista's plotter.save_graphic). GL2PS can't reproduce everything
+        the live view does -- translucency/depth peeling is approximated --
+        so check the result."""
+        if path is None:
+            path, _ = QFileDialog.getSaveFileName(
+                self, "Save 3D view as SVG", "trajectory_3d.svg", "SVG (*.svg)")
+            if not path:
+                return None
+        if not path.lower().endswith('.svg'):
+            path += '.svg'
+        # white background for the export, with light text (white-on-dark in
+        # the live view) turned dark; everything is restored afterwards.
+        import vtk
+        ren = self.plotter.renderer
+        bg = ren.GetBackground()
+        grad = ren.GetGradientBackground()
+        recolored = []
+        props = ren.GetViewProps()
+        props.InitTraversal()
+        for _ in range(props.GetNumberOfItems()):
+            a = props.GetNextProp()
+            if isinstance(a, (vtk.vtkTextActor, vtk.vtkBillboardTextActor3D)):
+                tprop = a.GetTextProperty()
+                c = tprop.GetColor()
+                if 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.8:
+                    recolored.append((tprop, c))
+                    tprop.SetColor(0, 0, 0)
+        ren.GradientBackgroundOff()
+        ren.SetBackground(1, 1, 1)
+        try:
+            self.plotter.render()
+            self.plotter.save_graphic(path)
+        finally:
+            for tprop, c in recolored:
+                tprop.SetColor(*c)
+            ren.SetBackground(*bg)
+            ren.SetGradientBackground(grad)
+            self.plotter.render()
+        return path
 
     def _toggle_perspective(self):
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

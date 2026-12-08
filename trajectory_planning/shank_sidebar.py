@@ -1,8 +1,9 @@
 # This Python file uses the following encoding: utf-8
 import numpy as np
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
-from PySide6.QtWidgets import QWidget
+from PySide6.QtSvg import QSvgGenerator
+from PySide6.QtWidgets import QFileDialog, QWidget
 
 from trajectory_planning.shank import NEON_COLORS
 
@@ -89,6 +90,30 @@ class ShankSidebarWidget(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
+        self._paint(painter, self.width(), self.height())
+
+    def save_svg(self, path=None):
+        """Export the current column as a vector SVG (same drawing code as
+        the on-screen paint, rendered at the widget's current size)."""
+        if path is None:
+            path, _ = QFileDialog.getSaveFileName(
+                self, "Save shank info as SVG", "shank_info.svg", "SVG (*.svg)")
+            if not path:
+                return None
+        if not path.lower().endswith('.svg'):
+            path += '.svg'
+        w, h = self.width(), self.height()
+        gen = QSvgGenerator()
+        gen.setFileName(path)
+        gen.setSize(QSize(w, h))
+        gen.setViewBox(QRectF(0, 0, w, h))
+        gen.setTitle("Shank info")
+        painter = QPainter(gen)
+        self._paint(painter, w, h)
+        painter.end()
+        return path
+
+    def _paint(self, painter, width, height):
         painter.setRenderHint(QPainter.Antialiasing)
 
         if self.tp.ui.comboBox_Shanks.count() == 0 or not hasattr(self.tp, 'atlas_vol'):
@@ -99,11 +124,11 @@ class ShankSidebarWidget(QWidget):
 
         label_top = self.LEGEND_HEIGHT
         top = label_top + self.LABEL_HEIGHT
-        bottom = self.height() - self.MARGIN
+        bottom = height - self.MARGIN
         column_height = max(bottom - top, 1)
 
         # fill essentially the whole widget width, no artificial cap
-        col_width = max(self.width() - 2 * self.MARGIN, 8)
+        col_width = max(width - 2 * self.MARGIN, 8)
         x = self.MARGIN
         rect = QRectF(x, top, col_width, column_height)
 
@@ -144,7 +169,7 @@ class ShankSidebarWidget(QWidget):
         # "Region", "mm", the shank number), and it becomes unreadable if
         # anything bleeds into it.
         painter.save()
-        painter.setClipRect(QRectF(x, top, col_width, max(self.height() - top, 0)))
+        painter.setClipRect(QRectF(x, top, col_width, max(height - top, 0)))
 
         if not regions:
             painter.setPen(QPen(QColor(90, 90, 90)))

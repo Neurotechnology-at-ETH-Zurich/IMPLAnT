@@ -3708,6 +3708,16 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                 </property>
                                </widget>
                               </item>
+                              <item row="16" column="0" colspan="2">
+                               <widget class="QPushButton" name="pushButton_trajFromCoords">
+                                <property name="toolTip">
+                                 <string>Place the selected shank from an insertion point (AP/ML/DV relative to bregma), roll/pitch and length, and export the regions it crosses.</string>
+                                </property>
+                                <property name="text">
+                                 <string>Trajectory from Bregma Coordinates...</string>
+                                </property>
+                               </widget>
+                              </item>
                               <item row="11" column="0" colspan="2">
                                <widget class="QGroupBox" name="groupBox_shank">
                                 <property name="toolTip">
@@ -3825,6 +3835,13 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                 </property>
                                 <property name="text">
                                  <string>3D Visualilsation</string>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="12" column="1">
+                               <widget class="QPushButton" name="pushButton_saveassvg">
+                                <property name="text">
+                                 <string>SAVE AS SVG</string>
                                 </property>
                                </widget>
                               </item>
@@ -7523,16 +7540,6 @@ background-color: rgb(131, 131, 131);
                      <property name="spacing">
                       <number>0</number>
                      </property>
-                     <item row="0" column="0" colspan="8">
-                      <widget class="QVTKRenderWindowInteractor" name="vtkWidget_data13">
-                       <property name="enabled">
-                        <bool>true</bool>
-                       </property>
-                       <property name="styleSheet">
-                        <string notr="true">background-color: rgb(200, 177, 176);</string>
-                       </property>
-                      </widget>
-                     </item>
                      <item row="1" column="0" rowspan="2">
                       <widget class="QPushButton" name="fit_to_zoom_data13">
                        <property name="enabled">
@@ -7556,6 +7563,16 @@ background-color: rgb(0, 153, 255);</string>
                        </property>
                        <property name="flat">
                         <bool>false</bool>
+                       </property>
+                      </widget>
+                     </item>
+                     <item row="0" column="0" colspan="8">
+                      <widget class="QVTKRenderWindowInteractor" name="vtkWidget_data13">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
+                       <property name="styleSheet">
+                        <string notr="true">background-color: rgb(200, 177, 176);</string>
                        </property>
                       </widget>
                      </item>
@@ -9018,6 +9035,8 @@ background-color: rgb(131, 131, 131);
     <addaction name="actionTheta_Detection"/>
     <addaction name="actionLoad_Spike_Sorting"/>
     <addaction name="separator"/>
+    <addaction name="actionSetup_Shank_Regions"/>
+    <addaction name="separator"/>
    </widget>
    <addaction name="menuGUI"/>
    <addaction name="menuStructural_Tools"/>
@@ -9218,6 +9237,14 @@ background-color: rgb(131, 131, 131);
    </property>
    <property name="toolTip">
     <string>Show the spike-sorting raster plot for this recording.</string>
+   </property>
+  </action>
+  <action name="actionSetup_Shank_Regions">
+   <property name="text">
+    <string>Set Up Shank Regions...</string>
+   </property>
+   <property name="toolTip">
+    <string>Manually assign channels to brain regions for a session with no MRI-based electrode localization.</string>
    </property>
   </action>
   <action name="actionOpen_Session">

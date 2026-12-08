@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QMessageBox
 
 from mrid_utils.channel_mapper import plot_dwi_1D_cross_section
 from trajectory_planning.electrode import ElecGeometry
-from paths_config import _paths
+from mrid_utils.atlas_registry import ATLASES, DEFAULT_ATLAS
 
 
 class ElecGeometryMri(ElecGeometry):
@@ -434,7 +434,12 @@ class ElecGeometryMri(ElecGeometry):
             msg_box.exec()
 
     def check_CA1_or_2(self, regionNames, points, num_channels):
-        ca1_region_name = _paths.get('atlas_ca1_region_name', "Cornu ammonis 1")
+        # self.active_atlas_id (the atlas/species explicitly chosen for
+        # this subject, see coord_transform.py's same fix) -- not _paths,
+        # which only reflects the separate, global, live-visualization
+        # "active atlas" and can silently be a different species entirely.
+        atlas_id = getattr(self, 'active_atlas_id', DEFAULT_ATLAS)
+        ca1_region_name = ATLASES[atlas_id]['ca1_region_name']
         if ca1_region_name in regionNames and hasattr(self, 'dwi'):
             self.ui.pushButton_PyLdetection.setEnabled(True)
 

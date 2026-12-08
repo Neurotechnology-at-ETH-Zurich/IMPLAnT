@@ -161,6 +161,33 @@ def scatter_atlas_labels_to_mri_grid(atlas_label_path, fixed_idx, mri_grid_idx, 
     atlas_img = sitk.ReadImage(atlas_label_path)
     atlas_labels = sitk.GetArrayFromImage(atlas_img)  # zyx
 
+    # fixed_idx (xyz) is only ever produced by SAMRI's own registration step
+    # (samri_main.py's _build_fixed_moving_correspondence), against
+    # whichever atlas was selected AT THAT TIME -- every value in it is
+    # simply an array position into that atlas' own grid. If the atlas
+    # selected NOW (atlas_label_path) has a different voxel grid -- e.g.
+    # this session was actually registered against a different atlas/
+    # species -- those positions are meaningless for atlas_labels: either a
+    # raw IndexError (if atlas_labels happens to be smaller along some
+    # axis) or, worse, silently WRONG output with no error at all (if it
+    # happens to be at least as large in every dimension -- the "was this
+    # atlas registered against this session" question is not decidable
+    # from array bounds alone in that case). Check explicitly and fail
+    # loudly with an actionable message either way, rather than relying on
+    # an incidental IndexError as the only guard.
+    atlas_shape_xyz = np.array(atlas_labels.shape)[::-1]
+    fixed_max_xyz = fixed_idx.max(axis=0)
+    if np.any(fixed_max_xyz >= atlas_shape_xyz):
+        raise ValueError(
+            "This session's atlas<->MRI correspondence was built against a "
+            f"different atlas grid ({tuple((fixed_max_xyz + 1).tolist())} voxels "
+            "or larger) than the one currently selected "
+            f"({os.path.basename(atlas_label_path)}, {tuple(atlas_shape_xyz.tolist())} "
+            "voxels). The atlas/species picked here must match whichever one "
+            "this subject was actually SAMRI-registered against -- re-run SAMRI "
+            "registration with the matching atlas selected to rebuild the "
+            "correspondence.")
+
     labels_at_fixed = atlas_labels[fixed_idx[:, 2], fixed_idx[:, 1], fixed_idx[:, 0]]
 
     shape_xyz = np.array(mri_shape_zyx)[::-1]

@@ -36,14 +36,13 @@ mesh's atlas now, already on the right grid, and no second disk read or
 reprojection is needed.
 """
 
-import os
-
 import numpy as np
 import pyvista as pv
 from matplotlib.colors import ListedColormap
 
 from paths_config import _paths
 from mrid_utils import handlers
+from mrid_utils.atlas_registry import ATLASES, DEFAULT_ATLAS, get_atlas_file_path
 from trajectory_planning.visualisation3D import Visualisation3D
 from gui_utils.busy_worker import run_off_thread
 
@@ -86,7 +85,17 @@ class VisualisationMri(Visualisation3D):
             return mesh
 
         def load_labels():
-            labels_path = os.path.join(_paths['atlas_folder'], _paths['atlas_labels'])
+            # tp.mri_label_vol (read above) was already built from the
+            # atlas/species explicitly chosen for THIS subject (tp.
+            # active_atlas_id -- see coord_transform.py's same fix), so the
+            # label-id -> name/color table used to interpret it here must
+            # come from that SAME atlas, not _paths['atlas_labels'] (the
+            # separate, global, live-visualization "active atlas") --
+            # otherwise mouse label ids would get looked up against WHS's
+            # completely different id->name mapping.
+            atlas_id = getattr(tp, 'active_atlas_id', DEFAULT_ATLAS)
+            atlas_entry = ATLASES[atlas_id]
+            labels_path = get_atlas_file_path(_paths['atlas_folder'], atlas_entry, 'atlas_labels')
             return handlers.read_itk_snap_labels(labels_path)
 
         atlaslabelsdf = load_labels()

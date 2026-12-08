@@ -25,7 +25,7 @@ warnings.filterwarnings(
     category=DeprecationWarning,
 )
 import json as _json
-from paths_config import _base_dir, _exe_dir, _paths, get_raw_base
+from paths_config import _base_dir, _exe_dir, get_raw_base
 _session_state_path = os.path.join(_exe_dir, 'last_session.json')
 from PySide6.QtWidgets import QApplication, QMainWindow
 from ui_form import Ui_MainWindow
@@ -58,6 +58,7 @@ from trajectory_planning.trajectory_planning import TrajectoryPlanning
 from trajectory_planning.trajectory_planning_mri import TrajectoryPlanningMri
 from trajectory_planning.file_input_output import FileInput
 from mrid_utils.atlas_fetch import ensure_atlas_available
+from mrid_utils.atlas_registry import DEFAULT_ATLAS
 from intraoperative.load_surgery_plan import LoadSurgeryPlan
 from intraoperative.surgery_controller import SurgeryController
 from pypdf import PdfReader
@@ -325,7 +326,8 @@ class MainWindow(QMainWindow):
         for action_name in ('actionRegister', 'actionResample', 'actionPaintbrush',
                              'actionSegmentation', 'actionMeasurement',
                              'actionStart_MRIDlabels', 'actionContrast_Adjustments',
-                             'actionRippl_AI', 'actionTheta_Detection', 'actionLoad_Spike_Sorting'):
+                             'actionRippl_AI', 'actionTheta_Detection', 'actionLoad_Spike_Sorting',
+                             'actionSetup_Shank_Regions'):
             getattr(self.ui, action_name).setEnabled(False)
         self.ui.menuElectrode_Localization.menuAction().setEnabled(False)
 
@@ -693,18 +695,27 @@ class MainWindow(QMainWindow):
         elif kind == 'trajectory':
             path = entry.get('path')
             transform_path = entry.get('transform_path')
+            use_atlas_space = entry.get('use_atlas_space', False)
             if not path or not os.path.exists(path):
                 QMessageBox.warning(self, "File not found", f"Trajectory planning image no longer exists:\n{path}")
                 return
-            if not transform_path or not os.path.exists(transform_path):
+            # No registration transform to check for in atlas-space-only
+            # mode -- see initialize_trajectory_planning's same branch.
+            if not use_atlas_space and (not transform_path or not os.path.exists(transform_path)):
                 QMessageBox.warning(
                     self, "File not found",
                     f"Registration transform no longer exists:\n{transform_path}\n\n"
                     "Please first do SAMRI Registration again.")
                 return
-            if not ensure_atlas_available(self):
+            # Reopening a previously-saved trajectory-planning session reuses
+            # whichever atlas/species it was originally set up with (saved
+            # alongside path/spacing in _save_session_state -- see
+            # initialize_trajectory_planning), not the live-visualization
+            # "active atlas" -- same reasoning as FileInput's own combobox.
+            traj_atlas_id = entry.get('atlas_id', DEFAULT_ATLAS)
+            if not atlas_switch.ensure_atlas_files_available(traj_atlas_id, self):
                 return
-            data = (path, entry.get('another') or [], entry.get('spacing', 0.05))
+            data = (path, entry.get('another') or [], entry.get('spacing', 0.05), traj_atlas_id, use_atlas_space)
             self._start_trajectory_planning_work(data, transform_path)
 
         elif kind == 'surgery':
@@ -967,12 +978,15 @@ class MainWindow(QMainWindow):
             if hasattr(self.LoadMRI,'minimap') and not self.LoadMRI.volumes[0].is_4d:
                 for data_index, layers in self.Layers.items():
                     #for layer_index, layer in layers.items():
-                    img_vtk = layers[0].img_vtks["axial"][0]
-                    self.LoadMRI.minimap.add_minimap('axial',img_vtk,0,self.LoadMRI.vtk_widgets[0]["axial"],0,data_3d=True)
-                    img_vtk = layers[0].img_vtks["coronal"][0]
-                    self.LoadMRI.minimap.add_minimap('coronal',img_vtk,0,self.LoadMRI.vtk_widgets[0]["coronal"],0,data_3d=True)
-                    img_vtk = layers[0].img_vtks["sagittal"][0]
-                    self.LoadMRI.minimap.add_minimap('sagittal',img_vtk,0,self.LoadMRI.vtk_widgets[0]["sagittal"],0,data_3d=True)
+                    # a resize can arrive while the layer is still loading,
+                    # before its img_vtks are registered
+                    if 0 not in layers:
+                        continue
+                    for view_name in ("axial", "coronal", "sagittal"):
+                        img_vtk = layers[0].img_vtks.get(view_name, {}).get(0)
+                        if img_vtk is None:
+                            continue
+                        self.LoadMRI.minimap.add_minimap(view_name,img_vtk,0,self.LoadMRI.vtk_widgets[0][view_name],0,data_3d=True)
             else:
                 if hasattr(self.LoadMRI, 'vtk_widgets') and hasattr(self.LoadMRI, 'minimap'):
                     #each data_index has exactly one view, in the order the views were loaded
@@ -1115,12 +1129,16 @@ class MainWindow(QMainWindow):
 
 
     def start_registration(self,samri_input):
-        if not ensure_atlas_available(self):
-            return
-
+        # SAMRI_InputDock.get_values already called atlas_switch.
+        # ensure_atlas_files_available for samri_input['atlas_id'] (the
+        # atlas/species explicitly chosen in comboBox_samriSpecies) before
+        # calling this -- nothing further to check here.
         if samri_input['register']:
             from samri import memory_guard
-            atlas_path = os.path.join(samri_input['atlas_folder'], _paths['atlas_template'])
+            from mrid_utils.atlas_registry import ATLASES, get_atlas_file_path
+            atlas_entry = ATLASES[samri_input.get('atlas_id', DEFAULT_ATLAS)]
+            atlas_template_key = 'registration_template' if 'registration_template' in atlas_entry['files'] else 'atlas_template'
+            atlas_path = get_atlas_file_path(samri_input['atlas_folder'], atlas_entry, atlas_template_key)
             try:
                 ok, required_gb, avail_gb = memory_guard.check(atlas_path)
             except Exception:
@@ -1365,26 +1383,36 @@ class MainWindow(QMainWindow):
         self._notify_session_loaded('samri')
 
     def initialize_trajectory_planning(self):
-        if not ensure_atlas_available(self):
-            return
+        # FileInput's own combobox picks the atlas/species for this subject
+        # (see trajectory_planning/file_input_output.py) -- its
+        # validate_and_accept already calls atlas_switch.
+        # ensure_atlas_files_available for whichever one is chosen there, so
+        # there's nothing atlas-related to check before showing it.
         dlg = FileInput(self)
         if dlg.exec() == QtWidgets.QDialog.DialogCode.Accepted:
             data = dlg.get_values()
+            use_atlas_space = data[4] if len(data) > 4 else False
 
-            folder = os.path.dirname(os.path.dirname(data[0]))
-            transformPath = f"{folder}/registration/output_Composite.h5"
-            if not os.path.exists(transformPath):
-                msg_box = QMessageBox()
-                msg_box.setWindowTitle("No Transformation File found")
-                msg_box.setText("No Transformation File found, please first do SAMRI Registration.")
-                msg_box.addButton("OK", QMessageBox.ActionRole)
-                msg_box.exec()
-                self.initialize_samri()
-                return
+            if use_atlas_space:
+                # No subject scan, no SAMRI registration to check for --
+                # the atlas is its own "subject" (see trajectory_planning.py/
+                # registration_mri.py's use_atlas_space branches).
+                transformPath = None
+            else:
+                folder = os.path.dirname(os.path.dirname(data[0]))
+                transformPath = f"{folder}/registration/output_Composite.h5"
+                if not os.path.exists(transformPath):
+                    msg_box = QMessageBox()
+                    msg_box.setWindowTitle("No Transformation File found")
+                    msg_box.setText("No Transformation File found, please first do SAMRI Registration.")
+                    msg_box.addButton("OK", QMessageBox.ActionRole)
+                    msg_box.exec()
+                    self.initialize_samri()
+                    return
 
             self._save_session_state(
                 'trajectory', path=data[0], another=data[1], spacing=data[2],
-                transform_path=transformPath)
+                transform_path=transformPath, atlas_id=data[3], use_atlas_space=use_atlas_space)
             self._start_trajectory_planning_work(data, transformPath)
 
     def show_step_instructions(self):

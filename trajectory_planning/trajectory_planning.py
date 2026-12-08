@@ -8,7 +8,7 @@ import SimpleITK as sitk
 from PySide6 import QtWidgets
 import os
 from PySide6.QtWidgets import QWidget,QVBoxLayout, QMessageBox
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 import sys
 from paths_config import _paths
 import ants
@@ -147,6 +147,21 @@ class TrajectoryPlanning(CoordTransform, Rendering, TpRegistration, ElecGeometry
         self.ui.spinBox_atlas_lambda_y.setValue(self.movingidx_lambda[1]+1)
         self.ui.spinBox_atlas_lambda_z.setValue(self.movingidx_lambda[2]+1)
         self.ui.doubleSpinBox_distanceAtlas.setValue(atlas_distance)
+
+        if getattr(self, 'use_atlas_space', False):
+            # No real skull to click bregma/lambda on -- the atlas's own
+            # coordinates (already converted into the displayed grid by
+            # get_atlas_coords above) ARE bregma/lambda, exactly. Deferred
+            # (QTimer.singleShot(0, ...), not called directly here): this
+            # constructor runs inside main_window.py's
+            # _start_trajectory_planning_work, underneath a BusyOverlay that
+            # only gets closed once this whole call chain returns -- calling
+            # get_shank_line (a modal QDialog) synchronously here would pop
+            # it up while the overlay's keepalive timer is still re-raising
+            # itself on top every 100ms. Queuing this for the next event-loop
+            # iteration instead runs it after that overlay.close() call.
+            QTimer.singleShot(0, self._auto_fill_bregma_lambda_atlas_space)
+
         self.ui.spinBox_tp_bregma_x.valueChanged.connect(self.change_bregma)
         self.ui.spinBox_tp_bregma_y.valueChanged.connect(self.change_bregma)
         self.ui.spinBox_tp_bregma_z.valueChanged.connect(self.change_bregma)
@@ -197,6 +212,8 @@ class TrajectoryPlanning(CoordTransform, Rendering, TpRegistration, ElecGeometry
         self.ui.comboBox_Shanks.currentIndexChanged.connect(self.select_shank)
         self.ui.pushButton_removeShank.clicked.connect(self.remove_shank)
         self.ui.pushButton_SaveTraj.clicked.connect(lambda _: self.enter_insertion_refinement_page())
+        self._traj_from_coords_dlg = None
+        self.ui.pushButton_trajFromCoords.clicked.connect(self._open_traj_from_coords)
 
         # page_31 (insertion-point refinement) setup -- comboBox_insertion_shank
         # mirrors comboBox_Shanks/comboBox_geometry_shanks, but drives shank
@@ -235,6 +252,7 @@ class TrajectoryPlanning(CoordTransform, Rendering, TpRegistration, ElecGeometry
         sidebar_layout.setContentsMargins(0, 0, 0, 0)
         sidebar_layout.addWidget(self.shank_sidebar)
         self.shank_sidebar.refresh()
+        self.ui.pushButton_saveassvg.clicked.connect(self.save_all_svg)
 
         self.init_dfx_geometry()
 
@@ -267,6 +285,269 @@ class TrajectoryPlanning(CoordTransform, Rendering, TpRegistration, ElecGeometry
         for sb in (self.ui.spinBox_tp_bregma_z, self.ui.spinBox_tp_lambda_z,
                    self.ui.spinBox_tp_insert_z, self.ui.spinBox_tp_deep_z):
             sb.setMaximum(max_z)
+
+    @staticmethod
+    def _save_view_svg_raster(stacked, path, canvas=None):
+        """Export whatever 2D view `stacked` (stackedWidget_axial/coronal/
+        sagittal) is currently showing -- MRI reslice, constrained oblique
+        or atlas clipped view -- as an SVG wrapping a PNG of its render
+        window. VTK's GL2PS vector export comes out black for these, and
+        pyvista's screenshot() reads the front buffer (black when the
+        widget isn't the visible page, hence the same back-buffer read the
+        PDF export uses). Not vector: sharp only at the on-screen size."""
+        import base64, io
+        import numpy as np
+        import vtk
+        from PIL import Image
+        from vtk.util import numpy_support
+        widget = next((w for w in stacked.currentWidget().findChildren(QtWidgets.QWidget)
+                       if hasattr(w, 'GetRenderWindow') and w.isVisible()), None)
+        if widget is None:
+            raise RuntimeError("no visible render widget in the current page")
+        from xml.sax.saxutils import escape
+        rw = widget.GetRenderWindow()
+        rw.Render()
+
+        # The text (angle labels, region names, scale bar, B/L tags, ...) is
+        # pulled out of the raster: collect every text actor with its
+        # on-screen position, hide it for the screenshot, and write it back
+        # below as real SVG <text>. Backgrounds go white, so light text
+        # (all of it was white-on-black) is turned dark.
+        texts = []   # (string, x_px, y_px_from_bottom, size_px, (r,g,b), bold, hjust, vjust)
+        hidden = []
+        bg_restore = []
+        renderers = rw.GetRenderers()
+        renderers.InitTraversal()
+        renderer_list = [renderers.GetNextItem() for _ in range(renderers.GetNumberOfItems())]
+
+        def _from_prop(tprop):
+            return (tuple(tprop.GetColor()), bool(tprop.GetBold()), int(tprop.GetJustification()),
+                    int(tprop.GetVerticalJustification()))
+
+        for ren in renderer_list:
+            bg_restore.append((ren, ren.GetBackground(), ren.GetGradientBackground()))
+            ren.GradientBackgroundOff()
+            ren.SetBackground(1, 1, 1)
+            props = ren.GetViewProps()
+            props.InitTraversal()
+            for _ in range(props.GetNumberOfItems()):
+                a = props.GetNextProp()
+                if not a.GetVisibility():
+                    continue
+                if isinstance(a, vtk.vtkCaptionActor2D):
+                    ax, ay, _az = a.GetAttachmentPoint()
+                    coord = vtk.vtkCoordinate()
+                    coord.SetCoordinateSystemToWorld()
+                    coord.SetValue(ax, ay, _az)
+                    dx, dy = coord.GetComputedDoubleDisplayValue(ren)[:2]
+                    tp_ = a.GetCaptionTextProperty()
+                    vp = ren.GetSize()
+                    size = max(8.0, 0.7 * a.GetHeight() * vp[1])
+                    col, bold, _hj, _vj = _from_prop(tp_)
+                    texts.append((a.GetCaption(), dx + 3, dy + 3, size, col, bold, 0, 0))
+                    hidden.append(a)
+                elif isinstance(a, vtk.vtkTextActor):
+                    tprop = a.GetTextProperty()
+                    x, y = a.GetPositionCoordinate().GetComputedDoubleDisplayValue(ren)[:2]
+                    col, bold, hj, vj = _from_prop(tprop)
+                    texts.append((a.GetInput(), x, y, float(tprop.GetFontSize()), col, bold, hj, vj))
+                    hidden.append(a)
+                elif isinstance(a, vtk.vtkBillboardTextActor3D):
+                    tprop = a.GetTextProperty()
+                    coord = vtk.vtkCoordinate()
+                    coord.SetCoordinateSystemToWorld()
+                    coord.SetValue(*a.GetPosition())
+                    x, y = coord.GetComputedDoubleDisplayValue(ren)[:2]
+                    col, bold, hj, vj = _from_prop(tprop)
+                    texts.append((a.GetInput(), x, y, float(tprop.GetFontSize()), col, bold, hj, vj))
+                    hidden.append(a)
+        for a in hidden:
+            a.SetVisibility(0)
+        try:
+            rw.Render()
+            w2i = vtk.vtkWindowToImageFilter()
+            w2i.SetInput(rw)
+            w2i.ReadFrontBufferOff()
+            w2i.ShouldRerenderOn()
+            w2i.Update()
+            vtk_image = w2i.GetOutput()
+        finally:
+            for a in hidden:
+                a.SetVisibility(1)
+            for ren, bg, grad in bg_restore:
+                ren.SetBackground(*bg)
+                ren.SetGradientBackground(grad)
+            rw.Render()
+        width, height, _ = vtk_image.GetDimensions()
+        arr = numpy_support.vtk_to_numpy(vtk_image.GetPointData().GetScalars())
+        arr = arr.reshape(height, width, -1)[::-1][:, :, :3]
+        img = Image.fromarray(arr.astype(np.uint8))
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        w, h = img.size
+        cw, ch = canvas if canvas else (w, h)
+        scale = min(cw / w, ch / h)
+        ox, oy = (cw - w * scale) / 2, (ch - h * scale) / 2
+
+        text_svg = []
+        for string, x, y, size, col, bold, hj, vj in texts:
+            if not string:
+                continue
+            lum = 0.2126 * col[0] + 0.7152 * col[1] + 0.0722 * col[2]
+            if lum > 0.8:
+                col = (0, 0, 0)
+            rgb = "rgb({},{},{})".format(*[int(round(c * 255)) for c in col])
+            anchor = {0: "start", 1: "middle", 2: "end"}.get(hj, "start")
+            baseline = {0: "text-after-edge", 1: "central", 2: "text-before-edge"}.get(vj, "text-after-edge")
+            lines = str(string).split("\n")
+            ypix = h - y
+            weight = "bold" if bold else "normal"
+            tspans = "".join(
+                f'<tspan x="{x:.1f}" dy="{0 if i == 0 else size * 1.2:.1f}">{escape(line)}</tspan>'
+                for i, line in enumerate(lines))
+            text_svg.append(
+                f'<text y="{ypix:.1f}" font-family="Arial, Helvetica, sans-serif" '
+                f'font-size="{size:.1f}" font-weight="{weight}" '
+                f'fill="{rgb}" text-anchor="{anchor}" dominant-baseline="{baseline}">{tspans}</text>')
+
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(
+                f'<svg xmlns="http://www.w3.org/2000/svg" '
+                f'xmlns:xlink="http://www.w3.org/1999/xlink" '
+                f'width="{cw}" height="{ch}" viewBox="0 0 {cw} {ch}">'
+                f'<rect width="{cw}" height="{ch}" fill="white"/>'
+                f'<g transform="translate({ox:.2f},{oy:.2f}) scale({scale:.5f})">'
+                f'<image width="{w}" height="{h}" '
+                f'xlink:href="data:image/png;base64,{b64}"/>'
+                + "".join(text_svg) +
+                f'</g></svg>')
+
+    @staticmethod
+    def _force_svg_canvas(path, cw, ch):
+        """Re-wrap an existing SVG (the GL2PS 3D export) in a cw x ch canvas,
+        scaled to fit and centred, so it matches the other exported views."""
+        import re
+        txt = open(path, encoding="utf-8").read()
+        m = re.search(r'<svg\b[^>]*>', txt)
+        if not m:
+            return
+        tag = m.group(0)
+        wm = re.search(r'\bwidth="([\d.]+)', tag)
+        hm = re.search(r'\bheight="([\d.]+)', tag)
+        if not (wm and hm):
+            return
+        w, h = float(wm.group(1)), float(hm.group(1))
+        inner_tag = re.sub(r'\s(width|height)="[^"]*"', '', tag)
+        if 'viewBox' not in inner_tag:
+            inner_tag = inner_tag.replace('<svg', f'<svg viewBox="0 0 {w:g} {h:g}"', 1)
+        inner_tag = inner_tag.replace(
+            '<svg', f'<svg x="0" y="0" width="{cw}" height="{ch}" '
+                    f'preserveAspectRatio="xMidYMid meet"', 1)
+        body = txt[m.end():].rsplit('</svg>', 1)[0]
+        outer = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{cw}" height="{ch}" '
+                 f'viewBox="0 0 {cw} {ch}">')
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(f'{outer}{inner_tag}{body}</svg></svg>')
+
+    def _hide_angle_actors(self):
+        """Hide every angle arc/caption (2D views + 3D window); returns an undo fn."""
+        hidden = []
+        def _hide(a):
+            if a is not None and a.GetVisibility():
+                a.SetVisibility(False)
+                hidden.append(a)
+        for d in (getattr(self, 'shank_angle_text_actors', {}),
+                  getattr(self, 'shank_angle_arc_actors', {}),
+                  getattr(self, 'shank_angle_arc2d_actors', {}),
+                  getattr(self, '_oblique_angle_actors', {})):
+            for v in d.values():
+                for a in (v if isinstance(v, (list, tuple)) else [v]):
+                    _hide(a)
+        if self.tp3d_window is not None:
+            for nm, act in list(self.tp3d_window.plotter.actors.items()):
+                if nm in ('angle_legend', 'axis_angle_arc') or nm.startswith('shank_angle'):
+                    _hide(act)
+        def _undo():
+            for a in hidden:
+                a.SetVisibility(True)
+        return _undo
+
+    def save_all_svg(self):
+        """SAVE AS SVG: shank info column, the three 2D views and (if its
+        window is open) the 3D view, all into one chosen folder. The 3D view goes through VTK's GL2PS; the 2D views save whatever page is
+        currently showing as an embedded render (_save_view_svg_raster)."""
+        folder = QtWidgets.QFileDialog.getExistingDirectory(
+            self.MW, "Choose folder for SVG export")
+        if not folder:
+            return
+        saved, failed = [], []
+
+        # all four views (3 x 2D + 3D) share one square canvas: the largest
+        # on-screen render widget side among them
+        def _widget_size(stacked):
+            wd = next((w for w in stacked.currentWidget().findChildren(QtWidgets.QWidget)
+                       if hasattr(w, 'GetRenderWindow') and w.isVisible()), None)
+            return (wd.width(), wd.height()) if wd is not None else (0, 0)
+        sizes = [_widget_size(st) for st in (self.ui.stackedWidget_coronal,
+                                             self.ui.stackedWidget_sagittal,
+                                             self.ui.stackedWidget_axial)]
+        if self.tp3d_window is not None:
+            sizes.append((self.tp3d_window.plotter.interactor.width(),
+                          self.tp3d_window.plotter.interactor.height()))
+        side = max([max(s_) for s_ in sizes] + [1])
+        canvas = (side, side)
+        undo_angles = self._hide_angle_actors()
+        try:
+            self._save_all_svg_files(folder, canvas, saved, failed)
+        finally:
+            undo_angles()
+            if self.tp3d_window is not None:
+                self.tp3d_window.plotter.render()
+        msg = "Saved: " + ", ".join(saved)
+        if failed:
+            msg += "\nFailed:\n" + "\n".join(failed)
+        QtWidgets.QMessageBox.information(self.MW, "SVG export", msg)
+
+    def _save_all_svg_files(self, folder, canvas, saved, failed):
+        def _try(name, fn):
+            path = os.path.join(folder, name)
+            try:
+                fn(path)
+                saved.append(name)
+            except Exception as e:
+                failed.append(f"{name}: {e}")
+
+        _try("shank_info.svg", self.shank_sidebar.save_svg)
+        for name, stacked in (("coronal.svg", self.ui.stackedWidget_coronal),
+                              ("sagittal.svg", self.ui.stackedWidget_sagittal),
+                              ("axial.svg", self.ui.stackedWidget_axial)):
+            _try(name, lambda p, st=stacked: self._save_view_svg_raster(st, p, canvas))
+        def _skull(path):
+            from trajectory_planning.file_input_output import FileOutput
+            FileOutput(self.MW, self.MW.data_pre_resampled,
+                       parent=self.MW).save_skull_reference_svg(path)
+        _try("skull_reference.svg", _skull)
+        if self.tp3d_window is not None:
+            def _svg3d(path):
+                self.tp3d_window.save_svg(path)
+                self._force_svg_canvas(path, *canvas)
+            _try("trajectory_3d.svg", _svg3d)
+
+    def _open_traj_from_coords(self):
+        """Back-tracing dialog: bregma-relative insertion point + angle ->
+        shank placement, regions, Excel export."""
+        from trajectory_planning.trajectory_from_coords import TrajectoryFromCoordsDialog
+        if self.coords_bregma is None or self.coords_lambda is None:
+            QtWidgets.QMessageBox.information(
+                self.MW, "Bregma/lambda needed",
+                "Set bregma and lambda first -- coordinates are relative to them.")
+            return
+        # one dialog per shank selection: its title/target is the current shank
+        if self._traj_from_coords_dlg is not None:
+            self._traj_from_coords_dlg.close()
+        self._traj_from_coords_dlg = TrajectoryFromCoordsDialog(self, self.MW)
+        self._traj_from_coords_dlg.show()
 
     def open_3d_window(self):
         """Opens (or resurfaces) the standalone 3D atlas/shank view -- kept as a

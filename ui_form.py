@@ -97,6 +97,8 @@ class Ui_MainWindow(object):
         self.actionTheta_Detection.setObjectName(u"actionTheta_Detection")
         self.actionLoad_Spike_Sorting = QAction(MainWindow)
         self.actionLoad_Spike_Sorting.setObjectName(u"actionLoad_Spike_Sorting")
+        self.actionSetup_Shank_Regions = QAction(MainWindow)
+        self.actionSetup_Shank_Regions.setObjectName(u"actionSetup_Shank_Regions")
         self.actionOpen_Session = QAction(MainWindow)
         self.actionOpen_Session.setObjectName(u"actionOpen_Session")
         self.actionOpen_Session_2 = QAction(MainWindow)
@@ -1811,6 +1813,11 @@ class Ui_MainWindow(object):
 
         self.gridLayout_187.addWidget(self.pushButton_SaveTraj, 15, 0, 1, 2)
 
+        self.pushButton_trajFromCoords = QPushButton(self.page_6)
+        self.pushButton_trajFromCoords.setObjectName(u"pushButton_trajFromCoords")
+
+        self.gridLayout_187.addWidget(self.pushButton_trajFromCoords, 16, 0, 1, 2)
+
         self.groupBox_shank = QGroupBox(self.page_6)
         self.groupBox_shank.setObjectName(u"groupBox_shank")
         self.gridLayout_179 = QGridLayout(self.groupBox_shank)
@@ -1879,6 +1886,11 @@ class Ui_MainWindow(object):
         self.pushButton_tp_3d.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
 
         self.gridLayout_187.addWidget(self.pushButton_tp_3d, 0, 0, 1, 2)
+
+        self.pushButton_saveassvg = QPushButton(self.page_6)
+        self.pushButton_saveassvg.setObjectName(u"pushButton_saveassvg")
+
+        self.gridLayout_187.addWidget(self.pushButton_saveassvg, 12, 1, 1, 1)
 
         self.stackedWidget_trajectoryplanning.addWidget(self.page_6)
         self.page_31 = QWidget()
@@ -3622,13 +3634,6 @@ class Ui_MainWindow(object):
         self.gridLayout_88.setSpacing(0)
         self.gridLayout_88.setObjectName(u"gridLayout_88")
         self.gridLayout_88.setContentsMargins(4, 4, 4, 4)
-        self.vtkWidget_data13 = QVTKRenderWindowInteractor(self.frame_28)
-        self.vtkWidget_data13.setObjectName(u"vtkWidget_data13")
-        self.vtkWidget_data13.setEnabled(True)
-        self.vtkWidget_data13.setStyleSheet(u"background-color: rgb(200, 177, 176);")
-
-        self.gridLayout_88.addWidget(self.vtkWidget_data13, 0, 0, 1, 8)
-
         self.fit_to_zoom_data13 = QPushButton(self.frame_28)
         self.fit_to_zoom_data13.setObjectName(u"fit_to_zoom_data13")
         self.fit_to_zoom_data13.setEnabled(True)
@@ -3638,6 +3643,13 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data13.setFlat(False)
 
         self.gridLayout_88.addWidget(self.fit_to_zoom_data13, 1, 0, 2, 1)
+
+        self.vtkWidget_data13 = QVTKRenderWindowInteractor(self.frame_28)
+        self.vtkWidget_data13.setObjectName(u"vtkWidget_data13")
+        self.vtkWidget_data13.setEnabled(True)
+        self.vtkWidget_data13.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+
+        self.gridLayout_88.addWidget(self.vtkWidget_data13, 0, 0, 1, 8)
 
         self.horizontalLayout_23 = QHBoxLayout()
         self.horizontalLayout_23.setObjectName(u"horizontalLayout_23")
@@ -4755,6 +4767,8 @@ class Ui_MainWindow(object):
         self.menuEphys_Analysis.addAction(self.actionTheta_Detection)
         self.menuEphys_Analysis.addAction(self.actionLoad_Spike_Sorting)
         self.menuEphys_Analysis.addSeparator()
+        self.menuEphys_Analysis.addAction(self.actionSetup_Shank_Regions)
+        self.menuEphys_Analysis.addSeparator()
 
         self.retranslateUi(MainWindow)
 
@@ -4876,6 +4890,10 @@ class Ui_MainWindow(object):
         self.actionLoad_Spike_Sorting.setText(QCoreApplication.translate("MainWindow", u"Show Spiking Raster Plot", None))
 #if QT_CONFIG(tooltip)
         self.actionLoad_Spike_Sorting.setToolTip(QCoreApplication.translate("MainWindow", u"Show the spike-sorting raster plot for this recording.", None))
+#endif // QT_CONFIG(tooltip)
+        self.actionSetup_Shank_Regions.setText(QCoreApplication.translate("MainWindow", u"Set Up Shank Regions...", None))
+#if QT_CONFIG(tooltip)
+        self.actionSetup_Shank_Regions.setToolTip(QCoreApplication.translate("MainWindow", u"Manually assign channels to brain regions for a session with no MRI-based electrode localization.", None))
 #endif // QT_CONFIG(tooltip)
         self.actionOpen_Session.setText(QCoreApplication.translate("MainWindow", u"Open Session", None))
 #if QT_CONFIG(tooltip)
@@ -5477,6 +5495,8 @@ class Ui_MainWindow(object):
         self.pushButton_SaveTraj.setToolTip(QCoreApplication.translate("MainWindow", u"Save the planned trajectories", None))
 #endif // QT_CONFIG(tooltip)
         self.pushButton_SaveTraj.setText(QCoreApplication.translate("MainWindow", u"Save Trajectory", None))
+        self.pushButton_trajFromCoords.setToolTip(QCoreApplication.translate("MainWindow", u"Place the selected shank from an insertion point (AP/ML/DV relative to bregma), roll/pitch and length, and export the regions it crosses.", None))
+        self.pushButton_trajFromCoords.setText(QCoreApplication.translate("MainWindow", u"Trajectory from Bregma Coordinates...", None))
 #if QT_CONFIG(tooltip)
         self.groupBox_shank.setToolTip(QCoreApplication.translate("MainWindow", u"Electrode geometry summary for the selected shank (channel count and spacing), plus a button to define a custom, non-standard layout.", None))
 #endif // QT_CONFIG(tooltip)
@@ -5498,6 +5518,7 @@ class Ui_MainWindow(object):
         self.pushButton_tp_3d.setToolTip(QCoreApplication.translate("MainWindow", u"Open a 3D view of the atlas and planned shanks alongside this window", None))
 #endif // QT_CONFIG(tooltip)
         self.pushButton_tp_3d.setText(QCoreApplication.translate("MainWindow", u"3D Visualilsation", None))
+        self.pushButton_saveassvg.setText(QCoreApplication.translate("MainWindow", u"SAVE AS SVG", None))
 #if QT_CONFIG(tooltip)
         self.groupBox_79.setToolTip(QCoreApplication.translate("MainWindow", u"Bregma position marked on this animal's own scan, alongside where it lands in the atlas after registration.", None))
 #endif // QT_CONFIG(tooltip)
