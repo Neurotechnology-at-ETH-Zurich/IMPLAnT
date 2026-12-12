@@ -385,6 +385,10 @@ def teardown_load_mri(mw, delete_windows):
     # (None if the 3D window was never opened this session).
     tp3d_window = getattr(getattr(mw.LoadMRI, 'TrajPlanning', None), 'tp3d_window', None)
     if tp3d_window is not None:
+        # its plotter sits in mw.ui's 3D grid cell: take it back out before
+        # the ui (and that cell) goes
+        from trajectory_planning_3d import embed
+        embed.release(tp3d_window)
         tp3d_window.close()
         if delete_windows:
             tp3d_window.deleteLater()

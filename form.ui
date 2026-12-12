@@ -110,6 +110,40 @@
             <string>MRI Images</string>
            </attribute>
            <layout class="QGridLayout" name="gridLayout_70" rowstretch="0,1,0,0" columnstretch="0,0,0,0,0,0">
+<item row="0" column="2"><widget class="QWidget" name="widget_tpHeaderTools"><layout class="QHBoxLayout" name="horizontalLayout_tpHeaderTools"><property name="spacing"><number>10</number></property><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property><item>
+                            <widget class="QCheckBox" name="checkBox_brain_region">
+                             <property name="toolTip">
+                              <string>Show the anatomical region name next to the shank line</string>
+                             </property>
+                             <property name="text">
+                              <string>Show Brain Region while Hovering</string>
+                             </property>
+                             <property name="checked">
+                              <bool>true</bool>
+                             </property>
+                            </widget>
+                           </item><item>
+                               <widget class="QPushButton" name="pushButton_tp_3d"><property name="maximumSize"><size><width>16777215</width><height>30</height></size></property>
+                                <property name="minimumSize"><size><width>0</width><height>30</height></size></property>
+                                <property name="toolTip">
+                                 <string>Open a 3D view of the atlas and planned shanks alongside this window</string>
+                                </property>
+                                <property name="styleSheet">
+                                 <string notr="true"/>
+                                </property>
+                                <property name="text"><string>3D View Options…</string></property>
+                               </widget>
+                              </item><item>
+                               <widget class="QPushButton" name="pushButton_saveassvg"><property name="maximumSize"><size><width>16777215</width><height>30</height></size></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property>
+                                <property name="text"><string>Save Views as SVG</string></property>
+                               </widget>
+                              </item><item>
+                               <widget class="QPushButton" name="pushButton_contrastAdjustments"><property name="maximumSize"><size><width>16777215</width><height>30</height></size></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property>
+                                <property name="text">
+                                 <string>Contrast Adjustments</string>
+                                </property>
+                               </widget>
+                              </item></layout></widget></item>
 <property name="leftMargin"><number>6</number></property>
 <property name="topMargin"><number>6</number></property>
 <property name="rightMargin"><number>6</number></property>
@@ -2826,7 +2860,7 @@ background-color: #25272b;
                       <number>0</number>
                      </property>
                      <widget class="QWidget" name="page">
-                      <layout class="QGridLayout" name="gridLayout_141">
+                      <layout class="QGridLayout" name="gridLayout_141"><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
                        <item row="0" column="0">
                         <widget class="QFrame" name="frame_trajectory">
                          <property name="frameShape">
@@ -2835,7 +2869,7 @@ background-color: #25272b;
                          <property name="frameShadow">
                           <enum>QFrame::Raised</enum>
                          </property>
-                         <layout class="QGridLayout" name="gridLayout_137">
+                         <layout class="QGridLayout" name="gridLayout_137"><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
                           <item row="0" column="0">
                            <widget class="QStackedWidget" name="stackedWidget_trajectoryplanning">
                             <property name="maximumSize">
@@ -3681,9 +3715,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
                              </layout>
                             </widget>
                             <widget class="QWidget" name="page_6">
-                             <layout class="QGridLayout" name="gridLayout_187">
-                              <item row="14" column="0" colspan="2">
-                               <widget class="QPushButton" name="pushButton_PyLdetection">
+                             <layout class="QGridLayout" name="gridLayout_187" columnstretch="1,1" rowstretch="0,0,0,0,0,0,1,0,0,0,0,0,0">
+<item row="8" column="0" rowspan="1" colspan="2">
+                               <widget class="QPushButton" name="pushButton_PyLdetection"><property name="maximumSize"><size><width>16777215</width><height>30</height></size></property><property name="minimumSize"><size><width>0</width><height>30</height></size></property>
                                 <property name="enabled">
                                  <bool>false</bool>
                                 </property>
@@ -3697,15 +3731,365 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                  <string>Detect PyL using DWI</string>
                                 </property>
                                </widget>
-                              </item>
-                              <item row="15" column="0" colspan="2">
-                               <widget class="QPushButton" name="pushButton_SaveTraj">
-                                <property name="minimumSize">
-                                 <size>
-                                  <width>0</width>
-                                  <height>50</height>
-                                 </size>
+                              </item><property name="leftMargin"><number>4</number></property><property name="topMargin"><number>4</number></property><property name="rightMargin"><number>4</number></property><property name="bottomMargin"><number>4</number></property><property name="spacing"><number>8</number></property><item row="4" column="0" colspan="2">
+                               <widget class="QPushButton" name="pushButton_tp_deep">
+                                <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+                                <property name="maximumSize"><size><width>16777215</width><height>34</height></size></property>
+                                <property name="toolTip"><string>Save the cursor position as this shank's deepest point</string></property>
+                                <property name="styleSheet">
+                                 <string notr="true"/>
                                 </property>
+                                <property name="text"><string>Assign Deepest Point</string></property>
+                               </widget>
+                              </item>
+<item row="3" column="0" colspan="2">
+                               <widget class="QPushButton" name="pushButton_tp_insert">
+                                <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
+                                <property name="maximumSize"><size><width>16777215</width><height>34</height></size></property>
+                                <property name="toolTip"><string>Save the brain-surface (edge) point vertically above the cursor as this shank's insertion point</string></property>
+                                <property name="styleSheet">
+                                 <string notr="true"/>
+                                </property>
+                                <property name="text"><string>Assign Insertion Point</string></property>
+                               </widget>
+                              </item>
+<item row="11" column="0">
+                               <widget class="QTextEdit" name="textEdit_distance_shank"><property name="visible"><bool>false</bool></property><property name="styleSheet"><string notr="true">background: transparent; padding: 0px;</string></property><property name="frameShape"><enum>QFrame::NoFrame</enum></property><property name="verticalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property><property name="maximumSize"><size><width>190</width><height>30</height></size></property>
+                                <property name="enabled">
+                                 <bool>false</bool>
+                                </property>
+                                <property name="minimumSize"><size><width>175</width><height>30</height></size></property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                                <property name="plainText"><string>Insertion → deepest:</string></property>
+                               </widget>
+                              </item>
+<item row="5" column="0" colspan="2">
+                            <widget class="QFrame" name="frame">
+                             <property name="frameShape">
+                              <enum>QFrame::StyledPanel</enum>
+                             </property>
+                             <property name="frameShadow">
+                              <enum>QFrame::Raised</enum>
+                             </property>
+                             <layout class="QGridLayout" name="gridLayout_177" columnstretch="1,1,1"><property name="leftMargin"><number>6</number></property><property name="topMargin"><number>6</number></property><property name="rightMargin"><number>6</number></property><property name="bottomMargin"><number>6</number></property><property name="spacing"><number>6</number></property>
+ <item row="2" column="0" colspan="3">
+  <widget class="QLabel" name="label_changeView">
+   <property name="text">
+    <string>Change view along the trajectory:</string>
+   </property>
+  </widget>
+ </item>
+                              <item row="3" column="1">
+                               <widget class="QPushButton" name="pushButton_sagittalView">
+                                <property name="enabled">
+                                 <bool>false</bool>
+                                </property>
+                                <property name="toolTip"><string>Change Sagittal View: re-slice the sagittal view along the planned trajectory.</string></property>
+                                <property name="text"><string>Sagittal</string></property>
+                                <property name="checkable">
+                                 <bool>true</bool>
+                                </property>
+                                <property name="checked">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="3" column="2">
+                               <widget class="QPushButton" name="pushButton_coronalView">
+                                <property name="enabled">
+                                 <bool>false</bool>
+                                </property>
+                                <property name="toolTip"><string>Change Coronal View: re-slice the coronal view along the planned trajectory.</string></property>
+                                <property name="text"><string>Coronal</string></property>
+                                <property name="checkable">
+                                 <bool>true</bool>
+                                </property>
+                                <property name="checked">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="1" column="0" colspan="3">
+                               <widget class="QCheckBox" name="checkBox_constraint_90deg_coronal">
+                                <property name="font">
+                                 <font>
+                                  <pointsize>13</pointsize>
+                                 </font>
+                                </property>
+                                <property name="text"><string>Coronal angle: lock to 0°</string></property>
+                               </widget>
+                              </item>
+                              <item row="0" column="0" colspan="3">
+                               <widget class="QCheckBox" name="checkBox_constraint_90deg">
+                                <property name="enabled">
+                                 <bool>true</bool>
+                                </property>
+                                <property name="font">
+                                 <font>
+                                  <pointsize>13</pointsize>
+                                 </font>
+                                </property>
+                                <property name="text"><string>Sagittal angle: lock to 90°</string></property>
+                               </widget>
+                              </item>
+                              <item row="3" column="0">
+                               <widget class="QPushButton" name="pushButton_axialView">
+                                <property name="enabled">
+                                 <bool>false</bool>
+                                </property>
+                                <property name="toolTip"><string>Change Axial View: re-slice the axial view along the planned trajectory.</string></property>
+                                <property name="text"><string>Axial</string></property>
+                                <property name="checkable">
+                                 <bool>true</bool>
+                                </property>
+                                <property name="checked">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item>
+                             </layout>
+                            </widget>
+                           </item>
+<item row="12" column="1">
+                            <widget class="QGroupBox" name="groupBox_74"><property name="visible"><bool>false</bool></property><property name="flat"><bool>true</bool></property>
+                             <property name="toolTip">
+                              <string>Marks the electrode's deepest point at the current cursor position for the selected shank.</string>
+                             </property>
+                             <property name="title"><string/></property>
+                             <layout class="QGridLayout" name="gridLayout_188">
+                              
+                              <item row="2" column="2">
+                               <widget class="QSpinBox" name="spinBox_tp_deep_z"><property name="visible"><bool>false</bool></property>
+                                <property name="toolTip">
+                                 <string>Deepest point coordinate (atlas voxel index)</string>
+                                </property>
+                                <property name="maximum">
+                                 <number>1000</number>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="2" column="0">
+                               <widget class="QSpinBox" name="spinBox_tp_deep_x"><property name="visible"><bool>false</bool></property>
+                                <property name="toolTip">
+                                 <string>Deepest point coordinate (atlas voxel index)</string>
+                                </property>
+                                <property name="maximum">
+                                 <number>1000</number>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="2" column="1">
+                               <widget class="QSpinBox" name="spinBox_tp_deep_y"><property name="visible"><bool>false</bool></property>
+                                <property name="toolTip">
+                                 <string>Deepest point coordinate (atlas voxel index)</string>
+                                </property>
+                                <property name="maximum">
+                                 <number>1000</number>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="1" column="0">
+                               <widget class="QLineEdit" name="lineEdit_89"><property name="visible"><bool>false</bool></property>
+                                <property name="text">
+                                 <string>sagittal</string>
+                                </property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="1" column="1">
+                               <widget class="QLineEdit" name="lineEdit_90"><property name="visible"><bool>false</bool></property>
+                                <property name="text">
+                                 <string>coronal</string>
+                                </property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="1" column="2">
+                               <widget class="QLineEdit" name="lineEdit_91"><property name="visible"><bool>false</bool></property>
+                                <property name="text">
+                                 <string>axial</string>
+                                </property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item>
+                             </layout>
+                            </widget>
+                           </item>
+<item row="12" column="0">
+                            <widget class="QGroupBox" name="groupBox_75"><property name="visible"><bool>false</bool></property><property name="flat"><bool>true</bool></property>
+                             <property name="toolTip">
+                              <string>Marks the electrode's brain-surface insertion point, snapped to the nearest edge in the view you click, for the selected shank.</string>
+                             </property>
+                             <property name="title"><string/></property>
+                             <layout class="QGridLayout" name="gridLayout_189">
+                              
+                              <item row="2" column="1">
+                               <widget class="QSpinBox" name="spinBox_tp_insert_x"><property name="visible"><bool>false</bool></property>
+                                <property name="toolTip">
+                                 <string>Insertion point coordinate (atlas voxel index)</string>
+                                </property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                                <property name="buttonSymbols">
+                                 <enum>QAbstractSpinBox::NoButtons</enum>
+                                </property>
+                                <property name="maximum">
+                                 <number>1000</number>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="2" column="2">
+                               <widget class="QSpinBox" name="spinBox_tp_insert_y"><property name="visible"><bool>false</bool></property>
+                                <property name="toolTip">
+                                 <string>Insertion point coordinate (atlas voxel index)</string>
+                                </property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                                <property name="buttonSymbols">
+                                 <enum>QAbstractSpinBox::NoButtons</enum>
+                                </property>
+                                <property name="maximum">
+                                 <number>1000</number>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="2" column="3">
+                               <widget class="QSpinBox" name="spinBox_tp_insert_z"><property name="visible"><bool>false</bool></property>
+                                <property name="toolTip">
+                                 <string>Insertion point coordinate (atlas voxel index)</string>
+                                </property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                                <property name="buttonSymbols">
+                                 <enum>QAbstractSpinBox::NoButtons</enum>
+                                </property>
+                                <property name="maximum">
+                                 <number>1000</number>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="1" column="1">
+                               <widget class="QLineEdit" name="lineEdit_19"><property name="visible"><bool>false</bool></property>
+                                <property name="text">
+                                 <string>sagittal</string>
+                                </property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="1" column="2">
+                               <widget class="QLineEdit" name="lineEdit_30"><property name="visible"><bool>false</bool></property>
+                                <property name="text">
+                                 <string>coronal</string>
+                                </property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="1" column="3">
+                               <widget class="QLineEdit" name="lineEdit_88"><property name="visible"><bool>false</bool></property>
+                                <property name="text">
+                                 <string>axial</string>
+                                </property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item>
+                             </layout>
+                            </widget>
+                           </item>
+<item row="2" column="0" colspan="2">
+                               <widget class="QDoubleSpinBox" name="doubleSpinBox_distance_shank"><property name="prefix"><string>Insertion → deepest  </string></property><property name="minimumSize"><size><width>200</width><height>26</height></size></property>
+                                <property name="enabled">
+                                 <bool>false</bool>
+                                </property>
+                                <property name="toolTip"><string>Distance from the insertion point to the deepest point, in MRI space</string></property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                                <property name="buttonSymbols">
+                                 <enum>QAbstractSpinBox::NoButtons</enum>
+                                </property>
+                                <property name="suffix">
+                                 <string>mm</string>
+                                </property>
+                                <property name="maximum">
+                                 <double>99.000000000000000</double>
+                                </property>
+                               </widget>
+                              </item>
+<item row="0" column="0" colspan="2">
+                            <widget class="QGroupBox" name="groupBox_73">
+                             <property name="title">
+                              <string/>
+                             </property>
+                             <layout class="QGridLayout" name="gridLayout_216" columnstretch="1"><property name="leftMargin"><number>6</number></property><property name="topMargin"><number>6</number></property><property name="rightMargin"><number>6</number></property><property name="bottomMargin"><number>6</number></property><property name="spacing"><number>6</number></property>
+                              <item row="3" column="0">
+                               <widget class="QPushButton" name="pushButton_removeShank"><property name="minimumSize"><size><width>0</width><height>30</height></size></property>
+                                <property name="maximumSize"><size><width>16777215</width><height>32</height></size></property>
+                                <property name="toolTip">
+                                 <string>Remove the currently selected shank</string>
+                                </property>
+                                <property name="styleSheet">
+                                 <string notr="true"/>
+                                </property>
+                                <property name="text"><string>Remove Shank</string></property>
+                               </widget>
+                              </item>
+                              <item row="0" column="0">
+                               <widget class="QComboBox" name="comboBox_Shanks"><property name="maximumSize"><size><width>16777215</width><height>32</height></size></property>
+                                <property name="minimumSize"><size><width>0</width><height>30</height></size></property>
+                                <property name="font"><font><pointsize>15</pointsize><bold>false</bold></font></property>
+                                <property name="toolTip">
+                                 <string>Select which shank to edit</string>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="1" column="0">
+                               <widget class="QComboBox" name="comboBox_tpColor"><property name="maximumSize"><size><width>16777215</width><height>32</height></size></property>
+                                <property name="minimumSize"><size><width>0</width><height>30</height></size></property>
+                                <property name="font"><font><pointsize>15</pointsize><bold>false</bold></font></property>
+                                <property name="toolTip">
+                                 <string>Change the selected shank's display color</string>
+                                </property>
+                               </widget>
+                              </item>
+                              <item row="2" column="0">
+                               <widget class="QPushButton" name="pushButton_addShank"><property name="minimumSize"><size><width>0</width><height>30</height></size></property>
+                                <property name="maximumSize"><size><width>16777215</width><height>32</height></size></property>
+                                <property name="toolTip">
+                                 <string>Add a new shank</string>
+                                </property>
+                                <property name="styleSheet">
+                                 <string notr="true"/>
+                                </property>
+                                <property name="text"><string>Add Another Shank</string></property>
+                               </widget>
+                              </item>
+                             </layout>
+                            </widget>
+                           </item>
+
+
+
+                              
+                              <item row="10" column="0" rowspan="1" colspan="2">
+                               <widget class="QPushButton" name="pushButton_SaveTraj"><property name="maximumSize"><size><width>16777215</width><height>34</height></size></property>
+                                <property name="minimumSize"><size><width>0</width><height>34</height></size></property>
                                 <property name="toolTip">
                                  <string>Save the planned trajectories</string>
                                 </property>
@@ -3720,17 +4104,13 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                 </property>
                                </widget>
                               </item>
-                              <item row="16" column="0" colspan="2">
+                              <item row="9" column="0" rowspan="1" colspan="2">
                                <widget class="QPushButton" name="pushButton_trajFromCoords">
-                                <property name="toolTip">
-                                 <string>Place the selected shank from an insertion point (AP/ML/DV relative to bregma), roll/pitch and length, and export the regions it crosses.</string>
-                                </property>
-                                <property name="text">
-                                 <string>Trajectory from Bregma Coordinates...</string>
-                                </property>
+                                <property name="toolTip"><string>Plan a trajectory from Bregma-relative coordinates</string></property>
+                                <property name="text"><string>Trajectory from Bregma…</string></property>
                                </widget>
                               </item>
-                              <item row="11" column="0" colspan="2">
+                              <item row="1" column="0" colspan="2">
                                <widget class="QGroupBox" name="groupBox_shank">
                                 <property name="toolTip">
                                  <string>Electrode geometry summary for the selected shank (channel count and spacing), plus a button to define a custom, non-standard layout.</string>
@@ -3738,7 +4118,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                 <property name="title">
                                  <string>Shank Info</string>
                                 </property>
-                                <layout class="QGridLayout" name="gridLayout_179" rowstretch="0,1" columnstretch="0,0">
+                                <layout class="QGridLayout" name="gridLayout_179" rowstretch="0,1" columnstretch="0,0"><property name="leftMargin"><number>6</number></property><property name="topMargin"><number>6</number></property><property name="rightMargin"><number>6</number></property><property name="bottomMargin"><number>6</number></property><property name="spacing"><number>6</number></property>
                                  <item row="1" column="0" colspan="2">
                                   <widget class="QWidget" name="widget_tp_sidebar" native="true"/>
                                  </item>
@@ -3831,32 +4211,8 @@ li.checked::marker { content: &quot;\2612&quot;; }
                                 </layout>
                                </widget>
                               </item>
-                              <item row="0" column="0" colspan="2">
-                               <widget class="QPushButton" name="pushButton_tp_3d">
-                                <property name="minimumSize">
-                                 <size>
-                                  <width>0</width>
-                                  <height>50</height>
-                                 </size>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Open a 3D view of the atlas and planned shanks alongside this window</string>
-                                </property>
-                                <property name="styleSheet">
-                                 <string notr="true"/>
-                                </property>
-                                <property name="text">
-                                 <string>3D Visualilsation</string>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="12" column="1">
-                               <widget class="QPushButton" name="pushButton_saveassvg">
-                                <property name="text">
-                                 <string>SAVE AS SVG</string>
-                                </property>
-                               </widget>
-                              </item>
+                              
+                              
                              </layout>
                             </widget>
                             <widget class="QWidget" name="page_31">
@@ -4130,7 +4486,72 @@ li.checked::marker { content: &quot;\2612&quot;; }
                       <number>1</number>
                      </property>
                      <widget class="QWidget" name="page_23">
-                      <layout class="QGridLayout" name="gridLayout_143" columnstretch="1,1,1" rowstretch="1,0,0">
+                      <layout class="QGridLayout" name="gridLayout_143" columnstretch="1,1,0" rowstretch="1,0,1,0">
+
+
+
+
+<item row="2" column="1"><widget class="QFrame" name="frame_view3d">
+ <layout class="QGridLayout" name="gridLayout_view3d" rowstretch="0,1">
+  <property name="leftMargin"><number>0</number></property>
+  <property name="topMargin"><number>0</number></property>
+  <property name="rightMargin"><number>0</number></property>
+  <property name="bottomMargin"><number>0</number></property>
+  <item row="0" column="0"><widget class="QTextEdit" name="textEdit_view3d">
+                             <property name="minimumSize">
+                              <size>
+                               <width>0</width>
+                               <height>30</height>
+                              </size>
+                             </property>
+                             <property name="maximumSize">
+                              <size>
+                               <width>16777215</width>
+                               <height>30</height>
+                              </size>
+                             </property>
+                             <property name="layoutDirection">
+                              <enum>Qt::LeftToRight</enum>
+                             </property>
+                             <property name="verticalScrollBarPolicy">
+                              <enum>Qt::ScrollBarAlwaysOff</enum>
+                             </property>
+                             <property name="horizontalScrollBarPolicy">
+                              <enum>Qt::ScrollBarAlwaysOff</enum>
+                             </property>
+                             <property name="readOnly">
+                              <bool>true</bool>
+                             </property>
+                             <property name="html">
+                              <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;meta charset=&quot;utf-8&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+hr { height: 1px; border-width: 0; }
+li.unchecked::marker { content: &quot;\2610&quot;; }
+li.checked::marker { content: &quot;\2612&quot;; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-size:11pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p align=&quot;center&quot; style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:16pt;&quot;&gt;3D&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                             </property>
+                            </widget></item>
+  <item row="1" column="0">
+   <widget class="QFrame" name="frame_view3d_body">
+    <layout class="QVBoxLayout" name="verticalLayout_view3d_body">
+     <property name="leftMargin"><number>0</number></property>
+     <property name="topMargin"><number>0</number></property>
+     <property name="rightMargin"><number>0</number></property>
+     <property name="bottomMargin"><number>0</number></property>
+     <item>
+      <widget class="QLabel" name="label_view3dPlaceholder">
+       <property name="text"><string>The 3D view of the atlas appears here once Bregma and Lambda are set in Trajectory Planning.</string></property>
+       <property name="alignment"><set>Qt::AlignCenter</set></property>
+       <property name="wordWrap"><bool>true</bool></property>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </item>
+ </layout>
+</widget></item>
 <property name="leftMargin"><number>0</number></property>
 <property name="topMargin"><number>0</number></property>
 <property name="rightMargin"><number>0</number></property>
@@ -4207,6 +4628,42 @@ background-color: #25272b;
                               <enum>QFrame::NoFrame</enum>
                              </property>
                              <layout class="QGridLayout" name="gridLayout_144">
+<item row="2" column="1" rowspan="2"><widget class="QWidget" name="widget_cursorSagittal">
+ <layout class="QHBoxLayout" name="horizontalLayout_cursorSagittal">
+  <property name="leftMargin"><number>8</number></property>
+  <property name="topMargin"><number>0</number></property>
+  <property name="rightMargin"><number>8</number></property>
+  <property name="bottomMargin"><number>2</number></property>
+  <item>
+                               <widget class="QLineEdit" name="lineEdit_79"><property name="visible"><bool>false</bool></property><property name="maximumSize"><size><width>130</width><height>26</height></size></property><property name="minimumSize"><size><width>110</width><height>26</height></size></property>
+                                <property name="text"><string>Sagittal cursor</string></property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item><item>
+                               <widget class="QSpinBox" name="spinBox_x_data3d_2"><property name="minimumSize"><size><width>70</width><height>26</height></size></property>
+                                <property name="maximumSize">
+                                 <size>
+                                  <width>16777215</width>
+                                  <height>30</height>
+                                 </size>
+                                </property>
+                                <property name="toolTip"><string>The sagittal slice the cursor is on</string></property>
+                                <property name="buttonSymbols">
+                                 <enum>QAbstractSpinBox::UpDownArrows</enum>
+                                </property>
+                                <property name="minimum">
+                                 <number>1</number>
+                                </property>
+                                <property name="maximum">
+                                 <number>512</number>
+                                </property>
+                               </widget>
+                              </item>
+  <item><spacer name="horizontalLayout_cursorSagittal_stretch"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+ </layout>
+</widget></item>
                               <property name="leftMargin">
                                <number>4</number>
                               </property>
@@ -4644,7 +5101,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                          </widget>
                         </widget>
                        </item>
-                       <item row="0" column="2">
+                       <item row="2" column="0">
                         <widget class="QStackedWidget" name="stackedWidget_coronal">
                          <property name="currentIndex">
                           <number>2</number>
@@ -4715,6 +5172,42 @@ background-color: #25272b;
                               <enum>QFrame::NoFrame</enum>
                              </property>
                              <layout class="QGridLayout" name="gridLayout_145">
+<item row="1" column="1" rowspan="2"><widget class="QWidget" name="widget_cursorCoronal">
+ <layout class="QHBoxLayout" name="horizontalLayout_cursorCoronal">
+  <property name="leftMargin"><number>8</number></property>
+  <property name="topMargin"><number>0</number></property>
+  <property name="rightMargin"><number>8</number></property>
+  <property name="bottomMargin"><number>2</number></property>
+  <item>
+                               <widget class="QLineEdit" name="lineEdit_78"><property name="visible"><bool>false</bool></property><property name="maximumSize"><size><width>130</width><height>26</height></size></property><property name="minimumSize"><size><width>110</width><height>26</height></size></property>
+                                <property name="text"><string>Coronal cursor</string></property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item><item>
+                               <widget class="QSpinBox" name="spinBox_y_data3d_2"><property name="minimumSize"><size><width>70</width><height>26</height></size></property>
+                                <property name="maximumSize">
+                                 <size>
+                                  <width>16777215</width>
+                                  <height>30</height>
+                                 </size>
+                                </property>
+                                <property name="toolTip"><string>The coronal slice the cursor is on</string></property>
+                                <property name="buttonSymbols">
+                                 <enum>QAbstractSpinBox::UpDownArrows</enum>
+                                </property>
+                                <property name="minimum">
+                                 <number>1</number>
+                                </property>
+                                <property name="maximum">
+                                 <number>1024</number>
+                                </property>
+                               </widget>
+                              </item>
+  <item><spacer name="horizontalLayout_cursorCoronal_stretch"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+ </layout>
+</widget></item>
                               <property name="leftMargin">
                                <number>4</number>
                               </property>
@@ -5226,6 +5719,42 @@ background-color: #25272b;
                               <enum>QFrame::NoFrame</enum>
                              </property>
                              <layout class="QGridLayout" name="gridLayout_146">
+<item row="1" column="1" rowspan="2"><widget class="QWidget" name="widget_cursorAxial">
+ <layout class="QHBoxLayout" name="horizontalLayout_cursorAxial">
+  <property name="leftMargin"><number>8</number></property>
+  <property name="topMargin"><number>0</number></property>
+  <property name="rightMargin"><number>8</number></property>
+  <property name="bottomMargin"><number>2</number></property>
+  <item>
+                               <widget class="QLineEdit" name="lineEdit_80"><property name="visible"><bool>false</bool></property><property name="maximumSize"><size><width>130</width><height>26</height></size></property><property name="minimumSize"><size><width>110</width><height>26</height></size></property>
+                                <property name="text"><string>Axial cursor</string></property>
+                                <property name="readOnly">
+                                 <bool>true</bool>
+                                </property>
+                               </widget>
+                              </item><item>
+                               <widget class="QSpinBox" name="spinBox_z_data3d_2"><property name="minimumSize"><size><width>70</width><height>26</height></size></property>
+                                <property name="maximumSize">
+                                 <size>
+                                  <width>16777215</width>
+                                  <height>30</height>
+                                 </size>
+                                </property>
+                                <property name="toolTip"><string>The axial slice the cursor is on</string></property>
+                                <property name="buttonSymbols">
+                                 <enum>QAbstractSpinBox::UpDownArrows</enum>
+                                </property>
+                                <property name="minimum">
+                                 <number>1</number>
+                                </property>
+                                <property name="maximum">
+                                 <number>512</number>
+                                </property>
+                               </widget>
+                              </item>
+  <item><spacer name="horizontalLayout_cursorAxial_stretch"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+ </layout>
+</widget></item>
                               <property name="leftMargin">
                                <number>4</number>
                               </property>
@@ -5691,14 +6220,9 @@ li.checked::marker { content: &quot;\2612&quot;; }
                          </widget>
                         </widget>
                        </item>
-                       <item row="2" column="0" colspan="3">
+                       <item row="0" column="2" rowspan="4">
                         <widget class="QStackedWidget" name="stackedWidget_3d_tp">
-                         <property name="maximumSize">
-                          <size>
-                           <width>16777215</width>
-                           <height>300</height>
-                          </size>
-                         </property>
+                         <property name="maximumSize"><size><width>300</width><height>16777215</height></size></property>
                          <property name="currentIndex">
                           <number>0</number>
                          </property>
@@ -5709,7 +6233,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                             <height>16777215</height>
                            </size>
                           </property>
-                          <layout class="QGridLayout" name="gridLayout_211" columnstretch="1,1,1">
+                          <layout class="QGridLayout" name="gridLayout_211" columnstretch="1" rowstretch="0,0,1">
                            <property name="leftMargin">
                             <number>0</number>
                            </property>
@@ -5842,7 +6366,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                              </layout>
                             </widget>
                            </item>
-                           <item row="0" column="1">
+                           <item row="1" column="0">
                             <widget class="QGroupBox" name="groupBox_contrast">
                              <property name="minimumSize">
                               <size>
@@ -5995,7 +6519,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                              </layout>
                             </widget>
                            </item>
-                           <item row="0" column="2">
+                           <item row="2" column="0">
                             <widget class="QGroupBox" name="groupBox_40">
                              <property name="minimumSize">
                               <size>
@@ -6079,7 +6603,13 @@ li.checked::marker { content: &quot;\2612&quot;; }
                           </layout>
                          </widget>
                          <widget class="QWidget" name="page_30">
-                          <layout class="QGridLayout" name="gridLayout_214" columnstretch="1,1,1,1">
+                          <layout class="QGridLayout" name="gridLayout_214" columnstretch="1" rowstretch="0,0,0,0,0,1">
+
+
+
+
+
+<item row="5" column="0"><spacer name="verticalSpacer_tpControls"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>
                            <property name="leftMargin">
                             <number>0</number>
                            </property>
@@ -6095,678 +6625,14 @@ li.checked::marker { content: &quot;\2612&quot;; }
                            <property name="horizontalSpacing">
                             <number>6</number>
                            </property>
-                           <item row="0" column="0">
-                            <widget class="QGroupBox" name="groupBox_70">
-                             <property name="maximumSize">
-                              <size>
-                               <width>16777215</width>
-                               <height>200</height>
-                              </size>
-                             </property>
-                             <property name="toolTip">
-                              <string>Live cursor position in this view, reported separately for the coronal, sagittal, and axial planes.</string>
-                             </property>
-                             <property name="title">
-                              <string>Cursor Position (x,y,z)</string>
-                             </property>
-                             <layout class="QGridLayout" name="gridLayout_212">
-                              <item row="1" column="1">
-                               <widget class="QSpinBox" name="spinBox_x_data3d_2">
-                                <property name="maximumSize">
-                                 <size>
-                                  <width>16777215</width>
-                                  <height>30</height>
-                                 </size>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Cursor position (voxel index)</string>
-                                </property>
-                                <property name="buttonSymbols">
-                                 <enum>QAbstractSpinBox::UpDownArrows</enum>
-                                </property>
-                                <property name="minimum">
-                                 <number>1</number>
-                                </property>
-                                <property name="maximum">
-                                 <number>512</number>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="0" column="3">
-                               <widget class="QLineEdit" name="lineEdit_80">
-                                <property name="text">
-                                 <string>axial</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="1" column="3">
-                               <widget class="QSpinBox" name="spinBox_z_data3d_2">
-                                <property name="maximumSize">
-                                 <size>
-                                  <width>16777215</width>
-                                  <height>30</height>
-                                 </size>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Cursor position (voxel index)</string>
-                                </property>
-                                <property name="buttonSymbols">
-                                 <enum>QAbstractSpinBox::UpDownArrows</enum>
-                                </property>
-                                <property name="minimum">
-                                 <number>1</number>
-                                </property>
-                                <property name="maximum">
-                                 <number>512</number>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="1" column="2">
-                               <widget class="QSpinBox" name="spinBox_y_data3d_2">
-                                <property name="maximumSize">
-                                 <size>
-                                  <width>16777215</width>
-                                  <height>30</height>
-                                 </size>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Cursor position (voxel index)</string>
-                                </property>
-                                <property name="buttonSymbols">
-                                 <enum>QAbstractSpinBox::UpDownArrows</enum>
-                                </property>
-                                <property name="minimum">
-                                 <number>1</number>
-                                </property>
-                                <property name="maximum">
-                                 <number>1024</number>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="0" column="2">
-                               <widget class="QLineEdit" name="lineEdit_78">
-                                <property name="text">
-                                 <string>coronal</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="0" column="1">
-                               <widget class="QLineEdit" name="lineEdit_79">
-                                <property name="text">
-                                 <string>sagittal</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                             </layout>
-                            </widget>
-                           </item>
-                           <item row="3" column="3">
-                            <widget class="QGroupBox" name="groupBox_72">
-                             <property name="title">
-                              <string/>
-                             </property>
-                             <layout class="QGridLayout" name="gridLayout_215">
-                              <item row="3" column="0" colspan="2">
-                               <widget class="QDoubleSpinBox" name="doubleSpinBox_distance_shank">
-                                <property name="enabled">
-                                 <bool>false</bool>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Length of this shank's trajectory</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                                <property name="buttonSymbols">
-                                 <enum>QAbstractSpinBox::NoButtons</enum>
-                                </property>
-                                <property name="suffix">
-                                 <string>mm</string>
-                                </property>
-                                <property name="maximum">
-                                 <double>99.000000000000000</double>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="2" column="0" colspan="2">
-                               <widget class="QTextEdit" name="textEdit_distance_shank">
-                                <property name="enabled">
-                                 <bool>false</bool>
-                                </property>
-                                <property name="minimumSize">
-                                 <size>
-                                  <width>0</width>
-                                  <height>50</height>
-                                 </size>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                                <property name="html">
-                                 <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;meta charset=&quot;utf-8&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
-p, li { white-space: pre-wrap; }
-hr { height: 1px; border-width: 0; }
-li.unchecked::marker { content: &quot;\2610&quot;; }
-li.checked::marker { content: &quot;\2612&quot;; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-size:11pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Distance between Insertion Point and Deepest Point  in MRI space&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-                                </property>
-                               </widget>
-                              </item>
-                             </layout>
-                            </widget>
-                           </item>
-                           <item row="1" column="2" rowspan="3">
-                            <widget class="QGroupBox" name="groupBox_74">
-                             <property name="toolTip">
-                              <string>Marks the electrode's deepest point at the current cursor position for the selected shank.</string>
-                             </property>
-                             <property name="title">
-                              <string>Deepest Point</string>
-                             </property>
-                             <layout class="QGridLayout" name="gridLayout_188">
-                              <item row="0" column="0" colspan="3">
-                               <widget class="QPushButton" name="pushButton_tp_deep">
-                                <property name="minimumSize">
-                                 <size>
-                                  <width>0</width>
-                                  <height>50</height>
-                                 </size>
-                                </property>
-                                <property name="maximumSize">
-                                 <size>
-                                  <width>16777215</width>
-                                  <height>16777215</height>
-                                 </size>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Pick this shank's deepest point by clicking it in the MRI view</string>
-                                </property>
-                                <property name="styleSheet">
-                                 <string notr="true"/>
-                                </property>
-                                <property name="text">
-                                 <string>Save Cursor Position 
- as Deepest-Point</string>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="2" column="2">
-                               <widget class="QSpinBox" name="spinBox_tp_deep_z">
-                                <property name="toolTip">
-                                 <string>Deepest point coordinate (atlas voxel index)</string>
-                                </property>
-                                <property name="maximum">
-                                 <number>1000</number>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="2" column="0">
-                               <widget class="QSpinBox" name="spinBox_tp_deep_x">
-                                <property name="toolTip">
-                                 <string>Deepest point coordinate (atlas voxel index)</string>
-                                </property>
-                                <property name="maximum">
-                                 <number>1000</number>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="2" column="1">
-                               <widget class="QSpinBox" name="spinBox_tp_deep_y">
-                                <property name="toolTip">
-                                 <string>Deepest point coordinate (atlas voxel index)</string>
-                                </property>
-                                <property name="maximum">
-                                 <number>1000</number>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="1" column="0">
-                               <widget class="QLineEdit" name="lineEdit_89">
-                                <property name="text">
-                                 <string>sagittal</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="1" column="1">
-                               <widget class="QLineEdit" name="lineEdit_90">
-                                <property name="text">
-                                 <string>coronal</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="1" column="2">
-                               <widget class="QLineEdit" name="lineEdit_91">
-                                <property name="text">
-                                 <string>axial</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                             </layout>
-                            </widget>
-                           </item>
-                           <item row="1" column="0" rowspan="3">
-                            <widget class="QGroupBox" name="groupBox_71">
-                             <property name="minimumSize">
-                              <size>
-                               <width>100</width>
-                               <height>100</height>
-                              </size>
-                             </property>
-                             <property name="maximumSize">
-                              <size>
-                               <width>16777215</width>
-                               <height>200</height>
-                              </size>
-                             </property>
-                             <property name="toolTip">
-                              <string>Live voxel intensity value at the current cursor position.</string>
-                             </property>
-                             <property name="title">
-                              <string>Intensity under cursor</string>
-                             </property>
-                             <layout class="QGridLayout" name="gridLayout_213" rowstretch="0,0,0">
-                              <property name="rightMargin">
-                               <number>9</number>
-                              </property>
-                              <property name="bottomMargin">
-                               <number>9</number>
-                              </property>
-                              <item row="1" column="0">
-                               <widget class="QTableWidget" name="tableintensity_data3d_2">
-                                <property name="sizePolicy">
-                                 <sizepolicy hsizetype="MinimumExpanding" vsizetype="MinimumExpanding">
-                                  <horstretch>0</horstretch>
-                                  <verstretch>0</verstretch>
-                                 </sizepolicy>
-                                </property>
-                                <property name="maximumSize">
-                                 <size>
-                                  <width>700</width>
-                                  <height>1677</height>
-                                 </size>
-                                </property>
-                                <property name="contextMenuPolicy">
-                                 <enum>Qt::NoContextMenu</enum>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Loaded layers (mirrors the table above during this step)</string>
-                                </property>
-                                <property name="sizeAdjustPolicy">
-                                 <enum>QAbstractScrollArea::AdjustToContents</enum>
-                                </property>
-                                <property name="selectionBehavior">
-                                 <enum>QAbstractItemView::SelectItems</enum>
-                                </property>
-                                <attribute name="horizontalHeaderDefaultSectionSize">
-                                 <number>67</number>
-                                </attribute>
-                                <column>
-                                 <property name="text">
-                                  <string/>
-                                 </property>
-                                </column>
-                                <column>
-                                 <property name="text">
-                                  <string>Layer</string>
-                                 </property>
-                                </column>
-                                <column>
-                                 <property name="text">
-                                  <string>Intensity</string>
-                                 </property>
-                                </column>
-                                <column>
-                                 <property name="text">
-                                  <string>Opacity</string>
-                                 </property>
-                                </column>
-                               </widget>
-                              </item>
-                              <item row="2" column="0">
-                               <widget class="QPushButton" name="pushButton_contrastAdjustments">
-                                <property name="text">
-                                 <string>Contrast Adjustments</string>
-                                </property>
-                               </widget>
-                              </item>
-                             </layout>
-                            </widget>
-                           </item>
-                           <item row="2" column="3">
-                            <widget class="QCheckBox" name="checkBox_brain_region">
-                             <property name="toolTip">
-                              <string>Show the anatomical region name next to the shank line</string>
-                             </property>
-                             <property name="text">
-                              <string>Show Brain Region while Hovering</string>
-                             </property>
-                             <property name="checked">
-                              <bool>true</bool>
-                             </property>
-                            </widget>
-                           </item>
-                           <item row="0" column="2">
-                            <widget class="QGroupBox" name="groupBox_75">
-                             <property name="toolTip">
-                              <string>Marks the electrode's brain-surface insertion point, snapped to the nearest edge in the view you click, for the selected shank.</string>
-                             </property>
-                             <property name="title">
-                              <string>Insertion Point</string>
-                             </property>
-                             <layout class="QGridLayout" name="gridLayout_189">
-                              <item row="0" column="1" colspan="3">
-                               <widget class="QPushButton" name="pushButton_tp_insert">
-                                <property name="minimumSize">
-                                 <size>
-                                  <width>0</width>
-                                  <height>50</height>
-                                 </size>
-                                </property>
-                                <property name="maximumSize">
-                                 <size>
-                                  <width>16777215</width>
-                                  <height>16777215</height>
-                                 </size>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Pick this shank's insertion point by clicking it in the MRI view</string>
-                                </property>
-                                <property name="styleSheet">
-                                 <string notr="true"/>
-                                </property>
-                                <property name="text">
-                                 <string>Save Edge Point vertically above 
- Cursor Position as Insert-Point</string>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="2" column="1">
-                               <widget class="QSpinBox" name="spinBox_tp_insert_x">
-                                <property name="toolTip">
-                                 <string>Insertion point coordinate (atlas voxel index)</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                                <property name="buttonSymbols">
-                                 <enum>QAbstractSpinBox::NoButtons</enum>
-                                </property>
-                                <property name="maximum">
-                                 <number>1000</number>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="2" column="2">
-                               <widget class="QSpinBox" name="spinBox_tp_insert_y">
-                                <property name="toolTip">
-                                 <string>Insertion point coordinate (atlas voxel index)</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                                <property name="buttonSymbols">
-                                 <enum>QAbstractSpinBox::NoButtons</enum>
-                                </property>
-                                <property name="maximum">
-                                 <number>1000</number>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="2" column="3">
-                               <widget class="QSpinBox" name="spinBox_tp_insert_z">
-                                <property name="toolTip">
-                                 <string>Insertion point coordinate (atlas voxel index)</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                                <property name="buttonSymbols">
-                                 <enum>QAbstractSpinBox::NoButtons</enum>
-                                </property>
-                                <property name="maximum">
-                                 <number>1000</number>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="1" column="1">
-                               <widget class="QLineEdit" name="lineEdit_19">
-                                <property name="text">
-                                 <string>sagittal</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="1" column="2">
-                               <widget class="QLineEdit" name="lineEdit_30">
-                                <property name="text">
-                                 <string>coronal</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="1" column="3">
-                               <widget class="QLineEdit" name="lineEdit_88">
-                                <property name="text">
-                                 <string>axial</string>
-                                </property>
-                                <property name="readOnly">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                             </layout>
-                            </widget>
-                           </item>
-                           <item row="0" column="1" rowspan="4">
-                            <widget class="QGroupBox" name="groupBox_73">
-                             <property name="title">
-                              <string/>
-                             </property>
-                             <layout class="QGridLayout" name="gridLayout_216">
-                              <item row="5" column="0">
-                               <widget class="QPushButton" name="pushButton_removeShank">
-                                <property name="maximumSize">
-                                 <size>
-                                  <width>16777215</width>
-                                  <height>40</height>
-                                 </size>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Remove the currently selected shank</string>
-                                </property>
-                                <property name="styleSheet">
-                                 <string notr="true"/>
-                                </property>
-                                <property name="text">
-                                 <string>Remove  
- Shank</string>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="1" column="0">
-                               <widget class="QComboBox" name="comboBox_Shanks">
-                                <property name="minimumSize">
-                                 <size>
-                                  <width>0</width>
-                                  <height>50</height>
-                                 </size>
-                                </property>
-                                <property name="font">
-                                 <font>
-                                  <pointsize>20</pointsize>
-                                  <bold>false</bold>
-                                 </font>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Select which shank to edit</string>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="3" column="0">
-                               <widget class="QComboBox" name="comboBox_tpColor">
-                                <property name="minimumSize">
-                                 <size>
-                                  <width>0</width>
-                                  <height>50</height>
-                                 </size>
-                                </property>
-                                <property name="font">
-                                 <font>
-                                  <pointsize>20</pointsize>
-                                  <bold>false</bold>
-                                 </font>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Change the selected shank's display color</string>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="4" column="0">
-                               <widget class="QPushButton" name="pushButton_addShank">
-                                <property name="maximumSize">
-                                 <size>
-                                  <width>16777215</width>
-                                  <height>40</height>
-                                 </size>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Add a new shank</string>
-                                </property>
-                                <property name="styleSheet">
-                                 <string notr="true"/>
-                                </property>
-                                <property name="text">
-                                 <string>Add Another 
- Shank</string>
-                                </property>
-                               </widget>
-                              </item>
-                             </layout>
-                            </widget>
-                           </item>
-                           <item row="0" column="3">
-                            <widget class="QFrame" name="frame">
-                             <property name="frameShape">
-                              <enum>QFrame::StyledPanel</enum>
-                             </property>
-                             <property name="frameShadow">
-                              <enum>QFrame::Raised</enum>
-                             </property>
-                             <layout class="QGridLayout" name="gridLayout_177" columnstretch="1,1,1">
-                              <item row="2" column="1">
-                               <widget class="QPushButton" name="pushButton_sagittalView">
-                                <property name="enabled">
-                                 <bool>false</bool>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Switch this panel between the 2D slice and a 3D view clipped along the trajectory</string>
-                                </property>
-                                <property name="text">
-                                 <string>Change 
- Sagittal View</string>
-                                </property>
-                                <property name="checkable">
-                                 <bool>true</bool>
-                                </property>
-                                <property name="checked">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="2" column="2">
-                               <widget class="QPushButton" name="pushButton_coronalView">
-                                <property name="enabled">
-                                 <bool>false</bool>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Switch this panel between the 2D slice and a 3D view clipped along the trajectory</string>
-                                </property>
-                                <property name="text">
-                                 <string>Change 
- Coronal View</string>
-                                </property>
-                                <property name="checkable">
-                                 <bool>true</bool>
-                                </property>
-                                <property name="checked">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="1" column="0" colspan="3">
-                               <widget class="QCheckBox" name="checkBox_constraint_90deg_coronal">
-                                <property name="font">
-                                 <font>
-                                  <pointsize>13</pointsize>
-                                 </font>
-                                </property>
-                                <property name="text">
-                                 <string>Constraint Angle in Coronal to 0deg </string>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="0" column="0" colspan="3">
-                               <widget class="QCheckBox" name="checkBox_constraint_90deg">
-                                <property name="enabled">
-                                 <bool>true</bool>
-                                </property>
-                                <property name="font">
-                                 <font>
-                                  <pointsize>13</pointsize>
-                                 </font>
-                                </property>
-                                <property name="text">
-                                 <string>Constraint Angle in Sagittal to 90deg </string>
-                                </property>
-                               </widget>
-                              </item>
-                              <item row="2" column="0">
-                               <widget class="QPushButton" name="pushButton_axialView">
-                                <property name="enabled">
-                                 <bool>false</bool>
-                                </property>
-                                <property name="toolTip">
-                                 <string>Switch this panel between the 2D slice and a 3D view clipped along the trajectory</string>
-                                </property>
-                                <property name="text">
-                                 <string>Change 
- Axial View</string>
-                                </property>
-                                <property name="checkable">
-                                 <bool>true</bool>
-                                </property>
-                                <property name="checked">
-                                 <bool>true</bool>
-                                </property>
-                               </widget>
-                              </item>
-                             </layout>
-                            </widget>
-                           </item>
+                           
+                           
+                           
+                           
+                           
+                           
+                           
+                           
                           </layout>
                          </widget>
                         </widget>
@@ -9628,7 +9494,6 @@ background-color: #25272b;
   <tabstop>lineEdit_89</tabstop>
   <tabstop>lineEdit_90</tabstop>
   <tabstop>lineEdit_91</tabstop>
-  <tabstop>tableintensity_data3d_2</tabstop>
   <tabstop>pushButton_contrastAdjustments</tabstop>
   <tabstop>checkBox_brain_region</tabstop>
   <tabstop>pushButton_tp_insert</tabstop>

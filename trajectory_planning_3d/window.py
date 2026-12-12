@@ -42,7 +42,7 @@ class TrajectoryPlanning3DWindow(QDockWidget):
     hidden and reopened."""
 
     def __init__(self, MW):
-        super().__init__("Trajectory Planning — 3D View", MW)
+        super().__init__("3D View Options", MW)
         self.MW = MW
         self.tp = MW.LoadMRI.TrajPlanning
 
@@ -90,7 +90,9 @@ class TrajectoryPlanning3DWindow(QDockWidget):
         # visible (nothing else translucent to sort against) it would only
         # slow down plain camera rotation for no benefit.
 
-        self.ui.resetCamera_vis3D.clicked.connect(self.plotter.reset_camera)
+        # not connect(self.plotter.reset_camera): clicked's checked=False
+        # would land in reset_camera(render=...) and nothing would redraw
+        self.ui.resetCamera_vis3D.clicked.connect(lambda _checked=False: self.reset_view())
         if hasattr(self.ui, 'pushButton_saveassvg_vis3D'):
             self.ui.pushButton_saveassvg_vis3D.clicked.connect(lambda: self.save_svg())
         self.ui.change_perspective_vis3D.clicked.connect(self._toggle_perspective)
@@ -162,6 +164,18 @@ class TrajectoryPlanning3DWindow(QDockWidget):
 
     def showEvent(self, event):
         super().showEvent(event)
+        self.on_view_shown()
+
+    def _view_visible(self):
+        """Whether the plotter is on screen. It lives in the main window's
+        2x2 view grid (trajectory_planning_3d/embed.py), or in this dock
+        before that or after embed.release() -- so ask the plotter, not
+        the dock."""
+        return self.plotter.isVisible()
+
+    def on_view_shown(self):
+        """The view became visible (this dock shown, or its grid cell --
+        embed.py's event filter calls this)."""
         self.refresh_shanks()
         self._maybe_reset_camera()
         # a single deferred attempt wasn't reliably enough -- being newly
@@ -185,12 +199,26 @@ class TrajectoryPlanning3DWindow(QDockWidget):
         # meaningful size, or one of the deferred retries from showEvent.
         if not self._camera_reset_pending:
             return
-        if self.width() <= 10 or self.height() <= 10:
+        if self.plotter.width() <= 10 or self.plotter.height() <= 10:
             return
-        if not self.isVisible():
+        if not self._view_visible():
             return
         self._camera_reset_pending = False
-        self.plotter.reset_camera()
+        self.reset_view()
+
+    def reset_view(self):
+        """Home: frame the brain itself. Plain reset_camera() fits every
+        actor, the bregma-lambda reference planes included, which left the
+        brain small in the middle of the view."""
+        actor = self.background_actor
+        bounds = actor.GetBounds() if actor is not None else None
+        if bounds is not None and bounds[1] > bounds[0]:
+            self.plotter.reset_camera(render=False, bounds=bounds)
+            self.plotter.camera.zoom(1.15)
+        else:
+            self.plotter.reset_camera(render=False)
+        if self._view_visible():
+            self.plotter.render()
 
     def _render_if_visible(self):
         """self.plotter.render() flips this dock's native VTK render window's
@@ -207,7 +235,7 @@ class TrajectoryPlanning3DWindow(QDockWidget):
         still rebuilt (add_mesh/remove_actor don't swap buffers), so the
         next showEvent's refresh_shanks() draws the up-to-date scene as soon
         as it calls render() itself, now that the window is mapped again."""
-        if self.isVisible():
+        if self._view_visible():
             self.plotter.render()
 
     def closeEvent(self, event):
@@ -825,15 +853,17 @@ class TrajectoryPlanning3DWindow(QDockWidget):
             # substantially -- reframe now that it has actually arrived,
             # instead of leaving whatever framing _maybe_reset_camera
             # settled on before this (now backgrounded) build finished.
-            self.plotter.reset_camera()
+            self.reset_view()
             overlay.close()
 
         def on_failed(tb):
             overlay.close()
             show_worker_error(self.MW, "Loading atlas failed", tb)
 
-        overlay = BusyOverlay(self.widget(), "Loading atlas…")
-        overlay.setGeometry(self.widget().rect())
+        # over the plotter's frame: that's what's on screen, in the main
+        # window's grid or in this dock
+        overlay = BusyOverlay(self.ui.frame_33, "Loading atlas…")
+        overlay.setGeometry(self.ui.frame_33.rect())
         overlay.raise_()
         overlay.show()
         self._background_mesh_overlay = overlay

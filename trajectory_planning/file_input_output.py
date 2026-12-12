@@ -83,12 +83,24 @@ class FileInput(QtWidgets.QDialog):
 
 
         new_spacing_um = QtWidgets.QHBoxLayout()
-        label = QtWidgets.QLabel("Resampling spacing [um]")
+        # Atlas-space mode only: by default the atlas template is used as
+        # it is, on its own grid (no resampled copy written into the atlas
+        # folder). Tick this to resample it to the spacing below instead.
+        # Always resampled in MRI mode, so hidden there.
+        self.checkBox_resample_atlas = QtWidgets.QCheckBox("Resample the atlas")
+        self.checkBox_resample_atlas.setChecked(False)
+        self.checkBox_resample_atlas.setToolTip(
+            "Unticked: plan on the original atlas file, at its own resolution.\n"
+            "Ticked: resample the atlas to the spacing on the right first.")
+        self.checkBox_resample_atlas.setVisible(False)
+        self.checkBox_resample_atlas.toggled.connect(self._update_spacing_enabled)
+        new_spacing_um.addWidget(self.checkBox_resample_atlas)
+        self.label_spacing = QtWidgets.QLabel("Resampling spacing [um]")
         self.spinbox = QtWidgets.QSpinBox()
         self.spinbox.setMinimum(10)
         self.spinbox.setMaximum(100)
         self.spinbox.setValue(50)
-        new_spacing_um.addWidget(label)
+        new_spacing_um.addWidget(self.label_spacing)
         new_spacing_um.addWidget(self.spinbox)
         main_layout.addLayout(new_spacing_um)
 
@@ -130,7 +142,18 @@ class FileInput(QtWidgets.QDialog):
         # Add the whole layout to your main layout
         main_layout.addLayout(button_layout)
 
+    def _resample(self):
+        """False only in atlas-space mode with "Resample the atlas" unticked."""
+        return not self.checkBox_atlas_space.isChecked() or self.checkBox_resample_atlas.isChecked()
+
+    def _update_spacing_enabled(self, *_):
+        on = self._resample()
+        self.label_spacing.setEnabled(on)
+        self.spinbox.setEnabled(on)
+
     def _on_atlas_space_toggled(self, checked):
+        self.checkBox_resample_atlas.setVisible(checked)
+        self._update_spacing_enabled()
         self.file_line_main.setEnabled(not checked)
         self.file_line_another.setEnabled(not checked)
         for btn in self._browse_buttons:
@@ -203,7 +226,10 @@ class FileInput(QtWidgets.QDialog):
         else:
             main_file = self.file_name_main
             another_file = self.file_name_another
-        return main_file, another_file, self.spinbox.value() / 1000, atlas_id, use_atlas_space
+        # spacing None = use main_file as it is, no resampling
+        # (main_window.py's _resample_for_trajectory_planning).
+        spacing = self.spinbox.value() / 1000 if self._resample() else None
+        return main_file, another_file, spacing, atlas_id, use_atlas_space
 
 
 if __name__ == "__main__":

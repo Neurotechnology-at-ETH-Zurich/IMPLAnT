@@ -22,9 +22,9 @@ from PySide6.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QAbstract
     QHBoxLayout, QHeaderView, QLabel, QLayout,
     QLineEdit, QMainWindow, QMenu, QMenuBar,
     QPushButton, QScrollBar, QSizePolicy, QSlider,
-    QSpinBox, QStackedWidget, QStatusBar, QTabWidget,
-    QTableWidget, QTableWidgetItem, QTextEdit, QToolButton,
-    QWidget)
+    QSpacerItem, QSpinBox, QStackedWidget, QStatusBar,
+    QTabWidget, QTableWidget, QTableWidgetItem, QTextEdit,
+    QToolButton, QVBoxLayout, QWidget)
 
 from mplwidget import MplWidget
 from vtkmodules.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
@@ -151,6 +151,43 @@ class Ui_MainWindow(object):
         self.gridLayout_70.setObjectName(u"gridLayout_70")
         self.gridLayout_70.setSizeConstraint(QLayout.SetDefaultConstraint)
         self.gridLayout_70.setContentsMargins(6, 6, 6, 6)
+        self.widget_tpHeaderTools = QWidget(self.PostSurgery)
+        self.widget_tpHeaderTools.setObjectName(u"widget_tpHeaderTools")
+        self.horizontalLayout_tpHeaderTools = QHBoxLayout(self.widget_tpHeaderTools)
+        self.horizontalLayout_tpHeaderTools.setSpacing(10)
+        self.horizontalLayout_tpHeaderTools.setObjectName(u"horizontalLayout_tpHeaderTools")
+        self.horizontalLayout_tpHeaderTools.setContentsMargins(0, 0, 0, 0)
+        self.checkBox_brain_region = QCheckBox(self.widget_tpHeaderTools)
+        self.checkBox_brain_region.setObjectName(u"checkBox_brain_region")
+        self.checkBox_brain_region.setChecked(True)
+
+        self.horizontalLayout_tpHeaderTools.addWidget(self.checkBox_brain_region)
+
+        self.pushButton_tp_3d = QPushButton(self.widget_tpHeaderTools)
+        self.pushButton_tp_3d.setObjectName(u"pushButton_tp_3d")
+        self.pushButton_tp_3d.setMaximumSize(QSize(16777215, 30))
+        self.pushButton_tp_3d.setMinimumSize(QSize(0, 30))
+        self.pushButton_tp_3d.setStyleSheet(u"")
+
+        self.horizontalLayout_tpHeaderTools.addWidget(self.pushButton_tp_3d)
+
+        self.pushButton_saveassvg = QPushButton(self.widget_tpHeaderTools)
+        self.pushButton_saveassvg.setObjectName(u"pushButton_saveassvg")
+        self.pushButton_saveassvg.setMaximumSize(QSize(16777215, 30))
+        self.pushButton_saveassvg.setMinimumSize(QSize(0, 30))
+
+        self.horizontalLayout_tpHeaderTools.addWidget(self.pushButton_saveassvg)
+
+        self.pushButton_contrastAdjustments = QPushButton(self.widget_tpHeaderTools)
+        self.pushButton_contrastAdjustments.setObjectName(u"pushButton_contrastAdjustments")
+        self.pushButton_contrastAdjustments.setMaximumSize(QSize(16777215, 30))
+        self.pushButton_contrastAdjustments.setMinimumSize(QSize(0, 30))
+
+        self.horizontalLayout_tpHeaderTools.addWidget(self.pushButton_contrastAdjustments)
+
+
+        self.gridLayout_70.addWidget(self.widget_tpHeaderTools, 0, 2, 1, 1)
+
         self.groupBox_data2 = QGroupBox(self.PostSurgery)
         self.groupBox_data2.setObjectName(u"groupBox_data2")
         self.groupBox_data2.setMinimumSize(QSize(0, 177))
@@ -1429,12 +1466,14 @@ class Ui_MainWindow(object):
         self.page.setObjectName(u"page")
         self.gridLayout_141 = QGridLayout(self.page)
         self.gridLayout_141.setObjectName(u"gridLayout_141")
+        self.gridLayout_141.setContentsMargins(0, 0, 0, 0)
         self.frame_trajectory = QFrame(self.page)
         self.frame_trajectory.setObjectName(u"frame_trajectory")
         self.frame_trajectory.setFrameShape(QFrame.StyledPanel)
         self.frame_trajectory.setFrameShadow(QFrame.Raised)
         self.gridLayout_137 = QGridLayout(self.frame_trajectory)
         self.gridLayout_137.setObjectName(u"gridLayout_137")
+        self.gridLayout_137.setContentsMargins(0, 0, 0, 0)
         self.stackedWidget_trajectoryplanning = QStackedWidget(self.frame_trajectory)
         self.stackedWidget_trajectoryplanning.setObjectName(u"stackedWidget_trajectoryplanning")
         self.stackedWidget_trajectoryplanning.setMaximumSize(QSize(500, 16777215))
@@ -1799,31 +1838,288 @@ class Ui_MainWindow(object):
         self.page_6 = QWidget()
         self.page_6.setObjectName(u"page_6")
         self.gridLayout_187 = QGridLayout(self.page_6)
+        self.gridLayout_187.setSpacing(8)
         self.gridLayout_187.setObjectName(u"gridLayout_187")
+        self.gridLayout_187.setContentsMargins(4, 4, 4, 4)
         self.pushButton_PyLdetection = QPushButton(self.page_6)
         self.pushButton_PyLdetection.setObjectName(u"pushButton_PyLdetection")
+        self.pushButton_PyLdetection.setMaximumSize(QSize(16777215, 30))
+        self.pushButton_PyLdetection.setMinimumSize(QSize(0, 30))
         self.pushButton_PyLdetection.setEnabled(False)
         self.pushButton_PyLdetection.setStyleSheet(u"")
 
-        self.gridLayout_187.addWidget(self.pushButton_PyLdetection, 14, 0, 1, 2)
+        self.gridLayout_187.addWidget(self.pushButton_PyLdetection, 8, 0, 1, 2)
+
+        self.pushButton_tp_deep = QPushButton(self.page_6)
+        self.pushButton_tp_deep.setObjectName(u"pushButton_tp_deep")
+        self.pushButton_tp_deep.setMinimumSize(QSize(0, 34))
+        self.pushButton_tp_deep.setMaximumSize(QSize(16777215, 34))
+        self.pushButton_tp_deep.setStyleSheet(u"")
+
+        self.gridLayout_187.addWidget(self.pushButton_tp_deep, 4, 0, 1, 2)
+
+        self.pushButton_tp_insert = QPushButton(self.page_6)
+        self.pushButton_tp_insert.setObjectName(u"pushButton_tp_insert")
+        self.pushButton_tp_insert.setMinimumSize(QSize(0, 34))
+        self.pushButton_tp_insert.setMaximumSize(QSize(16777215, 34))
+        self.pushButton_tp_insert.setStyleSheet(u"")
+
+        self.gridLayout_187.addWidget(self.pushButton_tp_insert, 3, 0, 1, 2)
+
+        self.textEdit_distance_shank = QTextEdit(self.page_6)
+        self.textEdit_distance_shank.setObjectName(u"textEdit_distance_shank")
+        self.textEdit_distance_shank.setVisible(False)
+        self.textEdit_distance_shank.setStyleSheet(u"background: transparent; padding: 0px;")
+        self.textEdit_distance_shank.setFrameShape(QFrame.NoFrame)
+        self.textEdit_distance_shank.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.textEdit_distance_shank.setMaximumSize(QSize(190, 30))
+        self.textEdit_distance_shank.setEnabled(False)
+        self.textEdit_distance_shank.setMinimumSize(QSize(175, 30))
+        self.textEdit_distance_shank.setReadOnly(True)
+
+        self.gridLayout_187.addWidget(self.textEdit_distance_shank, 11, 0, 1, 1)
+
+        self.frame = QFrame(self.page_6)
+        self.frame.setObjectName(u"frame")
+        self.frame.setFrameShape(QFrame.StyledPanel)
+        self.frame.setFrameShadow(QFrame.Raised)
+        self.gridLayout_177 = QGridLayout(self.frame)
+        self.gridLayout_177.setSpacing(6)
+        self.gridLayout_177.setObjectName(u"gridLayout_177")
+        self.gridLayout_177.setContentsMargins(6, 6, 6, 6)
+        self.label_changeView = QLabel(self.frame)
+        self.label_changeView.setObjectName(u"label_changeView")
+
+        self.gridLayout_177.addWidget(self.label_changeView, 2, 0, 1, 3)
+
+        self.pushButton_sagittalView = QPushButton(self.frame)
+        self.pushButton_sagittalView.setObjectName(u"pushButton_sagittalView")
+        self.pushButton_sagittalView.setEnabled(False)
+        self.pushButton_sagittalView.setCheckable(True)
+        self.pushButton_sagittalView.setChecked(True)
+
+        self.gridLayout_177.addWidget(self.pushButton_sagittalView, 3, 1, 1, 1)
+
+        self.pushButton_coronalView = QPushButton(self.frame)
+        self.pushButton_coronalView.setObjectName(u"pushButton_coronalView")
+        self.pushButton_coronalView.setEnabled(False)
+        self.pushButton_coronalView.setCheckable(True)
+        self.pushButton_coronalView.setChecked(True)
+
+        self.gridLayout_177.addWidget(self.pushButton_coronalView, 3, 2, 1, 1)
+
+        self.checkBox_constraint_90deg_coronal = QCheckBox(self.frame)
+        self.checkBox_constraint_90deg_coronal.setObjectName(u"checkBox_constraint_90deg_coronal")
+        font3 = QFont()
+        font3.setPointSize(13)
+        self.checkBox_constraint_90deg_coronal.setFont(font3)
+
+        self.gridLayout_177.addWidget(self.checkBox_constraint_90deg_coronal, 1, 0, 1, 3)
+
+        self.checkBox_constraint_90deg = QCheckBox(self.frame)
+        self.checkBox_constraint_90deg.setObjectName(u"checkBox_constraint_90deg")
+        self.checkBox_constraint_90deg.setEnabled(True)
+        self.checkBox_constraint_90deg.setFont(font3)
+
+        self.gridLayout_177.addWidget(self.checkBox_constraint_90deg, 0, 0, 1, 3)
+
+        self.pushButton_axialView = QPushButton(self.frame)
+        self.pushButton_axialView.setObjectName(u"pushButton_axialView")
+        self.pushButton_axialView.setEnabled(False)
+        self.pushButton_axialView.setCheckable(True)
+        self.pushButton_axialView.setChecked(True)
+
+        self.gridLayout_177.addWidget(self.pushButton_axialView, 3, 0, 1, 1)
+
+        self.gridLayout_177.setColumnStretch(0, 1)
+        self.gridLayout_177.setColumnStretch(1, 1)
+        self.gridLayout_177.setColumnStretch(2, 1)
+
+        self.gridLayout_187.addWidget(self.frame, 5, 0, 1, 2)
+
+        self.groupBox_74 = QGroupBox(self.page_6)
+        self.groupBox_74.setObjectName(u"groupBox_74")
+        self.groupBox_74.setVisible(False)
+        self.groupBox_74.setFlat(True)
+        self.gridLayout_188 = QGridLayout(self.groupBox_74)
+        self.gridLayout_188.setObjectName(u"gridLayout_188")
+        self.spinBox_tp_deep_z = QSpinBox(self.groupBox_74)
+        self.spinBox_tp_deep_z.setObjectName(u"spinBox_tp_deep_z")
+        self.spinBox_tp_deep_z.setVisible(False)
+        self.spinBox_tp_deep_z.setMaximum(1000)
+
+        self.gridLayout_188.addWidget(self.spinBox_tp_deep_z, 2, 2, 1, 1)
+
+        self.spinBox_tp_deep_x = QSpinBox(self.groupBox_74)
+        self.spinBox_tp_deep_x.setObjectName(u"spinBox_tp_deep_x")
+        self.spinBox_tp_deep_x.setVisible(False)
+        self.spinBox_tp_deep_x.setMaximum(1000)
+
+        self.gridLayout_188.addWidget(self.spinBox_tp_deep_x, 2, 0, 1, 1)
+
+        self.spinBox_tp_deep_y = QSpinBox(self.groupBox_74)
+        self.spinBox_tp_deep_y.setObjectName(u"spinBox_tp_deep_y")
+        self.spinBox_tp_deep_y.setVisible(False)
+        self.spinBox_tp_deep_y.setMaximum(1000)
+
+        self.gridLayout_188.addWidget(self.spinBox_tp_deep_y, 2, 1, 1, 1)
+
+        self.lineEdit_89 = QLineEdit(self.groupBox_74)
+        self.lineEdit_89.setObjectName(u"lineEdit_89")
+        self.lineEdit_89.setVisible(False)
+        self.lineEdit_89.setReadOnly(True)
+
+        self.gridLayout_188.addWidget(self.lineEdit_89, 1, 0, 1, 1)
+
+        self.lineEdit_90 = QLineEdit(self.groupBox_74)
+        self.lineEdit_90.setObjectName(u"lineEdit_90")
+        self.lineEdit_90.setVisible(False)
+        self.lineEdit_90.setReadOnly(True)
+
+        self.gridLayout_188.addWidget(self.lineEdit_90, 1, 1, 1, 1)
+
+        self.lineEdit_91 = QLineEdit(self.groupBox_74)
+        self.lineEdit_91.setObjectName(u"lineEdit_91")
+        self.lineEdit_91.setVisible(False)
+        self.lineEdit_91.setReadOnly(True)
+
+        self.gridLayout_188.addWidget(self.lineEdit_91, 1, 2, 1, 1)
+
+
+        self.gridLayout_187.addWidget(self.groupBox_74, 12, 1, 1, 1)
+
+        self.groupBox_75 = QGroupBox(self.page_6)
+        self.groupBox_75.setObjectName(u"groupBox_75")
+        self.groupBox_75.setVisible(False)
+        self.groupBox_75.setFlat(True)
+        self.gridLayout_189 = QGridLayout(self.groupBox_75)
+        self.gridLayout_189.setObjectName(u"gridLayout_189")
+        self.spinBox_tp_insert_x = QSpinBox(self.groupBox_75)
+        self.spinBox_tp_insert_x.setObjectName(u"spinBox_tp_insert_x")
+        self.spinBox_tp_insert_x.setVisible(False)
+        self.spinBox_tp_insert_x.setReadOnly(True)
+        self.spinBox_tp_insert_x.setButtonSymbols(QAbstractSpinBox.NoButtons)
+        self.spinBox_tp_insert_x.setMaximum(1000)
+
+        self.gridLayout_189.addWidget(self.spinBox_tp_insert_x, 2, 1, 1, 1)
+
+        self.spinBox_tp_insert_y = QSpinBox(self.groupBox_75)
+        self.spinBox_tp_insert_y.setObjectName(u"spinBox_tp_insert_y")
+        self.spinBox_tp_insert_y.setVisible(False)
+        self.spinBox_tp_insert_y.setReadOnly(True)
+        self.spinBox_tp_insert_y.setButtonSymbols(QAbstractSpinBox.NoButtons)
+        self.spinBox_tp_insert_y.setMaximum(1000)
+
+        self.gridLayout_189.addWidget(self.spinBox_tp_insert_y, 2, 2, 1, 1)
+
+        self.spinBox_tp_insert_z = QSpinBox(self.groupBox_75)
+        self.spinBox_tp_insert_z.setObjectName(u"spinBox_tp_insert_z")
+        self.spinBox_tp_insert_z.setVisible(False)
+        self.spinBox_tp_insert_z.setReadOnly(True)
+        self.spinBox_tp_insert_z.setButtonSymbols(QAbstractSpinBox.NoButtons)
+        self.spinBox_tp_insert_z.setMaximum(1000)
+
+        self.gridLayout_189.addWidget(self.spinBox_tp_insert_z, 2, 3, 1, 1)
+
+        self.lineEdit_19 = QLineEdit(self.groupBox_75)
+        self.lineEdit_19.setObjectName(u"lineEdit_19")
+        self.lineEdit_19.setVisible(False)
+        self.lineEdit_19.setReadOnly(True)
+
+        self.gridLayout_189.addWidget(self.lineEdit_19, 1, 1, 1, 1)
+
+        self.lineEdit_30 = QLineEdit(self.groupBox_75)
+        self.lineEdit_30.setObjectName(u"lineEdit_30")
+        self.lineEdit_30.setVisible(False)
+        self.lineEdit_30.setReadOnly(True)
+
+        self.gridLayout_189.addWidget(self.lineEdit_30, 1, 2, 1, 1)
+
+        self.lineEdit_88 = QLineEdit(self.groupBox_75)
+        self.lineEdit_88.setObjectName(u"lineEdit_88")
+        self.lineEdit_88.setVisible(False)
+        self.lineEdit_88.setReadOnly(True)
+
+        self.gridLayout_189.addWidget(self.lineEdit_88, 1, 3, 1, 1)
+
+
+        self.gridLayout_187.addWidget(self.groupBox_75, 12, 0, 1, 1)
+
+        self.doubleSpinBox_distance_shank = QDoubleSpinBox(self.page_6)
+        self.doubleSpinBox_distance_shank.setObjectName(u"doubleSpinBox_distance_shank")
+        self.doubleSpinBox_distance_shank.setMinimumSize(QSize(200, 26))
+        self.doubleSpinBox_distance_shank.setEnabled(False)
+        self.doubleSpinBox_distance_shank.setReadOnly(True)
+        self.doubleSpinBox_distance_shank.setButtonSymbols(QAbstractSpinBox.NoButtons)
+        self.doubleSpinBox_distance_shank.setMaximum(99.000000000000000)
+
+        self.gridLayout_187.addWidget(self.doubleSpinBox_distance_shank, 2, 0, 1, 2)
+
+        self.groupBox_73 = QGroupBox(self.page_6)
+        self.groupBox_73.setObjectName(u"groupBox_73")
+        self.gridLayout_216 = QGridLayout(self.groupBox_73)
+        self.gridLayout_216.setSpacing(6)
+        self.gridLayout_216.setObjectName(u"gridLayout_216")
+        self.gridLayout_216.setContentsMargins(6, 6, 6, 6)
+        self.pushButton_removeShank = QPushButton(self.groupBox_73)
+        self.pushButton_removeShank.setObjectName(u"pushButton_removeShank")
+        self.pushButton_removeShank.setMinimumSize(QSize(0, 30))
+        self.pushButton_removeShank.setMaximumSize(QSize(16777215, 32))
+        self.pushButton_removeShank.setStyleSheet(u"")
+
+        self.gridLayout_216.addWidget(self.pushButton_removeShank, 3, 0, 1, 1)
+
+        self.comboBox_Shanks = QComboBox(self.groupBox_73)
+        self.comboBox_Shanks.setObjectName(u"comboBox_Shanks")
+        self.comboBox_Shanks.setMaximumSize(QSize(16777215, 32))
+        self.comboBox_Shanks.setMinimumSize(QSize(0, 30))
+        font4 = QFont()
+        font4.setPointSize(15)
+        font4.setBold(False)
+        self.comboBox_Shanks.setFont(font4)
+
+        self.gridLayout_216.addWidget(self.comboBox_Shanks, 0, 0, 1, 1)
+
+        self.comboBox_tpColor = QComboBox(self.groupBox_73)
+        self.comboBox_tpColor.setObjectName(u"comboBox_tpColor")
+        self.comboBox_tpColor.setMaximumSize(QSize(16777215, 32))
+        self.comboBox_tpColor.setMinimumSize(QSize(0, 30))
+        self.comboBox_tpColor.setFont(font4)
+
+        self.gridLayout_216.addWidget(self.comboBox_tpColor, 1, 0, 1, 1)
+
+        self.pushButton_addShank = QPushButton(self.groupBox_73)
+        self.pushButton_addShank.setObjectName(u"pushButton_addShank")
+        self.pushButton_addShank.setMinimumSize(QSize(0, 30))
+        self.pushButton_addShank.setMaximumSize(QSize(16777215, 32))
+        self.pushButton_addShank.setStyleSheet(u"")
+
+        self.gridLayout_216.addWidget(self.pushButton_addShank, 2, 0, 1, 1)
+
+        self.gridLayout_216.setColumnStretch(0, 1)
+
+        self.gridLayout_187.addWidget(self.groupBox_73, 0, 0, 1, 2)
 
         self.pushButton_SaveTraj = QPushButton(self.page_6)
         self.pushButton_SaveTraj.setObjectName(u"pushButton_SaveTraj")
-        self.pushButton_SaveTraj.setMinimumSize(QSize(0, 50))
+        self.pushButton_SaveTraj.setMaximumSize(QSize(16777215, 34))
+        self.pushButton_SaveTraj.setMinimumSize(QSize(0, 34))
         self.pushButton_SaveTraj.setAutoFillBackground(False)
         self.pushButton_SaveTraj.setStyleSheet(u"")
 
-        self.gridLayout_187.addWidget(self.pushButton_SaveTraj, 15, 0, 1, 2)
+        self.gridLayout_187.addWidget(self.pushButton_SaveTraj, 10, 0, 1, 2)
 
         self.pushButton_trajFromCoords = QPushButton(self.page_6)
         self.pushButton_trajFromCoords.setObjectName(u"pushButton_trajFromCoords")
 
-        self.gridLayout_187.addWidget(self.pushButton_trajFromCoords, 16, 0, 1, 2)
+        self.gridLayout_187.addWidget(self.pushButton_trajFromCoords, 9, 0, 1, 2)
 
         self.groupBox_shank = QGroupBox(self.page_6)
         self.groupBox_shank.setObjectName(u"groupBox_shank")
         self.gridLayout_179 = QGridLayout(self.groupBox_shank)
+        self.gridLayout_179.setSpacing(6)
         self.gridLayout_179.setObjectName(u"gridLayout_179")
+        self.gridLayout_179.setContentsMargins(6, 6, 6, 6)
         self.widget_tp_sidebar = QWidget(self.groupBox_shank)
         self.widget_tp_sidebar.setObjectName(u"widget_tp_sidebar")
 
@@ -1880,20 +2176,11 @@ class Ui_MainWindow(object):
 
         self.gridLayout_179.setRowStretch(1, 1)
 
-        self.gridLayout_187.addWidget(self.groupBox_shank, 11, 0, 1, 2)
+        self.gridLayout_187.addWidget(self.groupBox_shank, 1, 0, 1, 2)
 
-        self.pushButton_tp_3d = QPushButton(self.page_6)
-        self.pushButton_tp_3d.setObjectName(u"pushButton_tp_3d")
-        self.pushButton_tp_3d.setMinimumSize(QSize(0, 50))
-        self.pushButton_tp_3d.setStyleSheet(u"")
-
-        self.gridLayout_187.addWidget(self.pushButton_tp_3d, 0, 0, 1, 2)
-
-        self.pushButton_saveassvg = QPushButton(self.page_6)
-        self.pushButton_saveassvg.setObjectName(u"pushButton_saveassvg")
-
-        self.gridLayout_187.addWidget(self.pushButton_saveassvg, 12, 1, 1, 1)
-
+        self.gridLayout_187.setRowStretch(6, 1)
+        self.gridLayout_187.setColumnStretch(0, 1)
+        self.gridLayout_187.setColumnStretch(1, 1)
         self.stackedWidget_trajectoryplanning.addWidget(self.page_6)
         self.page_31 = QWidget()
         self.page_31.setObjectName(u"page_31")
@@ -1943,10 +2230,10 @@ class Ui_MainWindow(object):
         self.comboBox_insertion_shank = QComboBox(self.groupBox_79)
         self.comboBox_insertion_shank.addItem("")
         self.comboBox_insertion_shank.setObjectName(u"comboBox_insertion_shank")
-        font3 = QFont()
-        font3.setPointSize(20)
-        font3.setBold(False)
-        self.comboBox_insertion_shank.setFont(font3)
+        font5 = QFont()
+        font5.setPointSize(20)
+        font5.setBold(False)
+        self.comboBox_insertion_shank.setFont(font5)
 
         self.gridLayout_221.addWidget(self.comboBox_insertion_shank, 0, 1, 1, 3)
 
@@ -2001,10 +2288,10 @@ class Ui_MainWindow(object):
         self.gridLayout_142.setObjectName(u"gridLayout_142")
         self.lineEdit_vis3D = QLineEdit(self.page_2)
         self.lineEdit_vis3D.setObjectName(u"lineEdit_vis3D")
-        font4 = QFont()
-        font4.setPointSize(16)
-        font4.setBold(False)
-        self.lineEdit_vis3D.setFont(font4)
+        font6 = QFont()
+        font6.setPointSize(16)
+        font6.setBold(False)
+        self.lineEdit_vis3D.setFont(font6)
         self.lineEdit_vis3D.setReadOnly(True)
 
         self.gridLayout_142.addWidget(self.lineEdit_vis3D, 0, 0, 1, 1)
@@ -2036,16 +2323,51 @@ class Ui_MainWindow(object):
 
         self.stackedWidget_dfx = QStackedWidget(self.page_3D)
         self.stackedWidget_dfx.setObjectName(u"stackedWidget_dfx")
-        font5 = QFont()
-        font5.setPointSize(13)
-        font5.setBold(False)
-        self.stackedWidget_dfx.setFont(font5)
+        font7 = QFont()
+        font7.setPointSize(13)
+        font7.setBold(False)
+        self.stackedWidget_dfx.setFont(font7)
         self.page_23 = QWidget()
         self.page_23.setObjectName(u"page_23")
         self.gridLayout_143 = QGridLayout(self.page_23)
         self.gridLayout_143.setSpacing(8)
         self.gridLayout_143.setObjectName(u"gridLayout_143")
         self.gridLayout_143.setContentsMargins(0, 0, 0, 0)
+        self.frame_view3d = QFrame(self.page_23)
+        self.frame_view3d.setObjectName(u"frame_view3d")
+        self.gridLayout_view3d = QGridLayout(self.frame_view3d)
+        self.gridLayout_view3d.setObjectName(u"gridLayout_view3d")
+        self.gridLayout_view3d.setContentsMargins(0, 0, 0, 0)
+        self.textEdit_view3d = QTextEdit(self.frame_view3d)
+        self.textEdit_view3d.setObjectName(u"textEdit_view3d")
+        self.textEdit_view3d.setMinimumSize(QSize(0, 30))
+        self.textEdit_view3d.setMaximumSize(QSize(16777215, 30))
+        self.textEdit_view3d.setLayoutDirection(Qt.LeftToRight)
+        self.textEdit_view3d.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.textEdit_view3d.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.textEdit_view3d.setReadOnly(True)
+
+        self.gridLayout_view3d.addWidget(self.textEdit_view3d, 0, 0, 1, 1)
+
+        self.frame_view3d_body = QFrame(self.frame_view3d)
+        self.frame_view3d_body.setObjectName(u"frame_view3d_body")
+        self.verticalLayout_view3d_body = QVBoxLayout(self.frame_view3d_body)
+        self.verticalLayout_view3d_body.setObjectName(u"verticalLayout_view3d_body")
+        self.verticalLayout_view3d_body.setContentsMargins(0, 0, 0, 0)
+        self.label_view3dPlaceholder = QLabel(self.frame_view3d_body)
+        self.label_view3dPlaceholder.setObjectName(u"label_view3dPlaceholder")
+        self.label_view3dPlaceholder.setAlignment(Qt.AlignCenter)
+        self.label_view3dPlaceholder.setWordWrap(True)
+
+        self.verticalLayout_view3d_body.addWidget(self.label_view3dPlaceholder)
+
+
+        self.gridLayout_view3d.addWidget(self.frame_view3d_body, 1, 0, 1, 1)
+
+        self.gridLayout_view3d.setRowStretch(1, 1)
+
+        self.gridLayout_143.addWidget(self.frame_view3d, 2, 1, 1, 1)
+
         self.stackedWidget_sagittal = QStackedWidget(self.page_23)
         self.stackedWidget_sagittal.setObjectName(u"stackedWidget_sagittal")
         self.page_3 = QWidget()
@@ -2074,6 +2396,37 @@ class Ui_MainWindow(object):
         self.gridLayout_144.setSpacing(0)
         self.gridLayout_144.setObjectName(u"gridLayout_144")
         self.gridLayout_144.setContentsMargins(4, 4, 4, 4)
+        self.widget_cursorSagittal = QWidget(self.frame_9)
+        self.widget_cursorSagittal.setObjectName(u"widget_cursorSagittal")
+        self.horizontalLayout_cursorSagittal = QHBoxLayout(self.widget_cursorSagittal)
+        self.horizontalLayout_cursorSagittal.setObjectName(u"horizontalLayout_cursorSagittal")
+        self.horizontalLayout_cursorSagittal.setContentsMargins(8, 0, 8, 2)
+        self.lineEdit_79 = QLineEdit(self.widget_cursorSagittal)
+        self.lineEdit_79.setObjectName(u"lineEdit_79")
+        self.lineEdit_79.setVisible(False)
+        self.lineEdit_79.setMaximumSize(QSize(130, 26))
+        self.lineEdit_79.setMinimumSize(QSize(110, 26))
+        self.lineEdit_79.setReadOnly(True)
+
+        self.horizontalLayout_cursorSagittal.addWidget(self.lineEdit_79)
+
+        self.spinBox_x_data3d_2 = QSpinBox(self.widget_cursorSagittal)
+        self.spinBox_x_data3d_2.setObjectName(u"spinBox_x_data3d_2")
+        self.spinBox_x_data3d_2.setMinimumSize(QSize(70, 26))
+        self.spinBox_x_data3d_2.setMaximumSize(QSize(16777215, 30))
+        self.spinBox_x_data3d_2.setButtonSymbols(QAbstractSpinBox.UpDownArrows)
+        self.spinBox_x_data3d_2.setMinimum(1)
+        self.spinBox_x_data3d_2.setMaximum(512)
+
+        self.horizontalLayout_cursorSagittal.addWidget(self.spinBox_x_data3d_2)
+
+        self.horizontalLayout_cursorSagittal_stretch = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_cursorSagittal.addItem(self.horizontalLayout_cursorSagittal_stretch)
+
+
+        self.gridLayout_144.addWidget(self.widget_cursorSagittal, 2, 1, 2, 1)
+
         self.horizontalLayout_33 = QHBoxLayout()
         self.horizontalLayout_33.setObjectName(u"horizontalLayout_33")
         self.zoom_in_data3d1 = QToolButton(self.frame_9)
@@ -2302,6 +2655,37 @@ class Ui_MainWindow(object):
         self.gridLayout_145.setSpacing(0)
         self.gridLayout_145.setObjectName(u"gridLayout_145")
         self.gridLayout_145.setContentsMargins(4, 4, 4, 4)
+        self.widget_cursorCoronal = QWidget(self.frame_10)
+        self.widget_cursorCoronal.setObjectName(u"widget_cursorCoronal")
+        self.horizontalLayout_cursorCoronal = QHBoxLayout(self.widget_cursorCoronal)
+        self.horizontalLayout_cursorCoronal.setObjectName(u"horizontalLayout_cursorCoronal")
+        self.horizontalLayout_cursorCoronal.setContentsMargins(8, 0, 8, 2)
+        self.lineEdit_78 = QLineEdit(self.widget_cursorCoronal)
+        self.lineEdit_78.setObjectName(u"lineEdit_78")
+        self.lineEdit_78.setVisible(False)
+        self.lineEdit_78.setMaximumSize(QSize(130, 26))
+        self.lineEdit_78.setMinimumSize(QSize(110, 26))
+        self.lineEdit_78.setReadOnly(True)
+
+        self.horizontalLayout_cursorCoronal.addWidget(self.lineEdit_78)
+
+        self.spinBox_y_data3d_2 = QSpinBox(self.widget_cursorCoronal)
+        self.spinBox_y_data3d_2.setObjectName(u"spinBox_y_data3d_2")
+        self.spinBox_y_data3d_2.setMinimumSize(QSize(70, 26))
+        self.spinBox_y_data3d_2.setMaximumSize(QSize(16777215, 30))
+        self.spinBox_y_data3d_2.setButtonSymbols(QAbstractSpinBox.UpDownArrows)
+        self.spinBox_y_data3d_2.setMinimum(1)
+        self.spinBox_y_data3d_2.setMaximum(1024)
+
+        self.horizontalLayout_cursorCoronal.addWidget(self.spinBox_y_data3d_2)
+
+        self.horizontalLayout_cursorCoronal_stretch = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_cursorCoronal.addItem(self.horizontalLayout_cursorCoronal_stretch)
+
+
+        self.gridLayout_145.addWidget(self.widget_cursorCoronal, 1, 1, 2, 1)
+
         self.horizontalLayout_35 = QHBoxLayout()
         self.horizontalLayout_35.setObjectName(u"horizontalLayout_35")
         self.zoom_in_data3d2 = QToolButton(self.frame_10)
@@ -2499,7 +2883,7 @@ class Ui_MainWindow(object):
 
         self.stackedWidget_coronal.addWidget(self.page_10)
 
-        self.gridLayout_143.addWidget(self.stackedWidget_coronal, 0, 2, 1, 1)
+        self.gridLayout_143.addWidget(self.stackedWidget_coronal, 2, 0, 1, 1)
 
         self.stackedWidget_axial = QStackedWidget(self.page_23)
         self.stackedWidget_axial.setObjectName(u"stackedWidget_axial")
@@ -2530,6 +2914,37 @@ class Ui_MainWindow(object):
         self.gridLayout_146.setSpacing(0)
         self.gridLayout_146.setObjectName(u"gridLayout_146")
         self.gridLayout_146.setContentsMargins(4, 4, 4, 4)
+        self.widget_cursorAxial = QWidget(self.frame_11)
+        self.widget_cursorAxial.setObjectName(u"widget_cursorAxial")
+        self.horizontalLayout_cursorAxial = QHBoxLayout(self.widget_cursorAxial)
+        self.horizontalLayout_cursorAxial.setObjectName(u"horizontalLayout_cursorAxial")
+        self.horizontalLayout_cursorAxial.setContentsMargins(8, 0, 8, 2)
+        self.lineEdit_80 = QLineEdit(self.widget_cursorAxial)
+        self.lineEdit_80.setObjectName(u"lineEdit_80")
+        self.lineEdit_80.setVisible(False)
+        self.lineEdit_80.setMaximumSize(QSize(130, 26))
+        self.lineEdit_80.setMinimumSize(QSize(110, 26))
+        self.lineEdit_80.setReadOnly(True)
+
+        self.horizontalLayout_cursorAxial.addWidget(self.lineEdit_80)
+
+        self.spinBox_z_data3d_2 = QSpinBox(self.widget_cursorAxial)
+        self.spinBox_z_data3d_2.setObjectName(u"spinBox_z_data3d_2")
+        self.spinBox_z_data3d_2.setMinimumSize(QSize(70, 26))
+        self.spinBox_z_data3d_2.setMaximumSize(QSize(16777215, 30))
+        self.spinBox_z_data3d_2.setButtonSymbols(QAbstractSpinBox.UpDownArrows)
+        self.spinBox_z_data3d_2.setMinimum(1)
+        self.spinBox_z_data3d_2.setMaximum(512)
+
+        self.horizontalLayout_cursorAxial.addWidget(self.spinBox_z_data3d_2)
+
+        self.horizontalLayout_cursorAxial_stretch = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+
+        self.horizontalLayout_cursorAxial.addItem(self.horizontalLayout_cursorAxial_stretch)
+
+
+        self.gridLayout_146.addWidget(self.widget_cursorAxial, 1, 1, 2, 1)
+
         self.horizontalLayout_36 = QHBoxLayout()
         self.horizontalLayout_36.setObjectName(u"horizontalLayout_36")
         self.go_down_data3d0 = QToolButton(self.frame_11)
@@ -2752,7 +3167,7 @@ class Ui_MainWindow(object):
 
         self.stackedWidget_3d_tp = QStackedWidget(self.page_23)
         self.stackedWidget_3d_tp.setObjectName(u"stackedWidget_3d_tp")
-        self.stackedWidget_3d_tp.setMaximumSize(QSize(16777215, 300))
+        self.stackedWidget_3d_tp.setMaximumSize(QSize(300, 16777215))
         self.page_29 = QWidget()
         self.page_29.setObjectName(u"page_29")
         self.page_29.setMaximumSize(QSize(16777215, 16777215))
@@ -2833,10 +3248,10 @@ class Ui_MainWindow(object):
 
         self.label_35 = QLabel(self.groupBox_contrast)
         self.label_35.setObjectName(u"label_35")
-        font6 = QFont()
-        font6.setPointSize(10)
-        font6.setBold(False)
-        self.label_35.setFont(font6)
+        font8 = QFont()
+        font8.setPointSize(10)
+        font8.setBold(False)
+        self.label_35.setFont(font8)
 
         self.gridLayout_162.addWidget(self.label_35, 2, 3, 1, 1)
 
@@ -2877,7 +3292,7 @@ class Ui_MainWindow(object):
 
         self.label_36 = QLabel(self.groupBox_contrast)
         self.label_36.setObjectName(u"label_36")
-        self.label_36.setFont(font6)
+        self.label_36.setFont(font8)
 
         self.gridLayout_162.addWidget(self.label_36, 2, 0, 1, 1)
 
@@ -2889,7 +3304,7 @@ class Ui_MainWindow(object):
         self.gridLayout_162.setColumnStretch(0, 1)
         self.gridLayout_162.setColumnStretch(3, 1)
 
-        self.gridLayout_211.addWidget(self.groupBox_contrast, 0, 1, 1, 1)
+        self.gridLayout_211.addWidget(self.groupBox_contrast, 1, 0, 1, 1)
 
         self.groupBox_40 = QGroupBox(self.page_29)
         self.groupBox_40.setObjectName(u"groupBox_40")
@@ -2921,11 +3336,10 @@ class Ui_MainWindow(object):
         self.gridLayout_156.addWidget(self.tableintensity_data3d, 1, 0, 1, 1)
 
 
-        self.gridLayout_211.addWidget(self.groupBox_40, 0, 2, 1, 1)
+        self.gridLayout_211.addWidget(self.groupBox_40, 2, 0, 1, 1)
 
+        self.gridLayout_211.setRowStretch(2, 1)
         self.gridLayout_211.setColumnStretch(0, 1)
-        self.gridLayout_211.setColumnStretch(1, 1)
-        self.gridLayout_211.setColumnStretch(2, 1)
         self.stackedWidget_3d_tp.addWidget(self.page_29)
         self.page_30 = QWidget()
         self.page_30.setObjectName(u"page_30")
@@ -2933,332 +3347,20 @@ class Ui_MainWindow(object):
         self.gridLayout_214.setObjectName(u"gridLayout_214")
         self.gridLayout_214.setHorizontalSpacing(6)
         self.gridLayout_214.setContentsMargins(0, 0, 0, 0)
-        self.groupBox_70 = QGroupBox(self.page_30)
-        self.groupBox_70.setObjectName(u"groupBox_70")
-        self.groupBox_70.setMaximumSize(QSize(16777215, 200))
-        self.gridLayout_212 = QGridLayout(self.groupBox_70)
-        self.gridLayout_212.setObjectName(u"gridLayout_212")
-        self.spinBox_x_data3d_2 = QSpinBox(self.groupBox_70)
-        self.spinBox_x_data3d_2.setObjectName(u"spinBox_x_data3d_2")
-        self.spinBox_x_data3d_2.setMaximumSize(QSize(16777215, 30))
-        self.spinBox_x_data3d_2.setButtonSymbols(QAbstractSpinBox.UpDownArrows)
-        self.spinBox_x_data3d_2.setMinimum(1)
-        self.spinBox_x_data3d_2.setMaximum(512)
+        self.verticalSpacer_tpControls = QSpacerItem(0, 0, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
-        self.gridLayout_212.addWidget(self.spinBox_x_data3d_2, 1, 1, 1, 1)
+        self.gridLayout_214.addItem(self.verticalSpacer_tpControls, 5, 0, 1, 1)
 
-        self.lineEdit_80 = QLineEdit(self.groupBox_70)
-        self.lineEdit_80.setObjectName(u"lineEdit_80")
-        self.lineEdit_80.setReadOnly(True)
-
-        self.gridLayout_212.addWidget(self.lineEdit_80, 0, 3, 1, 1)
-
-        self.spinBox_z_data3d_2 = QSpinBox(self.groupBox_70)
-        self.spinBox_z_data3d_2.setObjectName(u"spinBox_z_data3d_2")
-        self.spinBox_z_data3d_2.setMaximumSize(QSize(16777215, 30))
-        self.spinBox_z_data3d_2.setButtonSymbols(QAbstractSpinBox.UpDownArrows)
-        self.spinBox_z_data3d_2.setMinimum(1)
-        self.spinBox_z_data3d_2.setMaximum(512)
-
-        self.gridLayout_212.addWidget(self.spinBox_z_data3d_2, 1, 3, 1, 1)
-
-        self.spinBox_y_data3d_2 = QSpinBox(self.groupBox_70)
-        self.spinBox_y_data3d_2.setObjectName(u"spinBox_y_data3d_2")
-        self.spinBox_y_data3d_2.setMaximumSize(QSize(16777215, 30))
-        self.spinBox_y_data3d_2.setButtonSymbols(QAbstractSpinBox.UpDownArrows)
-        self.spinBox_y_data3d_2.setMinimum(1)
-        self.spinBox_y_data3d_2.setMaximum(1024)
-
-        self.gridLayout_212.addWidget(self.spinBox_y_data3d_2, 1, 2, 1, 1)
-
-        self.lineEdit_78 = QLineEdit(self.groupBox_70)
-        self.lineEdit_78.setObjectName(u"lineEdit_78")
-        self.lineEdit_78.setReadOnly(True)
-
-        self.gridLayout_212.addWidget(self.lineEdit_78, 0, 2, 1, 1)
-
-        self.lineEdit_79 = QLineEdit(self.groupBox_70)
-        self.lineEdit_79.setObjectName(u"lineEdit_79")
-        self.lineEdit_79.setReadOnly(True)
-
-        self.gridLayout_212.addWidget(self.lineEdit_79, 0, 1, 1, 1)
-
-
-        self.gridLayout_214.addWidget(self.groupBox_70, 0, 0, 1, 1)
-
-        self.groupBox_72 = QGroupBox(self.page_30)
-        self.groupBox_72.setObjectName(u"groupBox_72")
-        self.gridLayout_215 = QGridLayout(self.groupBox_72)
-        self.gridLayout_215.setObjectName(u"gridLayout_215")
-        self.doubleSpinBox_distance_shank = QDoubleSpinBox(self.groupBox_72)
-        self.doubleSpinBox_distance_shank.setObjectName(u"doubleSpinBox_distance_shank")
-        self.doubleSpinBox_distance_shank.setEnabled(False)
-        self.doubleSpinBox_distance_shank.setReadOnly(True)
-        self.doubleSpinBox_distance_shank.setButtonSymbols(QAbstractSpinBox.NoButtons)
-        self.doubleSpinBox_distance_shank.setMaximum(99.000000000000000)
-
-        self.gridLayout_215.addWidget(self.doubleSpinBox_distance_shank, 3, 0, 1, 2)
-
-        self.textEdit_distance_shank = QTextEdit(self.groupBox_72)
-        self.textEdit_distance_shank.setObjectName(u"textEdit_distance_shank")
-        self.textEdit_distance_shank.setEnabled(False)
-        self.textEdit_distance_shank.setMinimumSize(QSize(0, 50))
-        self.textEdit_distance_shank.setReadOnly(True)
-
-        self.gridLayout_215.addWidget(self.textEdit_distance_shank, 2, 0, 1, 2)
-
-
-        self.gridLayout_214.addWidget(self.groupBox_72, 3, 3, 1, 1)
-
-        self.groupBox_74 = QGroupBox(self.page_30)
-        self.groupBox_74.setObjectName(u"groupBox_74")
-        self.gridLayout_188 = QGridLayout(self.groupBox_74)
-        self.gridLayout_188.setObjectName(u"gridLayout_188")
-        self.pushButton_tp_deep = QPushButton(self.groupBox_74)
-        self.pushButton_tp_deep.setObjectName(u"pushButton_tp_deep")
-        self.pushButton_tp_deep.setMinimumSize(QSize(0, 50))
-        self.pushButton_tp_deep.setMaximumSize(QSize(16777215, 16777215))
-        self.pushButton_tp_deep.setStyleSheet(u"")
-
-        self.gridLayout_188.addWidget(self.pushButton_tp_deep, 0, 0, 1, 3)
-
-        self.spinBox_tp_deep_z = QSpinBox(self.groupBox_74)
-        self.spinBox_tp_deep_z.setObjectName(u"spinBox_tp_deep_z")
-        self.spinBox_tp_deep_z.setMaximum(1000)
-
-        self.gridLayout_188.addWidget(self.spinBox_tp_deep_z, 2, 2, 1, 1)
-
-        self.spinBox_tp_deep_x = QSpinBox(self.groupBox_74)
-        self.spinBox_tp_deep_x.setObjectName(u"spinBox_tp_deep_x")
-        self.spinBox_tp_deep_x.setMaximum(1000)
-
-        self.gridLayout_188.addWidget(self.spinBox_tp_deep_x, 2, 0, 1, 1)
-
-        self.spinBox_tp_deep_y = QSpinBox(self.groupBox_74)
-        self.spinBox_tp_deep_y.setObjectName(u"spinBox_tp_deep_y")
-        self.spinBox_tp_deep_y.setMaximum(1000)
-
-        self.gridLayout_188.addWidget(self.spinBox_tp_deep_y, 2, 1, 1, 1)
-
-        self.lineEdit_89 = QLineEdit(self.groupBox_74)
-        self.lineEdit_89.setObjectName(u"lineEdit_89")
-        self.lineEdit_89.setReadOnly(True)
-
-        self.gridLayout_188.addWidget(self.lineEdit_89, 1, 0, 1, 1)
-
-        self.lineEdit_90 = QLineEdit(self.groupBox_74)
-        self.lineEdit_90.setObjectName(u"lineEdit_90")
-        self.lineEdit_90.setReadOnly(True)
-
-        self.gridLayout_188.addWidget(self.lineEdit_90, 1, 1, 1, 1)
-
-        self.lineEdit_91 = QLineEdit(self.groupBox_74)
-        self.lineEdit_91.setObjectName(u"lineEdit_91")
-        self.lineEdit_91.setReadOnly(True)
-
-        self.gridLayout_188.addWidget(self.lineEdit_91, 1, 2, 1, 1)
-
-
-        self.gridLayout_214.addWidget(self.groupBox_74, 1, 2, 3, 1)
-
-        self.groupBox_71 = QGroupBox(self.page_30)
-        self.groupBox_71.setObjectName(u"groupBox_71")
-        self.groupBox_71.setMinimumSize(QSize(100, 100))
-        self.groupBox_71.setMaximumSize(QSize(16777215, 200))
-        self.gridLayout_213 = QGridLayout(self.groupBox_71)
-        self.gridLayout_213.setObjectName(u"gridLayout_213")
-        self.gridLayout_213.setContentsMargins(-1, -1, 9, 9)
-        self.tableintensity_data3d_2 = QTableWidget(self.groupBox_71)
-        if (self.tableintensity_data3d_2.columnCount() < 4):
-            self.tableintensity_data3d_2.setColumnCount(4)
-        __qtablewidgetitem12 = QTableWidgetItem()
-        self.tableintensity_data3d_2.setHorizontalHeaderItem(0, __qtablewidgetitem12)
-        __qtablewidgetitem13 = QTableWidgetItem()
-        self.tableintensity_data3d_2.setHorizontalHeaderItem(1, __qtablewidgetitem13)
-        __qtablewidgetitem14 = QTableWidgetItem()
-        self.tableintensity_data3d_2.setHorizontalHeaderItem(2, __qtablewidgetitem14)
-        __qtablewidgetitem15 = QTableWidgetItem()
-        self.tableintensity_data3d_2.setHorizontalHeaderItem(3, __qtablewidgetitem15)
-        self.tableintensity_data3d_2.setObjectName(u"tableintensity_data3d_2")
-        sizePolicy3.setHeightForWidth(self.tableintensity_data3d_2.sizePolicy().hasHeightForWidth())
-        self.tableintensity_data3d_2.setSizePolicy(sizePolicy3)
-        self.tableintensity_data3d_2.setMaximumSize(QSize(700, 1677))
-        self.tableintensity_data3d_2.setContextMenuPolicy(Qt.NoContextMenu)
-        self.tableintensity_data3d_2.setSizeAdjustPolicy(QAbstractScrollArea.AdjustToContents)
-        self.tableintensity_data3d_2.setSelectionBehavior(QAbstractItemView.SelectItems)
-        self.tableintensity_data3d_2.horizontalHeader().setDefaultSectionSize(67)
-
-        self.gridLayout_213.addWidget(self.tableintensity_data3d_2, 1, 0, 1, 1)
-
-        self.pushButton_contrastAdjustments = QPushButton(self.groupBox_71)
-        self.pushButton_contrastAdjustments.setObjectName(u"pushButton_contrastAdjustments")
-
-        self.gridLayout_213.addWidget(self.pushButton_contrastAdjustments, 2, 0, 1, 1)
-
-
-        self.gridLayout_214.addWidget(self.groupBox_71, 1, 0, 3, 1)
-
-        self.checkBox_brain_region = QCheckBox(self.page_30)
-        self.checkBox_brain_region.setObjectName(u"checkBox_brain_region")
-        self.checkBox_brain_region.setChecked(True)
-
-        self.gridLayout_214.addWidget(self.checkBox_brain_region, 2, 3, 1, 1)
-
-        self.groupBox_75 = QGroupBox(self.page_30)
-        self.groupBox_75.setObjectName(u"groupBox_75")
-        self.gridLayout_189 = QGridLayout(self.groupBox_75)
-        self.gridLayout_189.setObjectName(u"gridLayout_189")
-        self.pushButton_tp_insert = QPushButton(self.groupBox_75)
-        self.pushButton_tp_insert.setObjectName(u"pushButton_tp_insert")
-        self.pushButton_tp_insert.setMinimumSize(QSize(0, 50))
-        self.pushButton_tp_insert.setMaximumSize(QSize(16777215, 16777215))
-        self.pushButton_tp_insert.setStyleSheet(u"")
-
-        self.gridLayout_189.addWidget(self.pushButton_tp_insert, 0, 1, 1, 3)
-
-        self.spinBox_tp_insert_x = QSpinBox(self.groupBox_75)
-        self.spinBox_tp_insert_x.setObjectName(u"spinBox_tp_insert_x")
-        self.spinBox_tp_insert_x.setReadOnly(True)
-        self.spinBox_tp_insert_x.setButtonSymbols(QAbstractSpinBox.NoButtons)
-        self.spinBox_tp_insert_x.setMaximum(1000)
-
-        self.gridLayout_189.addWidget(self.spinBox_tp_insert_x, 2, 1, 1, 1)
-
-        self.spinBox_tp_insert_y = QSpinBox(self.groupBox_75)
-        self.spinBox_tp_insert_y.setObjectName(u"spinBox_tp_insert_y")
-        self.spinBox_tp_insert_y.setReadOnly(True)
-        self.spinBox_tp_insert_y.setButtonSymbols(QAbstractSpinBox.NoButtons)
-        self.spinBox_tp_insert_y.setMaximum(1000)
-
-        self.gridLayout_189.addWidget(self.spinBox_tp_insert_y, 2, 2, 1, 1)
-
-        self.spinBox_tp_insert_z = QSpinBox(self.groupBox_75)
-        self.spinBox_tp_insert_z.setObjectName(u"spinBox_tp_insert_z")
-        self.spinBox_tp_insert_z.setReadOnly(True)
-        self.spinBox_tp_insert_z.setButtonSymbols(QAbstractSpinBox.NoButtons)
-        self.spinBox_tp_insert_z.setMaximum(1000)
-
-        self.gridLayout_189.addWidget(self.spinBox_tp_insert_z, 2, 3, 1, 1)
-
-        self.lineEdit_19 = QLineEdit(self.groupBox_75)
-        self.lineEdit_19.setObjectName(u"lineEdit_19")
-        self.lineEdit_19.setReadOnly(True)
-
-        self.gridLayout_189.addWidget(self.lineEdit_19, 1, 1, 1, 1)
-
-        self.lineEdit_30 = QLineEdit(self.groupBox_75)
-        self.lineEdit_30.setObjectName(u"lineEdit_30")
-        self.lineEdit_30.setReadOnly(True)
-
-        self.gridLayout_189.addWidget(self.lineEdit_30, 1, 2, 1, 1)
-
-        self.lineEdit_88 = QLineEdit(self.groupBox_75)
-        self.lineEdit_88.setObjectName(u"lineEdit_88")
-        self.lineEdit_88.setReadOnly(True)
-
-        self.gridLayout_189.addWidget(self.lineEdit_88, 1, 3, 1, 1)
-
-
-        self.gridLayout_214.addWidget(self.groupBox_75, 0, 2, 1, 1)
-
-        self.groupBox_73 = QGroupBox(self.page_30)
-        self.groupBox_73.setObjectName(u"groupBox_73")
-        self.gridLayout_216 = QGridLayout(self.groupBox_73)
-        self.gridLayout_216.setObjectName(u"gridLayout_216")
-        self.pushButton_removeShank = QPushButton(self.groupBox_73)
-        self.pushButton_removeShank.setObjectName(u"pushButton_removeShank")
-        self.pushButton_removeShank.setMaximumSize(QSize(16777215, 40))
-        self.pushButton_removeShank.setStyleSheet(u"")
-
-        self.gridLayout_216.addWidget(self.pushButton_removeShank, 5, 0, 1, 1)
-
-        self.comboBox_Shanks = QComboBox(self.groupBox_73)
-        self.comboBox_Shanks.setObjectName(u"comboBox_Shanks")
-        self.comboBox_Shanks.setMinimumSize(QSize(0, 50))
-        self.comboBox_Shanks.setFont(font3)
-
-        self.gridLayout_216.addWidget(self.comboBox_Shanks, 1, 0, 1, 1)
-
-        self.comboBox_tpColor = QComboBox(self.groupBox_73)
-        self.comboBox_tpColor.setObjectName(u"comboBox_tpColor")
-        self.comboBox_tpColor.setMinimumSize(QSize(0, 50))
-        self.comboBox_tpColor.setFont(font3)
-
-        self.gridLayout_216.addWidget(self.comboBox_tpColor, 3, 0, 1, 1)
-
-        self.pushButton_addShank = QPushButton(self.groupBox_73)
-        self.pushButton_addShank.setObjectName(u"pushButton_addShank")
-        self.pushButton_addShank.setMaximumSize(QSize(16777215, 40))
-        self.pushButton_addShank.setStyleSheet(u"")
-
-        self.gridLayout_216.addWidget(self.pushButton_addShank, 4, 0, 1, 1)
-
-
-        self.gridLayout_214.addWidget(self.groupBox_73, 0, 1, 4, 1)
-
-        self.frame = QFrame(self.page_30)
-        self.frame.setObjectName(u"frame")
-        self.frame.setFrameShape(QFrame.StyledPanel)
-        self.frame.setFrameShadow(QFrame.Raised)
-        self.gridLayout_177 = QGridLayout(self.frame)
-        self.gridLayout_177.setObjectName(u"gridLayout_177")
-        self.pushButton_sagittalView = QPushButton(self.frame)
-        self.pushButton_sagittalView.setObjectName(u"pushButton_sagittalView")
-        self.pushButton_sagittalView.setEnabled(False)
-        self.pushButton_sagittalView.setCheckable(True)
-        self.pushButton_sagittalView.setChecked(True)
-
-        self.gridLayout_177.addWidget(self.pushButton_sagittalView, 2, 1, 1, 1)
-
-        self.pushButton_coronalView = QPushButton(self.frame)
-        self.pushButton_coronalView.setObjectName(u"pushButton_coronalView")
-        self.pushButton_coronalView.setEnabled(False)
-        self.pushButton_coronalView.setCheckable(True)
-        self.pushButton_coronalView.setChecked(True)
-
-        self.gridLayout_177.addWidget(self.pushButton_coronalView, 2, 2, 1, 1)
-
-        self.checkBox_constraint_90deg_coronal = QCheckBox(self.frame)
-        self.checkBox_constraint_90deg_coronal.setObjectName(u"checkBox_constraint_90deg_coronal")
-        font7 = QFont()
-        font7.setPointSize(13)
-        self.checkBox_constraint_90deg_coronal.setFont(font7)
-
-        self.gridLayout_177.addWidget(self.checkBox_constraint_90deg_coronal, 1, 0, 1, 3)
-
-        self.checkBox_constraint_90deg = QCheckBox(self.frame)
-        self.checkBox_constraint_90deg.setObjectName(u"checkBox_constraint_90deg")
-        self.checkBox_constraint_90deg.setEnabled(True)
-        self.checkBox_constraint_90deg.setFont(font7)
-
-        self.gridLayout_177.addWidget(self.checkBox_constraint_90deg, 0, 0, 1, 3)
-
-        self.pushButton_axialView = QPushButton(self.frame)
-        self.pushButton_axialView.setObjectName(u"pushButton_axialView")
-        self.pushButton_axialView.setEnabled(False)
-        self.pushButton_axialView.setCheckable(True)
-        self.pushButton_axialView.setChecked(True)
-
-        self.gridLayout_177.addWidget(self.pushButton_axialView, 2, 0, 1, 1)
-
-        self.gridLayout_177.setColumnStretch(0, 1)
-        self.gridLayout_177.setColumnStretch(1, 1)
-        self.gridLayout_177.setColumnStretch(2, 1)
-
-        self.gridLayout_214.addWidget(self.frame, 0, 3, 1, 1)
-
+        self.gridLayout_214.setRowStretch(5, 1)
         self.gridLayout_214.setColumnStretch(0, 1)
-        self.gridLayout_214.setColumnStretch(1, 1)
-        self.gridLayout_214.setColumnStretch(2, 1)
-        self.gridLayout_214.setColumnStretch(3, 1)
         self.stackedWidget_3d_tp.addWidget(self.page_30)
 
-        self.gridLayout_143.addWidget(self.stackedWidget_3d_tp, 2, 0, 1, 3)
+        self.gridLayout_143.addWidget(self.stackedWidget_3d_tp, 0, 2, 4, 1)
 
         self.gridLayout_143.setRowStretch(0, 1)
+        self.gridLayout_143.setRowStretch(2, 1)
         self.gridLayout_143.setColumnStretch(0, 1)
         self.gridLayout_143.setColumnStretch(1, 1)
-        self.gridLayout_143.setColumnStretch(2, 1)
         self.stackedWidget_dfx.addWidget(self.page_23)
         self.page_24 = QWidget()
         self.page_24.setObjectName(u"page_24")
@@ -3434,7 +3536,7 @@ class Ui_MainWindow(object):
         self.comboBox_geometry_shanks = QComboBox(self.page_24)
         self.comboBox_geometry_shanks.setObjectName(u"comboBox_geometry_shanks")
         self.comboBox_geometry_shanks.setMinimumSize(QSize(0, 50))
-        self.comboBox_geometry_shanks.setFont(font5)
+        self.comboBox_geometry_shanks.setFont(font7)
 
         self.gridLayout_149.addWidget(self.comboBox_geometry_shanks, 0, 1, 1, 2)
 
@@ -3594,14 +3696,14 @@ class Ui_MainWindow(object):
         self.tableintensity_data1 = QTableWidget(self.groupBox_38)
         if (self.tableintensity_data1.columnCount() < 4):
             self.tableintensity_data1.setColumnCount(4)
-        __qtablewidgetitem16 = QTableWidgetItem()
-        self.tableintensity_data1.setHorizontalHeaderItem(0, __qtablewidgetitem16)
-        __qtablewidgetitem17 = QTableWidgetItem()
-        self.tableintensity_data1.setHorizontalHeaderItem(1, __qtablewidgetitem17)
-        __qtablewidgetitem18 = QTableWidgetItem()
-        self.tableintensity_data1.setHorizontalHeaderItem(2, __qtablewidgetitem18)
-        __qtablewidgetitem19 = QTableWidgetItem()
-        self.tableintensity_data1.setHorizontalHeaderItem(3, __qtablewidgetitem19)
+        __qtablewidgetitem12 = QTableWidgetItem()
+        self.tableintensity_data1.setHorizontalHeaderItem(0, __qtablewidgetitem12)
+        __qtablewidgetitem13 = QTableWidgetItem()
+        self.tableintensity_data1.setHorizontalHeaderItem(1, __qtablewidgetitem13)
+        __qtablewidgetitem14 = QTableWidgetItem()
+        self.tableintensity_data1.setHorizontalHeaderItem(2, __qtablewidgetitem14)
+        __qtablewidgetitem15 = QTableWidgetItem()
+        self.tableintensity_data1.setHorizontalHeaderItem(3, __qtablewidgetitem15)
         self.tableintensity_data1.setObjectName(u"tableintensity_data1")
         sizePolicy3.setHeightForWidth(self.tableintensity_data1.sizePolicy().hasHeightForWidth())
         self.tableintensity_data1.setSizePolicy(sizePolicy3)
@@ -4112,20 +4214,20 @@ class Ui_MainWindow(object):
         self.tableWidget_barcode = QTableWidget(self.groupBox_barcode)
         if (self.tableWidget_barcode.columnCount() < 4):
             self.tableWidget_barcode.setColumnCount(4)
-        __qtablewidgetitem20 = QTableWidgetItem()
-        self.tableWidget_barcode.setHorizontalHeaderItem(0, __qtablewidgetitem20)
-        __qtablewidgetitem21 = QTableWidgetItem()
-        self.tableWidget_barcode.setHorizontalHeaderItem(1, __qtablewidgetitem21)
-        __qtablewidgetitem22 = QTableWidgetItem()
-        self.tableWidget_barcode.setHorizontalHeaderItem(2, __qtablewidgetitem22)
-        __qtablewidgetitem23 = QTableWidgetItem()
-        self.tableWidget_barcode.setHorizontalHeaderItem(3, __qtablewidgetitem23)
+        __qtablewidgetitem16 = QTableWidgetItem()
+        self.tableWidget_barcode.setHorizontalHeaderItem(0, __qtablewidgetitem16)
+        __qtablewidgetitem17 = QTableWidgetItem()
+        self.tableWidget_barcode.setHorizontalHeaderItem(1, __qtablewidgetitem17)
+        __qtablewidgetitem18 = QTableWidgetItem()
+        self.tableWidget_barcode.setHorizontalHeaderItem(2, __qtablewidgetitem18)
+        __qtablewidgetitem19 = QTableWidgetItem()
+        self.tableWidget_barcode.setHorizontalHeaderItem(3, __qtablewidgetitem19)
         if (self.tableWidget_barcode.rowCount() < 2):
             self.tableWidget_barcode.setRowCount(2)
-        __qtablewidgetitem24 = QTableWidgetItem()
-        self.tableWidget_barcode.setVerticalHeaderItem(0, __qtablewidgetitem24)
-        __qtablewidgetitem25 = QTableWidgetItem()
-        self.tableWidget_barcode.setVerticalHeaderItem(1, __qtablewidgetitem25)
+        __qtablewidgetitem20 = QTableWidgetItem()
+        self.tableWidget_barcode.setVerticalHeaderItem(0, __qtablewidgetitem20)
+        __qtablewidgetitem21 = QTableWidgetItem()
+        self.tableWidget_barcode.setVerticalHeaderItem(1, __qtablewidgetitem21)
         self.tableWidget_barcode.setObjectName(u"tableWidget_barcode")
         sizePolicy3.setHeightForWidth(self.tableWidget_barcode.sizePolicy().hasHeightForWidth())
         self.tableWidget_barcode.setSizePolicy(sizePolicy3)
@@ -4672,8 +4774,7 @@ class Ui_MainWindow(object):
         QWidget.setTabOrder(self.go_down_data01, self.lineEdit_89)
         QWidget.setTabOrder(self.lineEdit_89, self.lineEdit_90)
         QWidget.setTabOrder(self.lineEdit_90, self.lineEdit_91)
-        QWidget.setTabOrder(self.lineEdit_91, self.tableintensity_data3d_2)
-        QWidget.setTabOrder(self.tableintensity_data3d_2, self.pushButton_contrastAdjustments)
+        QWidget.setTabOrder(self.lineEdit_91, self.pushButton_contrastAdjustments)
         QWidget.setTabOrder(self.pushButton_contrastAdjustments, self.checkBox_brain_region)
         QWidget.setTabOrder(self.checkBox_brain_region, self.pushButton_tp_insert)
         QWidget.setTabOrder(self.pushButton_tp_insert, self.vtkWidget_data00)
@@ -4918,6 +5019,16 @@ class Ui_MainWindow(object):
 #if QT_CONFIG(tooltip)
         self.actionTrajectory_Planning_2.setToolTip(QCoreApplication.translate("MainWindow", u"Open pre-surgery trajectory planning for the loaded MRI volume.", None))
 #endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(tooltip)
+        self.checkBox_brain_region.setToolTip(QCoreApplication.translate("MainWindow", u"Show the anatomical region name next to the shank line", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkBox_brain_region.setText(QCoreApplication.translate("MainWindow", u"Show Brain Region while Hovering", None))
+#if QT_CONFIG(tooltip)
+        self.pushButton_tp_3d.setToolTip(QCoreApplication.translate("MainWindow", u"Open a 3D view of the atlas and planned shanks alongside this window", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_tp_3d.setText(QCoreApplication.translate("MainWindow", u"3D View Options\u2026", None))
+        self.pushButton_saveassvg.setText(QCoreApplication.translate("MainWindow", u"Save Views as SVG", None))
+        self.pushButton_contrastAdjustments.setText(QCoreApplication.translate("MainWindow", u"Contrast Adjustments", None))
 #if QT_CONFIG(tooltip)
         self.groupBox_data2.setToolTip(QCoreApplication.translate("MainWindow", u"Axial view comparison panel: one or more 4D echoes of the axial slice shown side by side, each with its own cursor, pan/zoom, and contrast controls.", None))
 #endif // QT_CONFIG(tooltip)
@@ -5490,13 +5601,89 @@ class Ui_MainWindow(object):
 #endif // QT_CONFIG(tooltip)
         self.pushButton_PyLdetection.setText(QCoreApplication.translate("MainWindow", u"Detect PyL using DWI", None))
 #if QT_CONFIG(tooltip)
+        self.pushButton_tp_deep.setToolTip(QCoreApplication.translate("MainWindow", u"Save the cursor position as this shank's deepest point", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_tp_deep.setText(QCoreApplication.translate("MainWindow", u"Assign Deepest Point", None))
+#if QT_CONFIG(tooltip)
+        self.pushButton_tp_insert.setToolTip(QCoreApplication.translate("MainWindow", u"Save the brain-surface (edge) point vertically above the cursor as this shank's insertion point", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_tp_insert.setText(QCoreApplication.translate("MainWindow", u"Assign Insertion Point", None))
+        self.textEdit_distance_shank.setPlainText(QCoreApplication.translate("MainWindow", u"Insertion \u2192 deepest:", None))
+        self.label_changeView.setText(QCoreApplication.translate("MainWindow", u"Change view along the trajectory:", None))
+#if QT_CONFIG(tooltip)
+        self.pushButton_sagittalView.setToolTip(QCoreApplication.translate("MainWindow", u"Change Sagittal View: re-slice the sagittal view along the planned trajectory.", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_sagittalView.setText(QCoreApplication.translate("MainWindow", u"Sagittal", None))
+#if QT_CONFIG(tooltip)
+        self.pushButton_coronalView.setToolTip(QCoreApplication.translate("MainWindow", u"Change Coronal View: re-slice the coronal view along the planned trajectory.", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_coronalView.setText(QCoreApplication.translate("MainWindow", u"Coronal", None))
+        self.checkBox_constraint_90deg_coronal.setText(QCoreApplication.translate("MainWindow", u"Coronal angle: lock to 0\u00b0", None))
+        self.checkBox_constraint_90deg.setText(QCoreApplication.translate("MainWindow", u"Sagittal angle: lock to 90\u00b0", None))
+#if QT_CONFIG(tooltip)
+        self.pushButton_axialView.setToolTip(QCoreApplication.translate("MainWindow", u"Change Axial View: re-slice the axial view along the planned trajectory.", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_axialView.setText(QCoreApplication.translate("MainWindow", u"Axial", None))
+#if QT_CONFIG(tooltip)
+        self.groupBox_74.setToolTip(QCoreApplication.translate("MainWindow", u"Marks the electrode's deepest point at the current cursor position for the selected shank.", None))
+#endif // QT_CONFIG(tooltip)
+        self.groupBox_74.setTitle("")
+#if QT_CONFIG(tooltip)
+        self.spinBox_tp_deep_z.setToolTip(QCoreApplication.translate("MainWindow", u"Deepest point coordinate (atlas voxel index)", None))
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(tooltip)
+        self.spinBox_tp_deep_x.setToolTip(QCoreApplication.translate("MainWindow", u"Deepest point coordinate (atlas voxel index)", None))
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(tooltip)
+        self.spinBox_tp_deep_y.setToolTip(QCoreApplication.translate("MainWindow", u"Deepest point coordinate (atlas voxel index)", None))
+#endif // QT_CONFIG(tooltip)
+        self.lineEdit_89.setText(QCoreApplication.translate("MainWindow", u"sagittal", None))
+        self.lineEdit_90.setText(QCoreApplication.translate("MainWindow", u"coronal", None))
+        self.lineEdit_91.setText(QCoreApplication.translate("MainWindow", u"axial", None))
+#if QT_CONFIG(tooltip)
+        self.groupBox_75.setToolTip(QCoreApplication.translate("MainWindow", u"Marks the electrode's brain-surface insertion point, snapped to the nearest edge in the view you click, for the selected shank.", None))
+#endif // QT_CONFIG(tooltip)
+        self.groupBox_75.setTitle("")
+#if QT_CONFIG(tooltip)
+        self.spinBox_tp_insert_x.setToolTip(QCoreApplication.translate("MainWindow", u"Insertion point coordinate (atlas voxel index)", None))
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(tooltip)
+        self.spinBox_tp_insert_y.setToolTip(QCoreApplication.translate("MainWindow", u"Insertion point coordinate (atlas voxel index)", None))
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(tooltip)
+        self.spinBox_tp_insert_z.setToolTip(QCoreApplication.translate("MainWindow", u"Insertion point coordinate (atlas voxel index)", None))
+#endif // QT_CONFIG(tooltip)
+        self.lineEdit_19.setText(QCoreApplication.translate("MainWindow", u"sagittal", None))
+        self.lineEdit_30.setText(QCoreApplication.translate("MainWindow", u"coronal", None))
+        self.lineEdit_88.setText(QCoreApplication.translate("MainWindow", u"axial", None))
+        self.doubleSpinBox_distance_shank.setPrefix(QCoreApplication.translate("MainWindow", u"Insertion \u2192 deepest  ", None))
+#if QT_CONFIG(tooltip)
+        self.doubleSpinBox_distance_shank.setToolTip(QCoreApplication.translate("MainWindow", u"Distance from the insertion point to the deepest point, in MRI space", None))
+#endif // QT_CONFIG(tooltip)
+        self.doubleSpinBox_distance_shank.setSuffix(QCoreApplication.translate("MainWindow", u"mm", None))
+        self.groupBox_73.setTitle("")
+#if QT_CONFIG(tooltip)
+        self.pushButton_removeShank.setToolTip(QCoreApplication.translate("MainWindow", u"Remove the currently selected shank", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_removeShank.setText(QCoreApplication.translate("MainWindow", u"Remove Shank", None))
+#if QT_CONFIG(tooltip)
+        self.comboBox_Shanks.setToolTip(QCoreApplication.translate("MainWindow", u"Select which shank to edit", None))
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(tooltip)
+        self.comboBox_tpColor.setToolTip(QCoreApplication.translate("MainWindow", u"Change the selected shank's display color", None))
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(tooltip)
+        self.pushButton_addShank.setToolTip(QCoreApplication.translate("MainWindow", u"Add a new shank", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_addShank.setText(QCoreApplication.translate("MainWindow", u"Add Another Shank", None))
+#if QT_CONFIG(tooltip)
         self.pushButton_SaveTraj.setToolTip(QCoreApplication.translate("MainWindow", u"Save the planned trajectories", None))
 #endif // QT_CONFIG(tooltip)
         self.pushButton_SaveTraj.setText(QCoreApplication.translate("MainWindow", u"Save Trajectory", None))
 #if QT_CONFIG(tooltip)
-        self.pushButton_trajFromCoords.setToolTip(QCoreApplication.translate("MainWindow", u"Place the selected shank from an insertion point (AP/ML/DV relative to bregma), roll/pitch and length, and export the regions it crosses.", None))
+        self.pushButton_trajFromCoords.setToolTip(QCoreApplication.translate("MainWindow", u"Plan a trajectory from Bregma-relative coordinates", None))
 #endif // QT_CONFIG(tooltip)
-        self.pushButton_trajFromCoords.setText(QCoreApplication.translate("MainWindow", u"Trajectory from Bregma Coordinates...", None))
+        self.pushButton_trajFromCoords.setText(QCoreApplication.translate("MainWindow", u"Trajectory from Bregma\u2026", None))
 #if QT_CONFIG(tooltip)
         self.groupBox_shank.setToolTip(QCoreApplication.translate("MainWindow", u"Electrode geometry summary for the selected shank (channel count and spacing), plus a button to define a custom, non-standard layout.", None))
 #endif // QT_CONFIG(tooltip)
@@ -5514,11 +5701,6 @@ class Ui_MainWindow(object):
         self.spinBox_tp_separation.setToolTip(QCoreApplication.translate("MainWindow", u"Distance between adjacent contacts", None))
 #endif // QT_CONFIG(tooltip)
         self.spinBox_tp_separation.setSuffix(QCoreApplication.translate("MainWindow", u"um", None))
-#if QT_CONFIG(tooltip)
-        self.pushButton_tp_3d.setToolTip(QCoreApplication.translate("MainWindow", u"Open a 3D view of the atlas and planned shanks alongside this window", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_tp_3d.setText(QCoreApplication.translate("MainWindow", u"3D Visualilsation", None))
-        self.pushButton_saveassvg.setText(QCoreApplication.translate("MainWindow", u"SAVE AS SVG", None))
 #if QT_CONFIG(tooltip)
         self.groupBox_79.setToolTip(QCoreApplication.translate("MainWindow", u"Bregma position marked on this animal's own scan, alongside where it lands in the atlas after registration.", None))
 #endif // QT_CONFIG(tooltip)
@@ -5568,6 +5750,15 @@ class Ui_MainWindow(object):
         self.pushButton_seg3D.setToolTip(QCoreApplication.translate("MainWindow", u"Reset the 3D camera view", None))
 #endif // QT_CONFIG(tooltip)
         self.pushButton_seg3D.setText(QCoreApplication.translate("MainWindow", u"Reset Camera", None))
+        self.textEdit_view3d.setHtml(QCoreApplication.translate("MainWindow", u"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\n"
+"p, li { white-space: pre-wrap; }\n"
+"hr { height: 1px; border-width: 0; }\n"
+"li.unchecked::marker { content: \"\\2610\"; }\n"
+"li.checked::marker { content: \"\\2612\"; }\n"
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">3D</span></p></body></html>", None))
+        self.label_view3dPlaceholder.setText(QCoreApplication.translate("MainWindow", u"The 3D view of the atlas appears here once Bregma and Lambda are set in Trajectory Planning.", None))
         self.textEdit_8.setHtml(QCoreApplication.translate("MainWindow", u"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
@@ -5576,6 +5767,10 @@ class Ui_MainWindow(object):
 "li.checked::marker { content: \"\\2612\"; }\n"
 "</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
 "<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">SAGITTAL</span></p></body></html>", None))
+        self.lineEdit_79.setText(QCoreApplication.translate("MainWindow", u"Sagittal cursor", None))
+#if QT_CONFIG(tooltip)
+        self.spinBox_x_data3d_2.setToolTip(QCoreApplication.translate("MainWindow", u"The sagittal slice the cursor is on", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.zoom_in_data3d1.setToolTip(QCoreApplication.translate("MainWindow", u"Zoom in", None))
 #endif // QT_CONFIG(tooltip)
@@ -5660,6 +5855,10 @@ class Ui_MainWindow(object):
 "li.checked::marker { content: \"\\2612\"; }\n"
 "</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
 "<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">CORONAL</span></p></body></html>", None))
+        self.lineEdit_78.setText(QCoreApplication.translate("MainWindow", u"Coronal cursor", None))
+#if QT_CONFIG(tooltip)
+        self.spinBox_y_data3d_2.setToolTip(QCoreApplication.translate("MainWindow", u"The coronal slice the cursor is on", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.zoom_in_data3d2.setToolTip(QCoreApplication.translate("MainWindow", u"Zoom in", None))
 #endif // QT_CONFIG(tooltip)
@@ -5744,6 +5943,10 @@ class Ui_MainWindow(object):
 "li.checked::marker { content: \"\\2612\"; }\n"
 "</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
 "<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">AXIAL</span></p></body></html>", None))
+        self.lineEdit_80.setText(QCoreApplication.translate("MainWindow", u"Axial cursor", None))
+#if QT_CONFIG(tooltip)
+        self.spinBox_z_data3d_2.setToolTip(QCoreApplication.translate("MainWindow", u"The axial slice the cursor is on", None))
+#endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.go_down_data3d0.setToolTip(QCoreApplication.translate("MainWindow", u"Pan down", None))
 #endif // QT_CONFIG(tooltip)
@@ -5883,129 +6086,6 @@ class Ui_MainWindow(object):
         self.tableintensity_data3d.setToolTip(QCoreApplication.translate("MainWindow", u"Loaded layers: toggle visibility, view name/intensity, adjust opacity", None))
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
-        self.groupBox_70.setToolTip(QCoreApplication.translate("MainWindow", u"Live cursor position in this view, reported separately for the coronal, sagittal, and axial planes.", None))
-#endif // QT_CONFIG(tooltip)
-        self.groupBox_70.setTitle(QCoreApplication.translate("MainWindow", u"Cursor Position (x,y,z)", None))
-#if QT_CONFIG(tooltip)
-        self.spinBox_x_data3d_2.setToolTip(QCoreApplication.translate("MainWindow", u"Cursor position (voxel index)", None))
-#endif // QT_CONFIG(tooltip)
-        self.lineEdit_80.setText(QCoreApplication.translate("MainWindow", u"axial", None))
-#if QT_CONFIG(tooltip)
-        self.spinBox_z_data3d_2.setToolTip(QCoreApplication.translate("MainWindow", u"Cursor position (voxel index)", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.spinBox_y_data3d_2.setToolTip(QCoreApplication.translate("MainWindow", u"Cursor position (voxel index)", None))
-#endif // QT_CONFIG(tooltip)
-        self.lineEdit_78.setText(QCoreApplication.translate("MainWindow", u"coronal", None))
-        self.lineEdit_79.setText(QCoreApplication.translate("MainWindow", u"sagittal", None))
-        self.groupBox_72.setTitle("")
-#if QT_CONFIG(tooltip)
-        self.doubleSpinBox_distance_shank.setToolTip(QCoreApplication.translate("MainWindow", u"Length of this shank's trajectory", None))
-#endif // QT_CONFIG(tooltip)
-        self.doubleSpinBox_distance_shank.setSuffix(QCoreApplication.translate("MainWindow", u"mm", None))
-        self.textEdit_distance_shank.setHtml(QCoreApplication.translate("MainWindow", u"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
-"<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\n"
-"p, li { white-space: pre-wrap; }\n"
-"hr { height: 1px; border-width: 0; }\n"
-"li.unchecked::marker { content: \"\\2610\"; }\n"
-"li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Distance between Insertion Point and Deepest Point  in MRI space</p></body></html>", None))
-#if QT_CONFIG(tooltip)
-        self.groupBox_74.setToolTip(QCoreApplication.translate("MainWindow", u"Marks the electrode's deepest point at the current cursor position for the selected shank.", None))
-#endif // QT_CONFIG(tooltip)
-        self.groupBox_74.setTitle(QCoreApplication.translate("MainWindow", u"Deepest Point", None))
-#if QT_CONFIG(tooltip)
-        self.pushButton_tp_deep.setToolTip(QCoreApplication.translate("MainWindow", u"Pick this shank's deepest point by clicking it in the MRI view", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_tp_deep.setText(QCoreApplication.translate("MainWindow", u"Save Cursor Position \n"
-" as Deepest-Point", None))
-#if QT_CONFIG(tooltip)
-        self.spinBox_tp_deep_z.setToolTip(QCoreApplication.translate("MainWindow", u"Deepest point coordinate (atlas voxel index)", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.spinBox_tp_deep_x.setToolTip(QCoreApplication.translate("MainWindow", u"Deepest point coordinate (atlas voxel index)", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.spinBox_tp_deep_y.setToolTip(QCoreApplication.translate("MainWindow", u"Deepest point coordinate (atlas voxel index)", None))
-#endif // QT_CONFIG(tooltip)
-        self.lineEdit_89.setText(QCoreApplication.translate("MainWindow", u"sagittal", None))
-        self.lineEdit_90.setText(QCoreApplication.translate("MainWindow", u"coronal", None))
-        self.lineEdit_91.setText(QCoreApplication.translate("MainWindow", u"axial", None))
-#if QT_CONFIG(tooltip)
-        self.groupBox_71.setToolTip(QCoreApplication.translate("MainWindow", u"Live voxel intensity value at the current cursor position.", None))
-#endif // QT_CONFIG(tooltip)
-        self.groupBox_71.setTitle(QCoreApplication.translate("MainWindow", u"Intensity under cursor", None))
-        ___qtablewidgetitem9 = self.tableintensity_data3d_2.horizontalHeaderItem(1)
-        ___qtablewidgetitem9.setText(QCoreApplication.translate("MainWindow", u"Layer", None));
-        ___qtablewidgetitem10 = self.tableintensity_data3d_2.horizontalHeaderItem(2)
-        ___qtablewidgetitem10.setText(QCoreApplication.translate("MainWindow", u"Intensity", None));
-        ___qtablewidgetitem11 = self.tableintensity_data3d_2.horizontalHeaderItem(3)
-        ___qtablewidgetitem11.setText(QCoreApplication.translate("MainWindow", u"Opacity", None));
-#if QT_CONFIG(tooltip)
-        self.tableintensity_data3d_2.setToolTip(QCoreApplication.translate("MainWindow", u"Loaded layers (mirrors the table above during this step)", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_contrastAdjustments.setText(QCoreApplication.translate("MainWindow", u"Contrast Adjustments", None))
-#if QT_CONFIG(tooltip)
-        self.checkBox_brain_region.setToolTip(QCoreApplication.translate("MainWindow", u"Show the anatomical region name next to the shank line", None))
-#endif // QT_CONFIG(tooltip)
-        self.checkBox_brain_region.setText(QCoreApplication.translate("MainWindow", u"Show Brain Region while Hovering", None))
-#if QT_CONFIG(tooltip)
-        self.groupBox_75.setToolTip(QCoreApplication.translate("MainWindow", u"Marks the electrode's brain-surface insertion point, snapped to the nearest edge in the view you click, for the selected shank.", None))
-#endif // QT_CONFIG(tooltip)
-        self.groupBox_75.setTitle(QCoreApplication.translate("MainWindow", u"Insertion Point", None))
-#if QT_CONFIG(tooltip)
-        self.pushButton_tp_insert.setToolTip(QCoreApplication.translate("MainWindow", u"Pick this shank's insertion point by clicking it in the MRI view", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_tp_insert.setText(QCoreApplication.translate("MainWindow", u"Save Edge Point vertically above \n"
-" Cursor Position as Insert-Point", None))
-#if QT_CONFIG(tooltip)
-        self.spinBox_tp_insert_x.setToolTip(QCoreApplication.translate("MainWindow", u"Insertion point coordinate (atlas voxel index)", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.spinBox_tp_insert_y.setToolTip(QCoreApplication.translate("MainWindow", u"Insertion point coordinate (atlas voxel index)", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.spinBox_tp_insert_z.setToolTip(QCoreApplication.translate("MainWindow", u"Insertion point coordinate (atlas voxel index)", None))
-#endif // QT_CONFIG(tooltip)
-        self.lineEdit_19.setText(QCoreApplication.translate("MainWindow", u"sagittal", None))
-        self.lineEdit_30.setText(QCoreApplication.translate("MainWindow", u"coronal", None))
-        self.lineEdit_88.setText(QCoreApplication.translate("MainWindow", u"axial", None))
-        self.groupBox_73.setTitle("")
-#if QT_CONFIG(tooltip)
-        self.pushButton_removeShank.setToolTip(QCoreApplication.translate("MainWindow", u"Remove the currently selected shank", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_removeShank.setText(QCoreApplication.translate("MainWindow", u"Remove  \n"
-" Shank", None))
-#if QT_CONFIG(tooltip)
-        self.comboBox_Shanks.setToolTip(QCoreApplication.translate("MainWindow", u"Select which shank to edit", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.comboBox_tpColor.setToolTip(QCoreApplication.translate("MainWindow", u"Change the selected shank's display color", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.pushButton_addShank.setToolTip(QCoreApplication.translate("MainWindow", u"Add a new shank", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_addShank.setText(QCoreApplication.translate("MainWindow", u"Add Another \n"
-" Shank", None))
-#if QT_CONFIG(tooltip)
-        self.pushButton_sagittalView.setToolTip(QCoreApplication.translate("MainWindow", u"Switch this panel between the 2D slice and a 3D view clipped along the trajectory", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_sagittalView.setText(QCoreApplication.translate("MainWindow", u"Change \n"
-" Sagittal View", None))
-#if QT_CONFIG(tooltip)
-        self.pushButton_coronalView.setToolTip(QCoreApplication.translate("MainWindow", u"Switch this panel between the 2D slice and a 3D view clipped along the trajectory", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_coronalView.setText(QCoreApplication.translate("MainWindow", u"Change \n"
-" Coronal View", None))
-        self.checkBox_constraint_90deg_coronal.setText(QCoreApplication.translate("MainWindow", u"Constraint Angle in Coronal to 0deg ", None))
-        self.checkBox_constraint_90deg.setText(QCoreApplication.translate("MainWindow", u"Constraint Angle in Sagittal to 90deg ", None))
-#if QT_CONFIG(tooltip)
-        self.pushButton_axialView.setToolTip(QCoreApplication.translate("MainWindow", u"Switch this panel between the 2D slice and a 3D view clipped along the trajectory", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_axialView.setText(QCoreApplication.translate("MainWindow", u"Change \n"
-" Axial View", None))
-#if QT_CONFIG(tooltip)
         self.pushButton_dfx_ok.setToolTip(QCoreApplication.translate("MainWindow", u"Close this panel", None))
 #endif // QT_CONFIG(tooltip)
         self.pushButton_dfx_ok.setText(QCoreApplication.translate("MainWindow", u"OK", None))
@@ -6127,12 +6207,12 @@ class Ui_MainWindow(object):
         self.groupBox_38.setToolTip(QCoreApplication.translate("MainWindow", u"Live voxel intensity value at the current cursor position.", None))
 #endif // QT_CONFIG(tooltip)
         self.groupBox_38.setTitle(QCoreApplication.translate("MainWindow", u"Intensity under cursor", None))
-        ___qtablewidgetitem12 = self.tableintensity_data1.horizontalHeaderItem(1)
-        ___qtablewidgetitem12.setText(QCoreApplication.translate("MainWindow", u"Layer", None));
-        ___qtablewidgetitem13 = self.tableintensity_data1.horizontalHeaderItem(2)
-        ___qtablewidgetitem13.setText(QCoreApplication.translate("MainWindow", u"Intensity", None));
-        ___qtablewidgetitem14 = self.tableintensity_data1.horizontalHeaderItem(3)
-        ___qtablewidgetitem14.setText(QCoreApplication.translate("MainWindow", u"Opacity", None));
+        ___qtablewidgetitem9 = self.tableintensity_data1.horizontalHeaderItem(1)
+        ___qtablewidgetitem9.setText(QCoreApplication.translate("MainWindow", u"Layer", None));
+        ___qtablewidgetitem10 = self.tableintensity_data1.horizontalHeaderItem(2)
+        ___qtablewidgetitem10.setText(QCoreApplication.translate("MainWindow", u"Intensity", None));
+        ___qtablewidgetitem11 = self.tableintensity_data1.horizontalHeaderItem(3)
+        ___qtablewidgetitem11.setText(QCoreApplication.translate("MainWindow", u"Opacity", None));
 #if QT_CONFIG(tooltip)
         self.heatmap_data1.setToolTip(QCoreApplication.translate("MainWindow", u"Computed MRID-tag heatmap for this dataset; appears once the heatmap/segmentation analysis has been run.", None))
 #endif // QT_CONFIG(tooltip)
@@ -6316,18 +6396,18 @@ class Ui_MainWindow(object):
         self.go_right_data10.setText(QCoreApplication.translate("MainWindow", u">", None))
         self.file_name_displayed.setText("")
         self.groupBox_barcode.setTitle(QCoreApplication.translate("MainWindow", u"MRID Barcode", None))
-        ___qtablewidgetitem15 = self.tableWidget_barcode.horizontalHeaderItem(0)
-        ___qtablewidgetitem15.setText(QCoreApplication.translate("MainWindow", u"Duo", None));
-        ___qtablewidgetitem16 = self.tableWidget_barcode.horizontalHeaderItem(1)
-        ___qtablewidgetitem16.setText(QCoreApplication.translate("MainWindow", u"Trio", None));
-        ___qtablewidgetitem17 = self.tableWidget_barcode.horizontalHeaderItem(2)
-        ___qtablewidgetitem17.setText(QCoreApplication.translate("MainWindow", u"Quad", None));
-        ___qtablewidgetitem18 = self.tableWidget_barcode.horizontalHeaderItem(3)
-        ___qtablewidgetitem18.setText(QCoreApplication.translate("MainWindow", u"Penta", None));
-        ___qtablewidgetitem19 = self.tableWidget_barcode.verticalHeaderItem(0)
-        ___qtablewidgetitem19.setText(QCoreApplication.translate("MainWindow", u"Probabilities", None));
-        ___qtablewidgetitem20 = self.tableWidget_barcode.verticalHeaderItem(1)
-        ___qtablewidgetitem20.setText(QCoreApplication.translate("MainWindow", u"Similarities", None));
+        ___qtablewidgetitem12 = self.tableWidget_barcode.horizontalHeaderItem(0)
+        ___qtablewidgetitem12.setText(QCoreApplication.translate("MainWindow", u"Duo", None));
+        ___qtablewidgetitem13 = self.tableWidget_barcode.horizontalHeaderItem(1)
+        ___qtablewidgetitem13.setText(QCoreApplication.translate("MainWindow", u"Trio", None));
+        ___qtablewidgetitem14 = self.tableWidget_barcode.horizontalHeaderItem(2)
+        ___qtablewidgetitem14.setText(QCoreApplication.translate("MainWindow", u"Quad", None));
+        ___qtablewidgetitem15 = self.tableWidget_barcode.horizontalHeaderItem(3)
+        ___qtablewidgetitem15.setText(QCoreApplication.translate("MainWindow", u"Penta", None));
+        ___qtablewidgetitem16 = self.tableWidget_barcode.verticalHeaderItem(0)
+        ___qtablewidgetitem16.setText(QCoreApplication.translate("MainWindow", u"Probabilities", None));
+        ___qtablewidgetitem17 = self.tableWidget_barcode.verticalHeaderItem(1)
+        ___qtablewidgetitem17.setText(QCoreApplication.translate("MainWindow", u"Similarities", None));
 #if QT_CONFIG(tooltip)
         self.groupBox_4.setToolTip(QCoreApplication.translate("MainWindow", u"1D intensity profile along the selected shank's channels, colored by anatomical region with the pyramidal layer marked; shown only for shanks that cross CA1.", None))
 #endif // QT_CONFIG(tooltip)

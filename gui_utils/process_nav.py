@@ -170,11 +170,14 @@ class ProcessNavBar(QToolBar):
         which runs at startup and after every restart_gui() rebuild."""
         self.mw.ui.tabWidget.currentChanged.connect(self.refresh)
         self.install_page_session_buttons()
+        self._install_viewer_placeholder()
         self.refresh()
 
     # -- state ------------------------------------------------------------
 
     def _trajectory_loaded(self):
+        if getattr(self.mw, '_loading_trajectory', False):
+            return True  # MainWindow.finish_trajectory_work, mid-load
         load_mri = getattr(self.mw, 'LoadMRI', None)
         return load_mri is not None and getattr(load_mri, 'TrajPlanning', None) is not None
 
@@ -205,6 +208,8 @@ class ProcessNavBar(QToolBar):
             return 'ephys'
         if page is getattr(ui, 'surgery', None) or page is getattr(ui, 'tab_home', None):
             return None
+        if page is getattr(ui, 'viewerPlaceholder', None):
+            return page.property('process')
         if self._browsing in ('trajectory', 'localization'):
             return self._browsing
         # The main viewer page (and its time-series popup pages) is shared
@@ -232,7 +237,64 @@ class ProcessNavBar(QToolBar):
             return ui.tab_samri
         if key == 'ephys':
             return ui.tab_ephys
+        # Trajectory planning and localisation share the main viewer page,
+        # but only one of them can hold it (one MRI workflow at a time). The
+        # one that doesn't gets its own empty page, not the other's data.
+        other = 'localization' if key == 'trajectory' else 'trajectory'
+        if self.is_loaded(other) and not self.is_loaded(key):
+            return self._show_placeholder(key, other)
         return ui.tabWidget.widget(0)  # main viewer (trajectory/localization)
+
+    # -- empty page for the viewer process that isn't loaded ----------------
+
+    def _install_viewer_placeholder(self):
+        ui = self.mw.ui
+        if getattr(ui, 'viewerPlaceholder', None) is not None:
+            return
+        page = QWidget()
+        page.setObjectName('viewerPlaceholder')
+        v = QVBoxLayout(page)
+        v.setContentsMargins(24, 16, 24, 24)
+        v.setSpacing(14)
+        bars = {}
+        for key in ('trajectory', 'localization'):
+            bar = self._session_bar(key)
+            bar.setVisible(False)
+            bars[key] = bar
+        top = QHBoxLayout()
+        top.setSpacing(0)
+        for bar in bars.values():
+            top.addWidget(bar)
+        top.addStretch(1)
+        v.addLayout(top)
+        v.addStretch(1)
+        head = QLabel(page)
+        head.setObjectName('viewerPlaceholderHead')
+        head.setAlignment(Qt.AlignCenter)
+        head.setStyleSheet(f"font-size: 18pt; font-weight: 600; color: {theme.TEXT};")
+        info = QLabel(page)
+        info.setObjectName('viewerPlaceholderInfo')
+        info.setAlignment(Qt.AlignCenter)
+        info.setWordWrap(True)
+        info.setStyleSheet(f"font-size: 13pt; color: {theme.TEXT_DIM};")
+        v.addWidget(head)
+        v.addWidget(info)
+        v.addStretch(2)
+        page._bars, page._head, page._info = bars, head, info
+        ui.tabWidget.addTab(page, "")
+        ui.viewerPlaceholder = page
+
+    def _show_placeholder(self, key, other):
+        page = self.mw.ui.viewerPlaceholder
+        page.setProperty('process', key)
+        for k, bar in page._bars.items():
+            bar.setVisible(k == key)
+        page._head.setText(f"No {self._label(key)} session open")
+        page._info.setText(
+            f"Your {self._label(other)} session is still open on its own page. "
+            f"Starting or reopening a {self._label(key)} session here closes it "
+            f"(you can reopen it later with Open Recent Session).")
+        return page
 
     def go_to(self, key):
         """Switch to an already-loaded process's page."""
@@ -255,8 +317,15 @@ class ProcessNavBar(QToolBar):
     def _on_home_clicked(self):
         self.go_home()
 
-    def _on_clicked(self, key):
-        """Go to the page, loaded or not, then ask what to do there."""
+    def _on_clicked(self, key, via_peer=False):
+        """Go to the page, loaded or not, then ask what to do there.
+        Trajectory planning and localisation each run in their own window
+        process (gui_utils/peer_window.py): if this window holds the other
+        one, or the peer window holds this one, switch to the peer."""
+        link = getattr(self.mw, 'peer_link', None)
+        if not via_peer and link is not None and link.should_switch(key):
+            if link.switch_to_peer(key):
+                return
         self._browsing = key
         self.go_to(key)
         self.refresh()

@@ -556,13 +556,17 @@ class TrajectoryPlanning(CoordTransform, Rendering, TpRegistration, ElecGeometry
         MW's own dock area (not floating) the first time, so it starts
         docked alongside the main window rather than as a separate floating
         window -- the user can still drag it out to float it afterwards."""
-        if self.tp3d_window is None:
-            self.tp3d_window = TrajectoryPlanning3DWindow(self.MW)
+        # The 3D view itself is in the main window's 2x2 grid
+        # (trajectory_planning_3d/embed.py); this dock holds its options.
+        from trajectory_planning_3d import embed
+        if embed.try_embed(self.MW) is None:
+            return  # Bregma/Lambda/atlas overlay not there yet
+        if not getattr(self.tp3d_window, '_docked', False):
+            self.tp3d_window._docked = True
             self.MW.addDockWidget(Qt.RightDockWidgetArea, self.tp3d_window)
             # addDockWidget alone can leave it docked but squeezed to near
-            # nothing if MW's central widget claims all the space -- give it
-            # a sane starting width instead of just hoping there's room.
-            self.MW.resizeDocks([self.tp3d_window], [500], Qt.Horizontal)
+            # nothing if MW's central widget claims all the space
+            self.MW.resizeDocks([self.tp3d_window], [320], Qt.Horizontal)
         self.tp3d_window.show()
         self.tp3d_window.raise_()
         self.tp3d_window.activateWindow()

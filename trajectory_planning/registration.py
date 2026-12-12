@@ -145,24 +145,25 @@ class TpRegistration:
         """
         ui = self.ui
 
-        for axis, dst_row, dst_col in (('x', 1, 1), ('y', 1, 2), ('z', 1, 3)):
+        # each cursor box sits under its own view: x under sagittal, y
+        # under coronal, z under axial (widget_cursor* in form.ui)
+        for axis, box in (('x', ui.horizontalLayout_cursorSagittal),
+                          ('y', ui.horizontalLayout_cursorCoronal),
+                          ('z', ui.horizontalLayout_cursorAxial)):
             mirror = getattr(ui, f"spinBox_{axis}_data3d_2")
-            ui.gridLayout_212.removeWidget(mirror)
-            mirror.setParent(None)
-            mirror.hide()
-
             real = getattr(ui, f"spinBox_{axis}_data3d")
-            ui.gridLayout_157.removeWidget(real)
-            ui.gridLayout_212.addWidget(real, dst_row, dst_col)
+            if box.indexOf(mirror) != -1:
+                ui.gridLayout_157.removeWidget(real)
+                box.replaceWidget(mirror, real)
+                real.setMinimumSize(mirror.minimumSize())
+                real.setToolTip(mirror.toolTip())
+                mirror.setParent(None)
+                mirror.hide()
+            real.show()
 
-        mirror_table = ui.tableintensity_data3d_2
-        ui.gridLayout_213.removeWidget(mirror_table)
-        mirror_table.setParent(None)
-        mirror_table.hide()
-
-        table = ui.tableintensity_data3d
-        ui.gridLayout_156.removeWidget(table)
-        ui.gridLayout_213.addWidget(table, 1, 0)
+        # the layer table stays on page_29: on the trajectory page each
+        # view's row has compact layer controls driving it instead
+        # (gui_utils/layer_strip.py)
 
     def ask_paint_forbidden_areas(self):
         """pushButton_tp_next0 ('Next'): ask whether to mark forbidden

@@ -48,8 +48,12 @@ def test_original_tab_layout_preserved(mw):
     tab_samri, surgery, plus the earlier popup tabs) must land back in
     exactly their original order/titles once load_split_ui/register_tab
     re-attach them."""
-    assert mw.ui.tabWidget.count() == len(ORIGINAL_TAB_TITLES)
-    titles = [mw.ui.tabWidget.tabText(i) for i in range(mw.ui.tabWidget.count())]
+    # process_nav's empty viewer page (viewerPlaceholder) comes after them
+    tabs = mw.ui.tabWidget
+    pages = [i for i in range(tabs.count()) if tabs.widget(i) is not mw.ui.viewerPlaceholder]
+    assert tabs.indexOf(mw.ui.viewerPlaceholder) == tabs.count() - 1
+    assert len(pages) == len(ORIGINAL_TAB_TITLES)
+    titles = [tabs.tabText(i) for i in pages]
     assert titles == ORIGINAL_TAB_TITLES
 
 
@@ -521,3 +525,237 @@ def test_lfp_tabs_are_two_rows_of_buttons_synced_with_the_tab_widget(mw):
     assert tabs.currentIndex() == 2
     tabs.setCurrentIndex(0)
     assert group.button(0).isChecked() and not group.button(2).isChecked()
+
+
+def test_atlas_space_planning_uses_original_atlas_unless_resample_ticked(mw, monkeypatch):
+    from trajectory_planning.file_input_output import FileInput
+    dlg = FileInput(mw)
+    # MRI mode: always resampled, no atlas checkbox
+    assert dlg.checkBox_resample_atlas.isHidden()
+    assert dlg.get_values()[2] == 0.05
+    # atlas mode: unticked by default -> no spacing, spinbox greyed out
+    dlg.checkBox_atlas_space.setChecked(True)
+    assert not dlg.checkBox_resample_atlas.isHidden()
+    assert not dlg.checkBox_resample_atlas.isChecked()
+    assert not dlg.spinbox.isEnabled()
+    main_file, _, spacing, _, use_atlas = dlg.get_values()
+    assert use_atlas and spacing is None
+    # ticked -> resample at the chosen spacing
+    dlg.checkBox_resample_atlas.setChecked(True)
+    dlg.spinbox.setValue(30)
+    assert dlg.spinbox.isEnabled() and dlg.get_values()[2] == 0.03
+    # no spacing: the original file is used and no resample worker runs
+    import main_window as m
+    monkeypatch.setattr(m, '_run_trajectory_worker_subprocess',
+                        lambda payload: (_ for _ in ()).throw(AssertionError('resampled')))
+    assert mw._resample_for_trajectory_planning((main_file, [], None, 'x', True)) == main_file
+
+
+def test_trajectory_and_localization_pages_are_separate(mw):
+    from types import SimpleNamespace
+    from PySide6.QtWidgets import QPushButton
+    nav = mw.process_nav
+    nav.ask_session = lambda key: None
+    viewer = mw.ui.tabWidget.widget(0)
+    placeholder = mw.ui.viewerPlaceholder
+    # nothing loaded: both use the (empty) viewer
+    nav.buttons['localization'].click()
+    assert mw.ui.tabWidget.currentWidget() is viewer
+    # a trajectory session holds the viewer
+    mw.LoadMRI = SimpleNamespace(TrajPlanning=object())
+    try:
+        nav.buttons['trajectory'].click()
+        assert mw.ui.tabWidget.currentWidget() is viewer
+        assert nav.current_process() == 'trajectory'
+        nav.buttons['localization'].click()
+        assert mw.ui.tabWidget.currentWidget() is placeholder
+        assert nav.current_process() == 'localization'
+        assert nav.buttons['localization'].isChecked() and not nav.buttons['trajectory'].isChecked()
+        names = {b.objectName() for b in placeholder.findChildren(QPushButton) if b.isVisibleTo(placeholder)}
+        assert names == {'sessionBtn_recent_localization', 'sessionBtn_new_localization'}
+        # and back: the trajectory session is still there
+        nav.buttons['trajectory'].click()
+        assert mw.ui.tabWidget.currentWidget() is viewer
+        # a localisation session: now trajectory gets the empty page
+        mw.LoadMRI = SimpleNamespace(TrajPlanning=None)
+        nav.buttons['trajectory'].click()
+        assert mw.ui.tabWidget.currentWidget() is placeholder
+        assert nav.current_process() == 'trajectory'
+    finally:
+        mw.LoadMRI = None
+        del mw.LoadMRI
+
+
+def test_3d_view_fills_the_fourth_grid_cell_and_goes_back_before_ui_rebuild(mw):
+    from types import SimpleNamespace
+    from PySide6.QtWidgets import QFrame, QGridLayout, QWidget
+    from trajectory_planning_3d import embed
+
+    # stand-in for TrajectoryPlanning3DWindow: its real ui, no plotter
+    from ui_form_tp_3d import Ui_Form
+    dock = QWidget()
+    ui3d = Ui_Form()
+    ui3d.setupUi(dock)
+    frame_33, nav = ui3d.frame_33, ui3d.frame_axisNav_vis3D
+    grid = ui3d.gridLayout
+    before = {n: ui3d.gridLayout_2.getItemPosition(ui3d.gridLayout_2.indexOf(getattr(ui3d, n)))
+              for n in ('resetCamera_vis3D', 'pushButton_pitch', 'vtkWidget_vis3D')}
+    along_text = ui3d.pushButton_alongTraj.text()
+    win = SimpleNamespace(ui=ui3d, on_view_shown=lambda: None,
+                          _update_axis_arm_ui=lambda: None)
+    tp = SimpleNamespace(tp3d_window=win, coords_bregma=None, coords_lambda=(1, 2, 3),
+                         mri_label_vol=object(), movingImg_resampled=object())
+    mw.LoadMRI = SimpleNamespace(TrajPlanning=tp)
+    try:
+        assert embed.try_embed(mw) is None          # Bregma not set yet
+        assert frame_33.parent() is dock
+        tp.coords_bregma = (0, 0, 0)
+        mw.ui.stackedWidget_trajectoryplanning.setCurrentIndex(1)
+        assert embed.try_embed(mw) is win
+        body = mw.ui.frame_view3d_body
+        bar = mw.ui.widget_view3dTools
+        assert frame_33.parent() is body
+        # the view alone fills the cell; the buttons sit in a row along the
+        # bottom of the 2x2 grid, hidden until the toggle is on
+        g2 = ui3d.gridLayout_2
+        assert g2.getItemPosition(g2.indexOf(ui3d.vtkWidget_vis3D))[:2] == (0, 0)
+        assert ui3d.resetCamera_vis3D.parent() is bar and nav.parent() is bar
+        g143 = mw.ui.gridLayout_143
+        assert g143.getItemPosition(g143.indexOf(bar)) == (3, 0, 1, 2)
+        assert ui3d.resetCamera_vis3D.isHidden() and ui3d.pushButton_pitch.isHidden()
+        mw.ui.toolButton_view3dTools.setChecked(True)
+        assert not ui3d.resetCamera_vis3D.isHidden() and not ui3d.pushButton_pitch.isHidden()
+        # paused while picking insertion points
+        mw.ui.stackedWidget_trajectoryplanning.setCurrentIndex(2)
+        assert frame_33.isHidden() and not mw.ui.label_view3dPlaceholder.isHidden()
+        mw.ui.stackedWidget_trajectoryplanning.setCurrentIndex(1)
+        assert not frame_33.isHidden()
+        # back to the window before mw.ui is rebuilt
+        embed.release(win)
+        assert frame_33.parent() is dock and nav.parent() is dock
+        assert not ui3d.resetCamera_vis3D.isHidden()
+        assert {n: ui3d.gridLayout_2.getItemPosition(ui3d.gridLayout_2.indexOf(getattr(ui3d, n)))
+                for n in before} == before
+        assert ui3d.pushButton_alongTraj.text() == along_text
+    finally:
+        mw.ui.stackedWidget_trajectoryplanning.setCurrentIndex(0)
+        mw.LoadMRI = None
+        del mw.LoadMRI
+
+
+def test_trajectory_and_localization_switch_between_two_processes(mw, monkeypatch):
+    """Clicking Localization while this window holds a trajectory session
+    starts a peer IMPLAnT process for it and hides this window; clicking
+    Trajectory there brings this window back, sessions untouched. The peer
+    process is stood in for by a second MainWindow in this process; the
+    windows are never really shown (see the mw fixture)."""
+    from types import SimpleNamespace
+    import main_window as main_window_module
+    from gui_utils import peer_window
+
+    a = mw
+    b = main_window_module.MainWindow()
+    shown = {}
+    for name, w in (('a', a), ('b', b)):
+        w.process_nav.ask_session = lambda key: None
+        for method in ('show', 'showNormal', 'showMaximized', 'showFullScreen'):
+            setattr(w, method, lambda n=name: shown.__setitem__(n, True))
+        w.hide = lambda n=name: shown.__setitem__(n, False)
+        w.raise_ = w.activateWindow = lambda: None
+
+    launched = []
+
+    def fake_start_detached(program, args, cwd):
+        launched.append(args)
+        # the new process: MainWindow b started with these arguments
+        QTimer.singleShot(0, lambda: peer_window.start(b, ['main_window.py'] + list(args)))
+        return True, 4242
+
+    from PySide6.QtCore import QTimer, QCoreApplication
+    monkeypatch.setattr(peer_window.QProcess, 'startDetached', staticmethod(fake_start_detached))
+
+    def settle():
+        for _ in range(30):
+            QCoreApplication.processEvents()
+
+    peer_window.start(a, ['main_window.py'])
+    assert shown == {'a': True}
+    a.LoadMRI = SimpleNamespace(TrajPlanning=object())    # trajectory open in a
+    try:
+        a.process_nav.buttons['localization'].click()
+        settle()
+        assert len(launched) == 1 and '--process' in launched[0]
+        assert launched[0][launched[0].index('--process') + 1] == 'localization'
+        assert shown['b'] is True and shown['a'] is False
+        assert b.ui.tabWidget.currentWidget() is b.ui.tabWidget.widget(0)
+        assert b.process_nav.current_process() == 'localization'
+
+        b.LoadMRI = SimpleNamespace(TrajPlanning=None)      # localization open in b
+        b.peer_link._announce()
+        settle()
+        assert a.peer_link.peer_owns == 'localization'
+
+        b.process_nav.buttons['trajectory'].click()          # back: no new process
+        settle()
+        assert len(launched) == 1
+        assert shown['a'] is True and shown['b'] is False
+        assert a.process_nav.current_process() == 'trajectory'
+        assert a.LoadMRI.TrajPlanning is not None            # session untouched
+
+        a.process_nav.buttons['localization'].click()        # and again: reuse b
+        settle()
+        assert len(launched) == 1 and shown['b'] is True and shown['a'] is False
+
+        b.peer_link.on_close()                               # closing b shows a
+        settle()
+        assert shown['a'] is True and a.peer_link.peer_name is None
+    finally:
+        for w in (a, b):
+            w.LoadMRI = None
+            del w.LoadMRI
+            w.peer_link.server.close()
+
+
+def test_layer_strip_drives_the_layer_table(mw):
+    """Each view row's layer controls act on the (hidden) layer table's own
+    row widgets, and follow them when something else changes them."""
+    from PySide6.QtWidgets import QDoubleSpinBox, QTableWidgetItem, QToolButton
+    ui = mw.ui
+    strips = ui.layer_strips
+    table = ui.tableintensity_data3d
+    calls = []
+
+    def add_row(name, hideable):
+        r = table.rowCount()
+        table.insertRow(r)
+        btn = QToolButton(); btn.setCheckable(True); btn.setChecked(True)
+        btn.setEnabled(hideable)
+        box = QDoubleSpinBox(); box.setRange(0, 100); box.setValue(60)
+
+        def toggle(checked, b=box):  # what ImageLayer.toggle_visibility does
+            calls.append((name, checked))
+            b.setEnabled(checked)
+        btn.clicked.connect(toggle)
+        table.setCellWidget(r, 0, btn)
+        table.setItem(r, 1, QTableWidgetItem(name))
+        table.setCellWidget(r, 3, box)
+        return btn, box
+
+    table.setRowCount(0)
+    add_row("atlas.nii.gz", False)
+    _btn, box = add_row("Atlas labels", True)
+    strips.refresh(newest=True)
+    axial, coronal = strips.strips[0], strips.strips[2]
+    assert axial['combo'].currentText() == "Atlas labels"
+    assert axial['spin'].value() == 60
+    axial['spin'].setValue(30)
+    assert box.value() == 30 and coronal['spin'].value() == 30
+    axial["eye"].click()
+    assert calls == [("Atlas labels", False)] and not box.isEnabled()
+    assert not coronal['spin'].isEnabled()
+    box.setValue(80)  # changed elsewhere
+    assert coronal['spin'].value() == 80
+    axial['combo'].setCurrentIndex(0)  # main image: can't be hidden
+    assert not coronal['eye'].isEnabled()
+    for name in ('zoom_in_data3d0', 'go_right_data3d2'):
+        assert getattr(ui, name).width() <= 26

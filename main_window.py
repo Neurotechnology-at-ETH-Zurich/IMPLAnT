@@ -369,6 +369,13 @@ class MainWindow(QMainWindow):
         # Empty VTK views: paint the background instead of stale screen content.
         from gui_utils import vtk_placeholder
         vtk_placeholder.install(self)
+        self._scroll_trajectory_panel()
+        self._scroll_view_controls()
+        from trajectory_planning_3d import embed
+        from gui_utils import layer_strip
+        embed.install(self)
+        layer_strip.install(self)
+        self._update_3d_tp_height_cap(self.ui.stackedWidget_3d_tp.currentIndex())
 
     # ------------------------------------------------------------------
     # Extension API -- see CONTRIBUTING.md's "Adding your own tab/tool to
@@ -1572,11 +1579,26 @@ class MainWindow(QMainWindow):
         thread), so blocking here on the subprocess is fine. Returns
         resampled_path; a no-op (the file already exists) after the first
         call for a given path/spacing."""
+        if data[2] is None:
+            # Atlas-space planning with "Resample the atlas" unticked
+            # (FileInput): plan on the original atlas file, no resampling.
+            return data[0]
         payload = {'file_path': data[0], 'spacing': data[2]}
         result = _run_trajectory_worker_subprocess(payload)
         return result['resampled_path']
 
     def finish_trajectory_work(self, data, transformPath, resampled_path):
+        # the atlas loads as a plain MRI first (its 'mri' loaded callbacks
+        # fire before TrajPlanning exists), which made the process bar and
+        # the peer window briefly take it for a localisation session
+        self._loading_trajectory = True
+        try:
+            self._finish_trajectory_work(data, transformPath, resampled_path)
+        finally:
+            self._loading_trajectory = False
+        self.process_nav.refresh()
+
+    def _finish_trajectory_work(self, data, transformPath, resampled_path):
         self.data_pre_resampled = data[0]
         if not hasattr(self,'LoadMRI'):
             self.FileLoader = FileLoader(self)
@@ -1610,16 +1632,140 @@ class MainWindow(QMainWindow):
         subprocess.Popen([sys.executable] + sys.argv)
 
 
+    def _scroll_view_controls(self):
+        """The control column right of the 2x2 views (stackedWidget_3d_tp:
+        shank/insertion/deepest/constraint boxes, or localisation's cursor/
+        contrast/intensity) needs ~640 px of height. Where the window gives
+        less, its minimum forced every row of the view grid to be squeezed,
+        and the Cursor Position row under the views was drawn flat. In a
+        scroll area it scrolls instead. Once per self.ui build."""
+        from PySide6.QtCore import QEvent, QObject
+        from PySide6.QtWidgets import QFrame, QScrollArea
+        ui = self.ui
+        if getattr(ui, '_view_controls_scroll', False):
+            return
+        ui._view_controls_scroll = True
+        column = ui.stackedWidget_3d_tp
+        grid = ui.gridLayout_143
+        position = grid.getItemPosition(grid.indexOf(column))
+        grid.removeWidget(column)
+        area = QScrollArea(column.parentWidget())
+        area.setObjectName('scrollArea_viewControls')
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.NoFrame)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        area.setWidget(column)
+        grid.addWidget(area, *position)
+        ui.scrollArea_viewControls = area
+        bar = area.verticalScrollBar().sizeHint().width()
+        area.setMaximumWidth(column.maximumWidth() + bar)
+
+        # never narrower than the column needs (it only scrolls vertically)
+        def fit_width():
+            need = column.minimumSizeHint().width() + bar
+            if area.minimumWidth() != need:
+                area.setMinimumWidth(need)
+
+        class _FollowWidth(QObject):
+            def eventFilter(self, obj, event):
+                if event.type() == QEvent.LayoutRequest:
+                    fit_width()
+                return False
+
+        column.installEventFilter(_FollowWidth(area))
+        fit_width()
+
+    def _scroll_trajectory_panel(self):
+        """Trajectory planning's right-hand panel (frame_trajectory: the
+        Bregma/Lambda step, then Shank Info, Intensity, Save...) can need
+        more height than a laptop window gives it. Inside a scroll area it
+        scrolls instead of its boxes being drawn on top of each other.
+        Once per self.ui build (restart_gui recreates it)."""
+        from PySide6.QtWidgets import QFrame, QScrollArea
+        ui = self.ui
+        if getattr(ui, '_tp_panel_scrolls', False):
+            return
+        ui._tp_panel_scrolls = True
+        panel = ui.frame_trajectory
+        grid = ui.gridLayout_141
+        grid.removeWidget(panel)
+        area = QScrollArea(panel.parentWidget())
+        area.setObjectName('scrollArea_trajectory')
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.NoFrame)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        area.setWidget(panel)
+        grid.addWidget(area, 0, 0)
+        ui.scrollArea_trajectory = area
+
+        # A stacked widget is as tall as its tallest page (the Bregma/Lambda
+        # step), which would make the scroll area scroll on every step. Size
+        # it to the page that's showing instead.
+        from PySide6.QtWidgets import QSizePolicy
+        steps = ui.stackedWidget_trajectoryplanning
+
+        def fit_current(index):
+            for i in range(steps.count()):
+                page = steps.widget(i)
+                if i == index:
+                    page.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+                else:
+                    page.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
+            steps.updateGeometry()
+
+        steps.currentChanged.connect(fit_current)
+        fit_current(steps.currentIndex())
+
+        # The scroll area only scrolls vertically, so it must never be
+        # narrower than the panel needs, or the panel is cut off on the
+        # right. Its needed width changes with what's loaded (the intensity
+        # table's rows, shank names), so follow the panel's layout.
+        from PySide6.QtCore import QEvent, QObject
+
+        def fit_width():
+            # exactly as wide as the panel needs: the views get the rest
+            need = panel.minimumSizeHint().width() + area.verticalScrollBar().sizeHint().width()
+            if area.minimumWidth() != need:
+                area.setMinimumWidth(need)
+                area.setMaximumWidth(need + 8)
+
+        class _FollowWidth(QObject):
+            def eventFilter(self, obj, event):
+                if event.type() == QEvent.LayoutRequest:
+                    fit_width()
+                return False
+
+        panel.installEventFilter(_FollowWidth(area))
+        fit_width()
+
     def _update_3d_tp_height_cap(self, index):
-        """stackedWidget_3d_tp's two pages need very different heights --
-        page_29 (just the 3D-view toggle buttons) is compact, page_30
-        (Cursor Position/Deepest Point/Insertion Point/Intensity group
-        boxes) needs much more room. A single static maximumSize left
-        enough headroom for page_30 that page_29 showed a lot of dead
-        white space, but too little for page_30 let its content's minimum
-        height exceed the cap, which Qt showed as real widget overlap
-        rather than a clean shrink."""
-        self.ui.stackedWidget_3d_tp.setMaximumSize(QSize(16777215, 200 if index == 0 else 350))
+        """stackedWidget_3d_tp is the control column to the right of the
+        2x2 views (page_29: localisation's cursor/contrast/intensity,
+        page_30: trajectory planning's shank/insertion/deepest/constraint
+        boxes). It's as wide as the page showing needs, never capped in
+        height. The trajectory cursor boxes sit under their own views
+        instead (widget_cursorAxial/Sagittal/Coronal), shown only with
+        page_30, as are the view tools in the top bar (widget_tpHeaderTools)."""
+        tp = self.ui.stackedWidget_3d_tp
+        tp.setMaximumHeight(16777215)  # width stays capped (form.ui)
+        for i in range(tp.count()):
+            page = tp.widget(i)
+            policy = QtWidgets.QSizePolicy.Preferred if i == index else QtWidgets.QSizePolicy.Ignored
+            page.setSizePolicy(policy, policy)
+        tp.updateGeometry()
+        # the cursor boxes, and the trajectory view tools in the top bar
+        # (brain region, 3D View Options, Save Views as SVG), are trajectory-only
+        for name in ('widget_cursorAxial', 'widget_cursorSagittal', 'widget_cursorCoronal',
+                     'widget_tpHeaderTools'):
+            getattr(self.ui, name).setVisible(index == 1)
+        strips = getattr(self.ui, 'layer_strips', None)
+        if strips is not None:
+            strips.set_visible(index == 1)
+        # page_30 has nothing left in it (its tools moved to the top bar, the
+        # views' rows and the shank column): give its width to the views
+        area = getattr(self.ui, 'scrollArea_viewControls', None)
+        if area is not None:
+            area.setVisible(index != 1)
 
     def _free_previous_workflow_state(self, new_kind):
         """
@@ -1832,6 +1978,10 @@ class MainWindow(QMainWindow):
                 event.ignore()
                 return
         event.accept()
+        # bring back the hidden trajectory/localisation window, if any
+        link = getattr(self, 'peer_link', None)
+        if link is not None:
+            link.on_close()
         # A BusyWorker's run_callable has no cancellation point, so there is no
         # graceful way to wait for it -- QApplication.quit() alone only stops the
         # Qt event loop, leaving that QThread's native thread still executing
@@ -1892,6 +2042,9 @@ if __name__ == "__main__":
     app.setDesktopFileName("IMPLAnT")
     app.setWindowIcon(QIcon(os.path.join(_base_dir, "Icons/Github/IMPLAnT_quad.png")))
     widget = MainWindow()
-    widget.show()
+    # shows the window; as a peer process (--peer), at the other window's
+    # place -- see gui_utils/peer_window.py
+    from gui_utils import peer_window
+    peer_window.start(widget, sys.argv)
     sys.exit(app.exec())
 
