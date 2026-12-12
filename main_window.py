@@ -362,6 +362,14 @@ class MainWindow(QMainWindow):
         if getattr(self, 'process_nav', None) is not None:
             self.process_nav.attach_to_ui()
 
+        # Rippl-AI / Theta Detection controls live in the "Analyze LFP…" popup.
+        from ephys import lfp_analysis_dialog
+        lfp_analysis_dialog.install(self)
+        lfp_analysis_dialog.install_tab_buttons(self.ui)
+        # Empty VTK views: paint the background instead of stale screen content.
+        from gui_utils import vtk_placeholder
+        vtk_placeholder.install(self)
+
     # ------------------------------------------------------------------
     # Extension API -- see CONTRIBUTING.md's "Adding your own tab/tool to
     # MainWindow" for the short version and the built-in-tabs caveat.
@@ -1490,11 +1498,11 @@ class MainWindow(QMainWindow):
                 "to run registration.",
             ]
         else:
-            title = "Step 1: Enter Animal ID and Fetch MRI Scans"
+            title = "Step 1: Enter Animal ID and Fetch MRI Data"
             steps = [
                 "On the Home page, enter the Animal ID, adjusting the MRI raw-data folder, "
                 "server and password if needed.",
-                "Click 'Fetch MRI Scans from MRI Server' to download the raw scans ('Use Local "
+                "Click 'Fetch MRI Data from Server' to download the raw scans ('Use Local "
                 "Data (No Fetch)' to use scans already fetched, 'Re-Fetch All Sessions' to "
                 "redownload them).",
                 "Once fetching finishes, you'll be able to select a session to bias-correct "

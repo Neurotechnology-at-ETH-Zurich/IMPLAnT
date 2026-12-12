@@ -3,7 +3,7 @@
 Top navigation bar: a Home button, then one large button per main process:
 
     Home | 1 Atlas Registration | 2 Trajectory Planning |
-           3 Post-op Electrode Localization | 4 E-phys Data Visualization
+           3 Post-op Electrode Localization | 4 Electrophysiology
 
 Home goes to the Home page (subject, folders, fetching data --
 gui_utils/home_page.py). A process button always goes to that process's page,
@@ -42,7 +42,7 @@ PROCESSES = (
      "Load a post-implant MRI and localise the electrodes with MRID-tag "
      "labels (Time-Series Tools menu, after loading).",
      'mri', theme.ORANGE),
-    ('ephys', "E-phys Data Visualization",
+    ('ephys', "Electrophysiology",
      "Load an ephys recording to view and analyse it with per-channel "
      "anatomical labels.",
      'ephys', theme.PINK),
@@ -357,7 +357,9 @@ class ProcessNavBar(QToolBar):
         # viewer + ephys: the header cell holds the "File loaded: ..." label;
         # the buttons go in front of it, in the same cell
         self._prepend_to_cell(ui.gridLayout_70, ui.file_name_displayed, self._session_bar(None))
-        self._prepend_to_cell(ui.tab_ephys.layout(), ui.textEdit_ephys, self._session_bar('ephys'))
+        ephys_bar = self._session_bar('ephys')
+        self._add_dock_button(ephys_bar)
+        self._prepend_to_cell(ui.tab_ephys.layout(), ui.textEdit_ephys, ephys_bar)
 
     @staticmethod
     def _prepend_to_cell(grid, label, bar):
@@ -393,6 +395,29 @@ class ProcessNavBar(QToolBar):
             h.addWidget(btn)
         bar.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         return bar
+
+    def _add_dock_button(self, bar):
+        """"View E-phys Data": brings the e-phys trace panel (a dock) back
+        after it was closed with its X. Shown only while the dock is hidden."""
+        ui = self.mw.ui
+        dock = ui.dockWidget_ephys
+        btn = QPushButton("View E-phys Data", bar)
+        btn.setObjectName('sessionBtn_viewDock_ephys')
+        btn.setToolTip("Show the e-phys trace panel again (it was closed).")
+        btn.setMinimumHeight(30)
+        btn.setCursor(Qt.PointingHandCursor)
+        btn.setStyleSheet(f"QPushButton {{ color: {theme.PINK}; border-color: {theme.PINK}; }}")
+
+        def reopen():
+            dock.setFloating(False)
+            dock.show()
+            dock.raise_()
+            btn.setVisible(False)
+
+        btn.clicked.connect(reopen)
+        bar.layout().addWidget(btn)
+        btn.setVisible(False)
+        dock.visibilityChanged.connect(lambda visible: btn.setVisible(not visible))
 
     def _viewer_process(self):
         current = self.current_process()

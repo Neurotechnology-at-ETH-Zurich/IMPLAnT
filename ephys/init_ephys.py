@@ -313,7 +313,7 @@ class InitEphys:
         """pushButton_thetaplot: current-window bout vs. all detected theta."""
         self.theta_phase_widget.set_whole_recording(checked)
         self.MW.ui.pushButton_thetaplot.setText(
-            "Entire Theta Detection" if checked else "Current Frame Window")
+            "Showing: all detected theta" if checked else "Showing: current window")
         # initial call happens before any file is loaded: nothing to redraw yet
         if getattr(self.VisEphys.Ephys.ephys_data, 'lfp_memmap', None) is not None:
             self.VisEphys.update_theta_phase(force=True)

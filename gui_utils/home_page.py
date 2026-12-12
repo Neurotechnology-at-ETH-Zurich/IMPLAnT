@@ -87,7 +87,7 @@ def overview_html(info, animal_id):
     ok = f"<span style='color:{theme.GREEN};'>✓</span>"
     no = f"<span style='color:{theme.TEXT_DIM};'>–</span>"
     fetched = (f"{ok} raw MRI data fetched" if info['fetched']
-               else f"{no} raw MRI data not fetched yet (use Fetch MRI Scans from MRI Server)")
+               else f"{no} raw MRI data not fetched yet (use Fetch MRI Data from Server)")
     if not info['exists']:
         where = html.escape(info['folder'] or "(set the Data folder)")
         return (f"{fetched}<br>{no} no data folder yet: <code>{where}</code><br>"

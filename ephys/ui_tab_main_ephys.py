@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QAbstract
     QGroupBox, QHeaderView, QLabel, QLineEdit,
     QPushButton, QSizePolicy, QSlider, QSpinBox,
     QStackedWidget, QTabWidget, QTableWidget, QTableWidgetItem,
-    QTextEdit, QWidget)
+    QWidget)
 
 from vtkmodules.qt.QVTKRenderWindowInteractor import QVTKRenderWindowInteractor
 
@@ -312,6 +312,8 @@ class Ui_tab_ephys(object):
 
         self.tabWidget_LFP = QTabWidget(self.tab_7)
         self.tabWidget_LFP.setObjectName(u"tabWidget_LFP")
+        self.tabWidget_LFP.setElideMode(Qt.ElideNone)
+        self.tabWidget_LFP.setUsesScrollButtons(True)
         self.tabWidget_LFP.setMaximumSize(QSize(16777215, 16777215))
         self.tab_13 = QWidget()
         self.tab_13.setObjectName(u"tab_13")
@@ -424,6 +426,11 @@ class Ui_tab_ephys(object):
         self.gridLayout_208.setObjectName(u"gridLayout_208")
         self.pushButton_thetaplot = QPushButton(self.tab)
         self.pushButton_thetaplot.setObjectName(u"pushButton_thetaplot")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.pushButton_thetaplot.sizePolicy().hasHeightForWidth())
+        self.pushButton_thetaplot.setSizePolicy(sizePolicy)
 
         self.gridLayout_208.addWidget(self.pushButton_thetaplot, 0, 1, 1, 1)
 
@@ -432,36 +439,38 @@ class Ui_tab_ephys(object):
 
         self.gridLayout_208.addWidget(self.widget_ThetaPhaseReversal, 1, 0, 1, 2)
 
-        self.textEdit = QTextEdit(self.tab)
-        self.textEdit.setObjectName(u"textEdit")
-        sizePolicy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-        sizePolicy.setHorizontalStretch(0)
-        sizePolicy.setVerticalStretch(0)
-        sizePolicy.setHeightForWidth(self.textEdit.sizePolicy().hasHeightForWidth())
-        self.textEdit.setSizePolicy(sizePolicy)
-        self.textEdit.setMaximumSize(QSize(16777215, 100))
-        self.textEdit.setReadOnly(True)
+        self.label_thetaCaption = QLabel(self.tab)
+        self.label_thetaCaption.setObjectName(u"label_thetaCaption")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        sizePolicy1.setHorizontalStretch(1)
+        sizePolicy1.setVerticalStretch(0)
+        sizePolicy1.setHeightForWidth(self.label_thetaCaption.sizePolicy().hasHeightForWidth())
+        self.label_thetaCaption.setSizePolicy(sizePolicy1)
+        self.label_thetaCaption.setWordWrap(True)
 
-        self.gridLayout_208.addWidget(self.textEdit, 0, 0, 1, 1)
+        self.gridLayout_208.addWidget(self.label_thetaCaption, 0, 0, 1, 1)
 
+        self.gridLayout_208.setColumnStretch(0, 1)
         self.tabWidget_LFP.addTab(self.tab, "")
 
-        self.gridLayout_185.addWidget(self.tabWidget_LFP, 0, 1, 3, 1)
+        self.gridLayout_185.addWidget(self.tabWidget_LFP, 2, 0, 1, 1)
 
         self.pushButton_saveData = QPushButton(self.tab_7)
         self.pushButton_saveData.setObjectName(u"pushButton_saveData")
         self.pushButton_saveData.setMinimumSize(QSize(0, 50))
         self.pushButton_saveData.setStyleSheet(u"")
 
-        self.gridLayout_185.addWidget(self.pushButton_saveData, 3, 1, 1, 1)
+        self.gridLayout_185.addWidget(self.pushButton_saveData, 3, 0, 1, 1)
 
         self.widget_spike_ruster = QWidget(self.tab_7)
         self.widget_spike_ruster.setObjectName(u"widget_spike_ruster")
         self.gridLayout_203 = QGridLayout(self.widget_spike_ruster)
         self.gridLayout_203.setObjectName(u"gridLayout_203")
 
-        self.gridLayout_185.addWidget(self.widget_spike_ruster, 1, 0, 3, 1)
+        self.gridLayout_185.addWidget(self.widget_spike_ruster, 1, 0, 1, 1)
 
+        self.gridLayout_185.setRowStretch(1, 2)
+        self.gridLayout_185.setRowStretch(2, 3)
         self.tabWidget_ephys.addTab(self.tab_7, "")
 
         self.gridLayout.addWidget(self.tabWidget_ephys, 0, 1, 2, 1)
@@ -642,7 +651,7 @@ class Ui_tab_ephys(object):
 #endif // QT_CONFIG(tooltip)
         self.pushButton_AddVideo.setText(QCoreApplication.translate("tab_ephys", u"OPEN VIDEO", None))
         self.tabWidget_ephys.setTabText(self.tabWidget_ephys.indexOf(self.tab_5), QCoreApplication.translate("tab_ephys", u"Video", None))
-        self.lineEdit_13.setText(QCoreApplication.translate("tab_ephys", u"Spike Ruster Plot Unit/Neurons over Time [min:sec:msec] - Skipped Channels are not shown", None))
+        self.lineEdit_13.setText(QCoreApplication.translate("tab_ephys", u"Spike raster: units over time [min:sec:ms] (skipped channels hidden)", None))
 #if QT_CONFIG(tooltip)
         self.doubleSpinBox_ClusterLimits.setToolTip(QCoreApplication.translate("tab_ephys", u"Symmetric color-scale limit (\u00b1value) for the hierarchical correlation heatmap.", None))
 #endif // QT_CONFIG(tooltip)
@@ -675,15 +684,8 @@ class Ui_tab_ephys(object):
         self.pushButton_Timeframe_spectrogram.setText(QCoreApplication.translate("tab_ephys", u"Entire Frame / Around Ripple", None))
         self.lineEdit_66.setText(QCoreApplication.translate("tab_ephys", u"Spectrogram at selected time over all channels", None))
         self.tabWidget_LFP.setTabText(self.tabWidget_LFP.indexOf(self.tab_9), QCoreApplication.translate("tab_ephys", u"Spectrogram all Channels", None))
-        self.pushButton_thetaplot.setText(QCoreApplication.translate("tab_ephys", u"Entire Theta Detection", None))
-        self.textEdit.setHtml(QCoreApplication.translate("tab_ephys", u"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
-"<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\n"
-"p, li { white-space: pre-wrap; }\n"
-"hr { height: 1px; border-width: 0; }\n"
-"li.unchecked::marker { content: \"\\2610\"; }\n"
-"li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Theta phase across channels (pyl = row 0) \u2014 red: ground-truth pyramidal layer, blue: detected phase-reversal channel</p></body></html>", None))
+        self.pushButton_thetaplot.setText(QCoreApplication.translate("tab_ephys", u"Showing: all detected theta", None))
+        self.label_thetaCaption.setText(QCoreApplication.translate("tab_ephys", u"Theta phase across channels (pyl = row 0). Red: ground-truth pyramidal layer. Blue: detected phase-reversal channel.", None))
         self.tabWidget_LFP.setTabText(self.tabWidget_LFP.indexOf(self.tab), QCoreApplication.translate("tab_ephys", u"Theta Phase", None))
         self.pushButton_saveData.setText(QCoreApplication.translate("tab_ephys", u"Export Plots as Images", None))
         self.tabWidget_ephys.setTabText(self.tabWidget_ephys.indexOf(self.tab_7), QCoreApplication.translate("tab_ephys", u"Analysis", None))

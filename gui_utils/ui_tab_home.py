@@ -281,7 +281,7 @@ class Ui_tab_home(object):
 #if QT_CONFIG(tooltip)
         self.pushButton_fetch.setToolTip(QCoreApplication.translate("tab_home", u"Download this animal's data from the Bruker server and convert it.", None))
 #endif // QT_CONFIG(tooltip)
-        self.pushButton_fetch.setText(QCoreApplication.translate("tab_home", u"Fetch MRI Scans from MRI Server", None))
+        self.pushButton_fetch.setText(QCoreApplication.translate("tab_home", u"Fetch MRI Data from Server", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_continue.setToolTip(QCoreApplication.translate("tab_home", u"Skip fetching and continue with data already in the MRI raw-data folder (enabled once <MRI raw-data folder>/<Animal ID> exists).", None))
 #endif // QT_CONFIG(tooltip)

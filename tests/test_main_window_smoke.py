@@ -261,7 +261,7 @@ PROCESS_NAV_LABELS = [
     "1  Atlas Registration",
     "2  Trajectory Planning",
     "3  Post-op Electrode Localization",
-    "4  E-phys Data Visualization",
+    "4  Electrophysiology",
 ]
 
 
@@ -325,7 +325,7 @@ def test_process_nav_warns_which_sessions_a_new_one_closes(mw):
     nav = mw.process_nav
     assert nav.sessions_closed_by_new('samri') == []
     mw.Ephys = MagicMock()
-    assert nav.sessions_closed_by_new('samri') == ['E-phys Data Visualization']
+    assert nav.sessions_closed_by_new('samri') == ['Electrophysiology']
 
 
 def test_process_nav_highlight_on_main_viewer(mw):
@@ -456,3 +456,68 @@ def test_atlas_registration_run_panel_follows_settings(mw):
     for name in ('pushButton_register', 'pushButton_biascorrection', 'pushButton_regParams',
                  'checkBox_elastic', 'checkBox_presurgery'):
         assert mw.ui.frame_samri_run.isAncestorOf(getattr(mw.ui, name)), name
+
+
+def test_analyze_lfp_popup_holds_ripple_and_theta_controls(mw):
+    dlg = mw.lfp_analysis_dialog
+    assert mw.ui.gridLayout_69.indexOf(mw.ui.pushButton_analyzeLFP) >= 0
+    for name in ('groupBox_67', 'groupBox_1', 'pushButton_addRipple', 'pushButton_next_theta'):
+        assert dlg.isAncestorOf(getattr(mw.ui, name)), name
+        assert not mw.ui.Dock_ephys.isAncestorOf(getattr(mw.ui, name)), name
+    mw.ui.pushButton_analyzeLFP.click()
+    assert dlg.isVisible()
+    dlg.reject()
+    # run buttons follow the menu actions' enabled state
+    from PySide6.QtWidgets import QPushButton
+    run = dlg.findChild(QPushButton, 'pushButton_run_actionRippl_AI')
+    mw.ui.actionRippl_AI.setEnabled(False)
+    assert not run.isEnabled()
+    mw.ui.actionRippl_AI.setEnabled(True)
+    assert run.isEnabled()
+    # survives a rebuild of the hooks without duplicating
+    mw.add_actions()
+    assert mw.lfp_analysis_dialog is dlg
+
+
+def test_empty_vtk_views_get_a_backdrop_that_leaves_renderers_alone(mw):
+    from PySide6.QtCore import QEvent
+    from PySide6.QtGui import QPaintEvent
+    from PySide6.QtCore import QRect
+    w = mw.ui.vtkWidget_data00
+    filt = w._blank_filter
+    rw = w.GetRenderWindow()
+    assert rw.GetRenderers().GetNumberOfItems() == 0
+    # no renderer: paint is handled (backdrop) and nothing stays attached
+    rendered = []
+    rw.Render = lambda: rendered.append(rw.GetRenderers().GetNumberOfItems())
+    assert filt.eventFilter(w, QPaintEvent(QRect(0, 0, 10, 10))) is True
+    assert rendered == [1] and rw.GetRenderers().GetNumberOfItems() == 0
+    # once the app adds a renderer, painting is left to VTK
+    from vtkmodules.vtkRenderingCore import vtkRenderer
+    real = vtkRenderer()
+    rw.AddRenderer(real)
+    assert filt.eventFilter(w, QPaintEvent(QRect(0, 0, 10, 10))) is False
+    assert rw.GetRenderers().GetFirstRenderer() is real
+    rw.RemoveRenderer(real)
+
+
+def test_view_ephys_data_button_reopens_closed_dock(mw):
+    from PySide6.QtWidgets import QPushButton
+    dock = mw.ui.dockWidget_ephys
+    btn = mw.ui.tab_ephys.findChild(QPushButton, 'sessionBtn_viewDock_ephys')
+    assert btn.isHidden()
+    dock.close()
+    dock.visibilityChanged.emit(False)     # window isn't shown in tests
+    assert not btn.isHidden()
+    btn.click()
+    assert not dock.isHidden() and btn.isHidden()
+
+
+def test_lfp_tabs_are_two_rows_of_buttons_synced_with_the_tab_widget(mw):
+    tabs, group = mw.ui.tabWidget_LFP, mw.ui.lfpTabButtons
+    assert tabs.tabBar().isHidden()
+    assert len(group.buttons()) == tabs.count() >= 4
+    group.button(2).click()
+    assert tabs.currentIndex() == 2
+    tabs.setCurrentIndex(0)
+    assert group.button(0).isChecked() and not group.button(2).isChecked()

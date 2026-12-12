@@ -283,7 +283,7 @@
            <string>Download this animal's data from the Bruker server and convert it.</string>
           </property>
           <property name="text">
-           <string>Fetch MRI Scans from MRI Server</string>
+           <string>Fetch MRI Data from Server</string>
           </property>
          </widget>
         </item>
