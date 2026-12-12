@@ -42,98 +42,6 @@ class Ui_tab_samri(object):
 
         self.gridLayout.addWidget(self.pushButton_questionmark_samri, 0, 1, 1, 1)
 
-        self.frame_4 = QFrame(tab_samri)
-        self.frame_4.setObjectName(u"frame_4")
-        self.frame_4.setFrameShape(QFrame.StyledPanel)
-        self.frame_4.setFrameShadow(QFrame.Raised)
-        self.gridLayout_138 = QGridLayout(self.frame_4)
-        self.gridLayout_138.setObjectName(u"gridLayout_138")
-        self.lineEdit_8 = QLineEdit(self.frame_4)
-        self.lineEdit_8.setObjectName(u"lineEdit_8")
-        self.lineEdit_8.setReadOnly(True)
-
-        self.gridLayout_138.addWidget(self.lineEdit_8, 1, 0, 1, 1)
-
-        self.pushButton_fetch = QPushButton(self.frame_4)
-        self.pushButton_fetch.setObjectName(u"pushButton_fetch")
-        self.pushButton_fetch.setMinimumSize(QSize(0, 50))
-        self.pushButton_fetch.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
-
-        self.gridLayout_138.addWidget(self.pushButton_fetch, 5, 0, 1, 1)
-
-        self.lineEdit_server = QLineEdit(self.frame_4)
-        self.lineEdit_server.setObjectName(u"lineEdit_server")
-
-        self.gridLayout_138.addWidget(self.lineEdit_server, 1, 1, 1, 2)
-
-        self.lineEdit_animalid = QLineEdit(self.frame_4)
-        self.lineEdit_animalid.setObjectName(u"lineEdit_animalid")
-
-        self.gridLayout_138.addWidget(self.lineEdit_animalid, 3, 1, 1, 2)
-
-        self.lineEdit_9 = QLineEdit(self.frame_4)
-        self.lineEdit_9.setObjectName(u"lineEdit_9")
-        self.lineEdit_9.setReadOnly(True)
-
-        self.gridLayout_138.addWidget(self.lineEdit_9, 2, 0, 1, 1)
-
-        self.lineEdit_rawBase = QLineEdit(self.frame_4)
-        self.lineEdit_rawBase.setObjectName(u"lineEdit_rawBase")
-
-        self.gridLayout_138.addWidget(self.lineEdit_rawBase, 0, 1, 1, 1)
-
-        self.lineEdit_password = QLineEdit(self.frame_4)
-        self.lineEdit_password.setObjectName(u"lineEdit_password")
-
-        self.gridLayout_138.addWidget(self.lineEdit_password, 2, 1, 1, 2)
-
-        self.pushButton_browse = QPushButton(self.frame_4)
-        self.pushButton_browse.setObjectName(u"pushButton_browse")
-
-        self.gridLayout_138.addWidget(self.pushButton_browse, 0, 2, 1, 1)
-
-        self.lineEdit_6 = QLineEdit(self.frame_4)
-        self.lineEdit_6.setObjectName(u"lineEdit_6")
-        self.lineEdit_6.setReadOnly(True)
-
-        self.gridLayout_138.addWidget(self.lineEdit_6, 0, 0, 1, 1)
-
-        self.lineEdit_12 = QLineEdit(self.frame_4)
-        self.lineEdit_12.setObjectName(u"lineEdit_12")
-        self.lineEdit_12.setReadOnly(True)
-
-        self.gridLayout_138.addWidget(self.lineEdit_12, 3, 0, 1, 1)
-
-        self.pushButton_continue = QPushButton(self.frame_4)
-        self.pushButton_continue.setObjectName(u"pushButton_continue")
-        self.pushButton_continue.setEnabled(False)
-        self.pushButton_continue.setMinimumSize(QSize(0, 50))
-        self.pushButton_continue.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
-
-        self.gridLayout_138.addWidget(self.pushButton_continue, 5, 1, 2, 2)
-
-        self.pushButton_re_fetch = QPushButton(self.frame_4)
-        self.pushButton_re_fetch.setObjectName(u"pushButton_re_fetch")
-        self.pushButton_re_fetch.setEnabled(False)
-        self.pushButton_re_fetch.setMinimumSize(QSize(0, 50))
-        self.pushButton_re_fetch.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
-
-        self.gridLayout_138.addWidget(self.pushButton_re_fetch, 6, 0, 1, 1)
-
-        self.checkBox_bidsflag = QCheckBox(self.frame_4)
-        self.checkBox_bidsflag.setObjectName(u"checkBox_bidsflag")
-        self.checkBox_bidsflag.setChecked(True)
-
-        self.gridLayout_138.addWidget(self.checkBox_bidsflag, 4, 0, 1, 1)
-
-        self.pushButton_credentials = QPushButton(self.frame_4)
-        self.pushButton_credentials.setObjectName(u"pushButton_credentials")
-
-        self.gridLayout_138.addWidget(self.pushButton_credentials, 4, 1, 1, 2)
-
-
-        self.gridLayout.addWidget(self.frame_4, 0, 2, 2, 1)
-
         self.plainTextEdit_SAMRI = QPlainTextEdit(tab_samri)
         self.plainTextEdit_SAMRI.setObjectName(u"plainTextEdit_SAMRI")
         self.plainTextEdit_SAMRI.setReadOnly(True)
@@ -357,7 +265,7 @@ class Ui_tab_samri(object):
 
         self.scrollArea_samri.setWidget(self.frame_samri)
 
-        self.gridLayout.addWidget(self.scrollArea_samri, 2, 2, 1, 1)
+        self.gridLayout.addWidget(self.scrollArea_samri, 0, 2, 3, 1)
 
 
         self.retranslateUi(tab_samri)
@@ -372,43 +280,6 @@ class Ui_tab_samri(object):
         self.pushButton_questionmark_samri.setToolTip(QCoreApplication.translate("tab_samri", u"Re-show the current step's instructions (fetch, then select session).", None))
 #endif // QT_CONFIG(tooltip)
         self.pushButton_questionmark_samri.setText("")
-        self.lineEdit_8.setText(QCoreApplication.translate("tab_samri", u"Server", None))
-#if QT_CONFIG(tooltip)
-        self.pushButton_fetch.setToolTip(QCoreApplication.translate("tab_samri", u"Download this animal's data from the Bruker server before continuing.", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_fetch.setText(QCoreApplication.translate("tab_samri", u"Fetch Data from Server", None))
-#if QT_CONFIG(tooltip)
-        self.lineEdit_server.setToolTip(QCoreApplication.translate("tab_samri", u"Hostname/address of the Bruker MRI server to fetch data from.", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.lineEdit_animalid.setToolTip(QCoreApplication.translate("tab_samri", u"Animal ID used to locate this subject's data on the server and in the local raw-data folder.", None))
-#endif // QT_CONFIG(tooltip)
-        self.lineEdit_9.setText(QCoreApplication.translate("tab_samri", u"Password", None))
-#if QT_CONFIG(tooltip)
-        self.lineEdit_rawBase.setToolTip(QCoreApplication.translate("tab_samri", u"Local base folder for raw/fetched data; combined with the Animal ID to detect whether this session was already fetched.", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.lineEdit_password.setToolTip(QCoreApplication.translate("tab_samri", u"Password for the Bruker server. Entering it here only affects this run \u2014 it is not currently saved back to disk.", None))
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(tooltip)
-        self.pushButton_browse.setToolTip(QCoreApplication.translate("tab_samri", u"Browse for the local raw-data base folder.", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_browse.setText(QCoreApplication.translate("tab_samri", u"Browse", None))
-        self.lineEdit_6.setText(QCoreApplication.translate("tab_samri", u"Raw Base", None))
-        self.lineEdit_12.setText(QCoreApplication.translate("tab_samri", u"Animal ID", None))
-#if QT_CONFIG(tooltip)
-        self.pushButton_continue.setToolTip(QCoreApplication.translate("tab_samri", u"Skip fetching and continue directly with data already present at the raw-data path (enabled once that path exists).", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_continue.setText(QCoreApplication.translate("tab_samri", u"Continue without Data-Fetch", None))
-#if QT_CONFIG(tooltip)
-        self.pushButton_re_fetch.setToolTip(QCoreApplication.translate("tab_samri", u"Re-download all sessions for this animal, including ones already fetched.", None))
-#endif // QT_CONFIG(tooltip)
-        self.pushButton_re_fetch.setText(QCoreApplication.translate("tab_samri", u"Re-Fetch All Sessions", None))
-#if QT_CONFIG(tooltip)
-        self.checkBox_bidsflag.setToolTip(QCoreApplication.translate("tab_samri", u"Convert the fetched data into BIDS format.", None))
-#endif // QT_CONFIG(tooltip)
-        self.checkBox_bidsflag.setText(QCoreApplication.translate("tab_samri", u"Enable bids_flag", None))
-        self.pushButton_credentials.setText(QCoreApplication.translate("tab_samri", u"Save Credentials", None))
 #if QT_CONFIG(tooltip)
         self.checkBox_elastic.setToolTip(QCoreApplication.translate("tab_samri", u"Use elastic (deformable) registration instead of rigid/affine.", None))
 #endif // QT_CONFIG(tooltip)

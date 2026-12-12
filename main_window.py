@@ -44,6 +44,8 @@ from gui_utils.ui_tab_popups_time_series import Ui_tab_15 as Ui_tab_popups_time_
 from file_handling.ui_tab_popups_time_series_ii import Ui_tab_6 as Ui_tab_popups_time_series_ii
 from intraoperative.ui_tab_intraoperative import Ui_Form as Ui_tab_surgery
 from samri.ui_tab_samri import Ui_tab_samri
+from gui_utils.ui_tab_home import Ui_tab_home
+from gui_utils.home_page import HomePage, initial_session
 from PySide6.QtCore import Qt, QCoreApplication, QResource, QSize
 from PySide6.QtWidgets import QLayout
 import qdarkstyle
@@ -128,6 +130,10 @@ class MainWindow(QMainWindow):
         """
         super().__init__(parent)
         self.resize_bool=True
+        # Subject + folders entered on the Home page (gui_utils/home_page.py),
+        # kept here rather than in its widgets so they survive restart_gui()'s
+        # self.ui rebuild.
+        self.session = initial_session()
         # per-file view state (slice position, zoom, ...), so switching back to an
         # already-visited main file restores its prior view instead of resetting it.
         # Plain in-memory dict, keyed by absolute file path -- gone on app close/kill.
@@ -175,6 +181,7 @@ class MainWindow(QMainWindow):
             Ui_tab_surgery,
             lambda w: self.register_tab(w, "Intraoperative"),
         )
+        self._add_home_page()
         # nothing cached yet at startup -- hide until there's another file/recording to switch to
         #self.ui.comboBox_cache.setVisible(False)
         #self.ui.comboBox_cache_2.setVisible(False)
@@ -196,7 +203,16 @@ class MainWindow(QMainWindow):
         self.process_nav = ProcessNavBar(self)
         self.addToolBar(Qt.TopToolBarArea, self.process_nav)
         self.add_actions()
-        self.ui.tabWidget.setCurrentIndex(0)
+        # Start on the Home page (subject, folders, fetching data), not on
+        # the empty MRI viewer.
+        self.ui.tabWidget.setCurrentWidget(self.ui.tab_home)
+
+    def _add_home_page(self):
+        """Home page tab: appended last, after Intraoperative, so every
+        existing setCurrentIndex(0) still means the MRI viewer. Called from
+        __init__ and from restart_gui()'s rebuild (core/load_MRI_file.py)."""
+        self.load_split_ui(Ui_tab_home, lambda w: self.register_tab(w, "Home"))
+        self.home = HomePage(self)
 
     def load_split_ui(self, ui_class, attach):
         """
@@ -1058,15 +1074,21 @@ class MainWindow(QMainWindow):
             self.ui.tabWidget.setCurrentIndex(self.ui.tabWidget.indexOf(self.ui.surgery))
 
     def initialize_samri(self):
-        #Pop up for bruker2bids
-        if not self._confirm_replace_session('samri'):
-            return False
-        self.ui.tabWidget.setCurrentIndex(5)
-        SAMRI_InputDialog(self)
+        """Atlas Registration starts on the Home page: Animal ID, folders
+        and fetching live there (gui_utils/home_page.py, which also binds the
+        fetch buttons once per UI build). Replacing an active session is
+        confirmed in fetch_data, when it actually happens."""
+        self.process_nav.go_home()
+        self.ui.lineEdit_animalid.setFocus()
         self.show_samri_step_popup()
         return True
 
     def fetch_data(self,samri_input):
+        if not self._confirm_replace_session('samri'):
+            return
+        self._close_tool_docks(full_restart=False)
+        self._free_previous_workflow_state('samri')
+
         def work_init():
             self.register_module('Samri', InitSAMRI(samri_input))
         # Clean up previous worker if it exists
@@ -1106,7 +1128,7 @@ class MainWindow(QMainWindow):
         elif 'name resolution' in tb_lower or 'gaierror' in tb_lower:
             text = ("<b style='color:#e74c3c;'>Could not resolve the server address.</b><br>"
                     "This is not related to the Animal ID — the SAMRI server's hostname "
-                    "could not be looked up. Check the server address in the SAMRI tab "
+                    "could not be looked up. Check the server address on the Home page "
                     "and your network/VPN connection.")
         elif 'no data found on the server' in tb_lower:
             text = ("<b style='color:#e74c3c;'>Animal ID not found.</b><br>"
@@ -1134,8 +1156,19 @@ class MainWindow(QMainWindow):
         self.Samri_input = SAMRI_InputDock(self)
         self.Samri.output_filepath = ""
         self._save_session_state('samri', animal_id=self.Samri.animal_id, raw_base_samri=self.Samri.raw_base_samri)
-        self.show_samri_step_popup()
+        self.home.refresh_overview()
         self._notify_session_loaded('samri')
+        # Fetching happens on the Home page; registration on its own page.
+        msg = QMessageBox(self)
+        msg.setWindowTitle("Data ready")
+        msg.setText(f"MRI data for animal {self.Samri.animal_id} is ready.\n\n"
+                    "Continue with Atlas Registration (bias correction / registration)?")
+        go = msg.addButton("Go to Atlas Registration", QMessageBox.AcceptRole)
+        msg.addButton("Stay on Home", QMessageBox.RejectRole)
+        msg.exec()
+        if msg.clickedButton() is go:
+            self.process_nav.go_to('samri')
+            self.show_samri_step_popup()
 
 
     def start_registration(self,samri_input):
@@ -1454,11 +1487,13 @@ class MainWindow(QMainWindow):
                 "to run registration.",
             ]
         else:
-            title = "Step 1: Enter Animal ID and Fetch Data"
+            title = "Step 1: Enter Animal ID and Fetch MRI Scans"
             steps = [
-                "Enter the Animal ID, adjusting the raw data path, server and password if needed.",
-                "Click 'Fetch' to download the raw data ('Continue' to use data already fetched "
-                "locally, 'Re-fetch' to redownload it).",
+                "On the Home page, enter the Animal ID, adjusting the MRI raw-data folder, "
+                "server and password if needed.",
+                "Click 'Fetch MRI Scans from MRI Server' to download the raw scans ('Use Local "
+                "Data (No Fetch)' to use scans already fetched, 'Re-Fetch All Sessions' to "
+                "redownload them).",
                 "Once fetching finishes, you'll be able to select a session to bias-correct "
                 "or register.",
             ]

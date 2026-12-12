@@ -1,13 +1,16 @@
 # This Python file uses the following encoding: utf-8
 """
-Top navigation bar with one button per main IMPLAnT process:
+Top navigation bar: a Home button, then one large button per main process:
 
-    Atlas Registration | Trajectory Planning | Post-op Electrode Localization | E-phys Data Visualization
+    Home | 1 Atlas Registration | 2 Trajectory Planning |
+           3 Post-op Electrode Localization | 4 E-phys Data Visualization
 
-Each button goes to that process's page. If the process isn't loaded yet
-(or you're already on its page), it opens the same Load Previous Session
-picker as the matching menu entry, so you can pick a recent session or
-start a new one there.
+Home goes to the Home page (subject, folders, fetching data --
+gui_utils/home_page.py). A process button goes to that process's page if it's
+already loaded; otherwise (or if you're already on its page) it opens the
+same Load Previous Session picker as the matching menu entry, to reopen a
+recent session or start a new one. Each process has its own colour; the
+button of the page on screen is filled with it.
 
 Built as a QToolBar on the MainWindow itself, not inside form.ui, on purpose:
 core/load_MRI_file.py's restart_gui() rebuilds all of mw.ui (central
@@ -20,51 +23,77 @@ both at startup and after every rebuild).
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QSizePolicy, QToolBar, QToolButton
 
-# (key, button label, tooltip, load_previous_session kind)
+# (key, button label, tooltip, load_previous_session kind, colour)
 PROCESSES = (
     ('samri', "Atlas Registration",
-     "Register a subject MRI to the reference atlas (SAMRI): fetch the "
-     "scanner data for an animal ID, bias-correct it and register it.",
-     'samri'),
+     "Register the subject's MRI to the reference atlas (SAMRI): bias "
+     "correction and ANTs registration. Fetch the data on the Home page first.",
+     'samri', '#3d8ec9'),
     ('trajectory', "Trajectory Planning",
      "Plan electrode trajectories on a registered pre-surgical MRI and "
      "export a Trajectory Report.",
-     'trajectory'),
+     'trajectory', '#16a085'),
     ('localization', "Post-op Electrode Localization",
      "Load a post-implant MRI and localise the electrodes with MRID-tag "
      "labels (Time-Series Tools menu, after loading).",
-     'mri'),
+     'mri', '#e67e22'),
     ('ephys', "E-phys Data Visualization",
      "Load an ephys recording to view and analyse it with per-channel "
      "anatomical labels.",
-     'ephys'),
+     'ephys', '#9b59b6'),
 )
 
-_STYLE = """
+_BAR_STYLE = """
 QToolBar#processNavBar {
-    spacing: 6px;
-    padding: 3px 6px;
+    spacing: 10px;
+    padding: 14px 14px 12px 14px;
     border: none;
     border-bottom: 1px solid #455364;
+    background-color: #141c26;
 }
 QToolBar#processNavBar QToolButton {
-    font-size: 13pt;
-    padding: 4px 12px;
-    border: 1px solid #455364;
-    border-radius: 6px;
-    background-color: #26486b;
+    font-size: 15pt;
+    font-weight: bold;
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: 8px;
     color: #ffffff;
 }
-QToolBar#processNavBar QToolButton:hover {
-    background-color: #346792;
-    border-color: #3d8ec9;
+QToolBar#processNavBar QToolButton#processNav_home {
+    background-color: #26364a;
+    border: 1px solid #455364;
+    padding: 6px 18px;
 }
-QToolBar#processNavBar QToolButton:checked {
-    background-color: #e67e22;
-    border-color: #f39c4a;
-    font-weight: bold;
+QToolBar#processNavBar QToolButton#processNav_home:hover { background-color: #33475f; }
+QToolBar#processNavBar QToolButton#processNav_home:checked {
+    background-color: #ecf0f1;
+    color: #19232d;
 }
 """
+
+# Per process: dark fill with a coloured bottom edge; filled with the
+# colour when its page is on screen.
+_BUTTON_STYLE = """
+QToolBar#processNavBar QToolButton#processNav_{key} {{
+    background-color: #1f2f42;
+    border: 1px solid #455364;
+    border-bottom: 4px solid {colour};
+}}
+QToolBar#processNavBar QToolButton#processNav_{key}:hover {{
+    background-color: #2a3f57;
+    border-color: {colour};
+}}
+QToolBar#processNavBar QToolButton#processNav_{key}:checked {{
+    background-color: {colour};
+    border-color: {colour};
+}}
+"""
+
+
+def _style():
+    return _BAR_STYLE + "".join(
+        _BUTTON_STYLE.format(key=key, colour=colour)
+        for key, _l, _t, _k, colour in PROCESSES)
 
 
 class ProcessNavBar(QToolBar):
@@ -78,17 +107,19 @@ class ProcessNavBar(QToolBar):
         # user with no way to get it back.
         self.setContextMenuPolicy(Qt.PreventContextMenu)
         self.toggleViewAction().setVisible(False)
-        self.setStyleSheet(_STYLE)
+        self.setStyleSheet(_style())
+
+        self.home_button = self._make_button(
+            'home', "⌂  Home",
+            "Subject, data folders and fetching MRI data from the scanner server.")
+        self.home_button.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.home_button.clicked.connect(lambda _checked=False: self._on_home_clicked())
+        self.addWidget(self.home_button)
 
         self.buttons = {}
-        for key, label, tooltip, _kind in PROCESSES:
-            btn = QToolButton(self)
-            btn.setText(label)
-            btn.setToolTip(tooltip)
-            btn.setCheckable(True)
-            btn.setCursor(Qt.PointingHandCursor)
+        for number, (key, label, tooltip, _kind, _colour) in enumerate(PROCESSES, start=1):
+            btn = self._make_button(key, f"{number}  {label}", tooltip)
             btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-            btn.setObjectName(f"processNav_{key}")
             # clicked (not toggled): the checked state is set only by
             # refresh(), from what's actually on screen, so undo the
             # auto-toggle a click on a checkable button does.
@@ -101,6 +132,15 @@ class ProcessNavBar(QToolBar):
         # once here is enough even across restart_gui rebuilds.
         for kind in ('mri', 'trajectory', 'samri', 'ephys', 'surgery'):
             mw.register_session_loaded_callback(kind, self.refresh)
+
+    def _make_button(self, key, text, tooltip):
+        btn = QToolButton(self)
+        btn.setText(text)
+        btn.setToolTip(tooltip)
+        btn.setCheckable(True)
+        btn.setCursor(Qt.PointingHandCursor)
+        btn.setObjectName(f"processNav_{key}")
+        return btn
 
     def attach_to_ui(self):
         """(Re)connect to the current mw.ui -- called from add_actions(),
@@ -126,16 +166,20 @@ class ProcessNavBar(QToolBar):
             return getattr(mw, 'Ephys', None) is not None
         raise KeyError(key)
 
+    def on_home(self):
+        home = getattr(self.mw.ui, 'tab_home', None)
+        return home is not None and self.mw.ui.tabWidget.currentWidget() is home
+
     def current_process(self):
         """Which process the page currently on screen belongs to, or None
-        (nothing loaded yet, or the Intraoperative tab)."""
+        (Home, nothing loaded yet, or the Intraoperative tab)."""
         ui = self.mw.ui
         page = ui.tabWidget.currentWidget()
         if page is getattr(ui, 'tab_samri', None):
             return 'samri'
         if page is getattr(ui, 'tab_ephys', None) or page is getattr(ui, 'tab', None):
             return 'ephys'
-        if page is getattr(ui, 'surgery', None):
+        if page is getattr(ui, 'surgery', None) or page is getattr(ui, 'tab_home', None):
             return None
         # The main viewer page (and its time-series popup pages) is shared
         # by trajectory planning, localisation, and SAMRI's registered-image
@@ -152,6 +196,7 @@ class ProcessNavBar(QToolBar):
         current = self.current_process()
         for key, btn in self.buttons.items():
             btn.setChecked(key == current)
+        self.home_button.setChecked(self.on_home())
 
     # -- navigation -------------------------------------------------------
 
@@ -171,10 +216,22 @@ class ProcessNavBar(QToolBar):
         ui.dockWidget_ephys.setVisible(key == 'ephys')
         ui.tabWidget.setCurrentWidget(self._page_for(key))
 
+    def go_home(self):
+        ui = self.mw.ui
+        ui.dockWidget_ephys.setVisible(False)
+        ui.tabWidget.setCurrentWidget(ui.tab_home)
+        home = getattr(self.mw, 'home', None)
+        if home is not None:
+            home.refresh_overview()
+        self.refresh()
+
+    def _on_home_clicked(self):
+        self.go_home()
+
     def _on_clicked(self, key):
         if self.is_loaded(key) and self.current_process() != key:
             self.go_to(key)
         else:
-            kind = next(k for p, _l, _t, k in PROCESSES if p == key)
+            kind = next(k for p, _l, _t, k, _c in PROCESSES if p == key)
             self.mw.load_previous_session([kind])
         self.refresh()

@@ -111,9 +111,20 @@ def save_paths(**updates):
     _paths.update(updates)
 
 
+_session_animal = ''
+
+
+def set_session_animal(animal_id):
+    """The Animal ID entered on the Home page (gui_utils/home_page.py) --
+    get_raw_base then opens file pickers in that animal's folder."""
+    global _session_animal
+    _session_animal = (animal_id or '').strip()
+
+
 def get_raw_base(parent_widget=None):
     """_paths['raw_base'], resolved to a directory that actually exists, to
-    hand a QFileDialog as its starting folder. raw_base has no dedicated
+    hand a QFileDialog as its starting folder -- or, when an Animal ID is set
+    on the Home page and <raw_base>/sub-<Animal ID> exists, that folder. raw_base has no dedicated
     settings field anywhere in the GUI (unlike mrid_library/raw_base_samri/
     the atlas bundle, which all check-and-prompt already) -- it's only ever
     used as an "open file" dialog's default location, so a wrong/placeholder
@@ -123,6 +134,11 @@ def get_raw_base(parent_widget=None):
     the home directory if there's no parent_widget to prompt with, or the
     user cancels, so callers always get a real, existing directory."""
     if os.path.isdir(_paths['raw_base']):
+        if _session_animal:
+            animal = _session_animal if _session_animal.startswith('sub-') else f'sub-{_session_animal}'
+            animal_dir = os.path.join(_paths['raw_base'], animal)
+            if os.path.isdir(animal_dir):
+                return animal_dir
         return _paths['raw_base']
     if parent_widget is not None:
         from PySide6.QtWidgets import QFileDialog, QMessageBox

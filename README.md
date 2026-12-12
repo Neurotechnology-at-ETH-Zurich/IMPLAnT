@@ -248,10 +248,12 @@ your-session/
 
 IMPLAnT follows a four-stage workflow:
 
-The bar at the top of the window has one button per main process: **Atlas Registration**, **Trajectory Planning**, **Post-op Electrode Localization** and **E-phys Data Visualization**. A button takes you to that process's page if it's already loaded; otherwise it opens a picker where you can reopen a recent session or start a new one. The menus below still work the same way.
+IMPLAnT opens on the **Home** page. Set the subject and folders there once and every process uses them: the *Animal ID*, the *Data folder* (DATA root; file pickers open in `<Data folder>/sub-<Animal ID>` when it exists), the *MRI raw-data folder*, the *Atlas folder* and the atlas/species. *Save Folders as Defaults* stores the folders in `paths_config.json`. The same page fetches the animal's MRI data from the scanner server (server, password, *Save Credentials*, *Fetch MRI Scans from MRI Server* / *Use Local Data* / *Re-Fetch All Sessions*) and lists the sessions, MRI scans, registrations and ephys recordings already on disk for that animal.
+
+The bar at the top of the window has a **Home** button and one button per main process: **1 Atlas Registration**, **2 Trajectory Planning**, **3 Post-op Electrode Localization** and **4 E-phys Data Visualization**. A process button takes you to that process's page if it's already loaded; otherwise it opens a picker where you can reopen a recent session or start a new one. The menus below still work the same way.
 
 **1. Pre-surgical planning**
-1. Click **Atlas Registration** in the process bar at the top of the window (or *File → Atlas Registration*) to register the subject MRI to an atlas — pick the species/atlas from the *Atlas / Species* dropdown on this screen (see [Atlas](#atlas); defaults to WHS rat). Registration time depends on image resolution and the *Num Threads* setting — typically a few hours on a modern workstation with multiple threads.
+1. On the **Home** page enter the Animal ID and fetch its data (or use data already fetched), then continue to **Atlas Registration** to register the subject MRI to an atlas — pick the species/atlas from the *Atlas / Species* dropdown on this screen (see [Atlas](#atlas); defaults to WHS rat). Registration time depends on image resolution and the *Num Threads* setting — typically a few hours on a modern workstation with multiple threads.
 
    ![SAMRI registration setup](Icons/Github/samri_dock.png)
 2. Optionally, use *Create Moving Mask* to manually segment a brain mask before registration, which improves accuracy. The mask is saved as `filename-mask.nii.gz`.

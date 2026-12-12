@@ -496,6 +496,7 @@ def restart_gui(mw, file_name, full_restart=True, label_file=False, data_view='c
             Ui_tab_surgery,
             lambda w: mw.register_tab(w, "Intraoperative"),
         )
+        mw._add_home_page()
         mw.add_actions()
         mw.show()
         # setupUi() creates a brand new stackedWidget_3d_tp with none of

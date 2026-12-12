@@ -35,6 +35,7 @@ ORIGINAL_TAB_TITLES = [
     "Popups for ephys",
     "Atlas Registration",
     "Intraoperative",
+    "Home",
 ]
 
 
@@ -57,7 +58,7 @@ def test_split_tab_widgets_resolve_by_original_name(mw):
     load_split_ui flattens the sub-form's widgets onto self.ui by name, so a
     tab renamed during extraction (e.g. Designer's default "Form") instead
     of kept as its original objectName would silently break this."""
-    for name in ("tab_ephys", "tab_samri", "surgery"):
+    for name in ("tab_ephys", "tab_samri", "surgery", "tab_home"):
         assert hasattr(mw.ui, name), f"self.ui.{name} did not resolve"
 
 
@@ -257,10 +258,10 @@ def test_finish_mri_load_updates_ui_and_notifies(mw):
 # --- Process navigation bar (gui_utils/process_nav.py) -----------------------
 
 PROCESS_NAV_LABELS = [
-    "Atlas Registration",
-    "Trajectory Planning",
-    "Post-op Electrode Localization",
-    "E-phys Data Visualization",
+    "1  Atlas Registration",
+    "2  Trajectory Planning",
+    "3  Post-op Electrode Localization",
+    "4  E-phys Data Visualization",
 ]
 
 
@@ -268,7 +269,9 @@ def test_process_nav_has_four_buttons_in_order(mw):
     labels = [btn.text() for btn in mw.process_nav.buttons.values()]
     assert labels == PROCESS_NAV_LABELS
     assert mw.process_nav.parent() is mw
-    # nothing loaded at startup -> nothing highlighted
+    # starts on Home: Home highlighted, no process
+    assert mw.ui.tabWidget.currentWidget() is mw.ui.tab_home
+    assert mw.process_nav.home_button.isChecked()
     assert not any(btn.isChecked() for btn in mw.process_nav.buttons.values())
 
 
@@ -321,3 +324,71 @@ def test_process_nav_reattaches_after_add_actions(mw):
     mw.ui.tabWidget.setCurrentWidget(mw.ui.tab_ephys)
     assert nav.buttons['ephys'].isChecked()
     assert len(mw.findChildren(type(nav))) == 1
+
+
+# --- Home page (gui_utils/home_page.py) --------------------------------------
+
+def test_fetch_controls_live_on_home_page(mw):
+    """The fetch widgets moved from the Atlas Registration tab to Home, under
+    their original names (samri_main.SAMRI_InputDialog drives them)."""
+    for name in ("lineEdit_animalid", "lineEdit_rawBase", "lineEdit_server",
+                 "lineEdit_password", "pushButton_fetch", "pushButton_continue",
+                 "pushButton_re_fetch", "pushButton_credentials", "checkBox_bidsflag"):
+        widget = getattr(mw.ui, name)
+        assert mw.ui.tab_home.isAncestorOf(widget), name
+        assert not mw.ui.tab_samri.isAncestorOf(widget), name
+
+
+def test_home_button_and_atlas_registration_start(mw):
+    mw.ui.tabWidget.setCurrentIndex(0)
+    mw.process_nav.home_button.click()
+    assert mw.ui.tabWidget.currentWidget() is mw.ui.tab_home
+    mw.ui.tabWidget.setCurrentIndex(0)
+    mw.show_samri_step_popup = lambda: None
+    assert mw.initialize_samri() is True            # "Start New Session" -> Home
+    assert mw.ui.tabWidget.currentWidget() is mw.ui.tab_home
+
+
+def test_session_survives_ui_rebuild(mw):
+    """restart_gui() rebuilds self.ui (Home page included) on every new main
+    image -- the Animal ID typed on Home must come back."""
+    mw.ui.lineEdit_animalid.setText("A123")
+    assert mw.session['animal_id'] == "A123"
+    old_home = mw.ui.tab_home
+    from ui_form import Ui_MainWindow
+    mw.ui = Ui_MainWindow()
+    mw.ui.setupUi(mw)
+    mw._add_home_page()
+    assert mw.ui.tab_home is not old_home
+    assert mw.ui.lineEdit_animalid.text() == "A123"
+
+
+def test_animal_overview_and_file_picker_folder(tmp_path, monkeypatch):
+    import paths_config
+    from gui_utils.home_page import scan_animal, overview_html
+    data, raw = tmp_path / "DATA", tmp_path / "raw"
+    ses = data / "sub-A1" / "ses-pre"
+    (ses / "anat").mkdir(parents=True)
+    (ses / "anat" / "sub-A1_T2w.nii.gz").touch()
+    (ses / "anat" / "sub-A1_T2w-mask.nii.gz").touch()      # masks aren't scans
+    (ses / "registration").mkdir()
+    (ses / "registration" / "output_Composite.h5").touch()
+    (ses / "ephys").mkdir()
+    (ses / "ephys" / "rec.dat").touch()
+    (raw / "A1").mkdir(parents=True)
+
+    info = scan_animal(str(data), str(raw), "A1")
+    assert info['exists'] and info['fetched']
+    assert info['sessions'] == [{'name': 'ses-pre', 'mri': 1, 'registered': True, 'ephys': 1}]
+    assert "ses-pre" in overview_html(info, "A1")
+    assert scan_animal(str(data), str(raw), "sub-A1")['exists']    # 'sub-' prefix accepted
+    assert not scan_animal(str(data), str(raw), "B2")['exists']
+
+    monkeypatch.setitem(paths_config._paths, 'raw_base', str(data))
+    paths_config.set_session_animal("A1")
+    try:
+        assert paths_config.get_raw_base() == str(data / "sub-A1")
+        paths_config.set_session_animal("B2")                       # no folder yet
+        assert paths_config.get_raw_base() == str(data)
+    finally:
+        paths_config.set_session_animal("")

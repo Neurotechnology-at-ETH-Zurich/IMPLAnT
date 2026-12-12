@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>tab_home</class>
+ <widget class="QWidget" name="tab_home">
+  <layout class="QVBoxLayout" name="verticalLayout_home">
+   <property name="spacing">
+    <number>14</number>
+   </property>
+   <property name="leftMargin">
+    <number>28</number>
+   </property>
+   <property name="topMargin">
+    <number>20</number>
+   </property>
+   <property name="rightMargin">
+    <number>28</number>
+   </property>
+   <property name="bottomMargin">
+    <number>20</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="label_homeTitle">
+     <property name="styleSheet">
+      <string>font-size: 20pt; font-weight: bold;</string>
+     </property>
+     <property name="text">
+      <string>Subject &amp; data</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="label_homeIntro">
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+     <property name="text">
+      <string>Set the animal and folders once: every process uses them. Fetch the MRI data from the scanner server if needed, then pick a process from the bar above.</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_home">
+     <property name="spacing">
+      <number>18</number>
+     </property>
+     <item>
+      <widget class="QGroupBox" name="groupBox_subject">
+       <property name="title">
+        <string>Subject &amp;&amp; folders</string>
+       </property>
+       <layout class="QGridLayout" name="gridLayout_subject" columnstretch="0,1,0">
+        <item row="0" column="0">
+         <widget class="QLabel" name="label_animalid">
+          <property name="text">
+           <string>Animal ID</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1" colspan="2">
+         <widget class="QLineEdit" name="lineEdit_animalid">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>34</height>
+           </size>
+          </property>
+          <property name="placeholderText">
+           <string>e.g. 12345</string>
+          </property>
+          <property name="toolTip">
+           <string>Animal ID: used to fetch this subject's MRI data and to find its files (DATA/sub-&lt;Animal ID&gt;) in every process.</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="label_dataFolder">
+          <property name="text">
+           <string>Data folder</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <widget class="QLineEdit" name="lineEdit_dataFolder">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>30</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>DATA root: each animal's data lives in &lt;Data folder&gt;/sub-&lt;Animal ID&gt;. File pickers in every process start there.</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="2">
+         <widget class="QPushButton" name="pushButton_browseData">
+          <property name="toolTip">
+           <string>Browse for the DATA root folder.</string>
+          </property>
+          <property name="text">
+           <string>Browse</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="0">
+         <widget class="QLabel" name="label_rawBase">
+          <property name="text">
+           <string>MRI raw-data folder</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1">
+         <widget class="QLineEdit" name="lineEdit_rawBase">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>30</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Local base folder for raw/fetched data; combined with the Animal ID to detect whether this session was already fetched.</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="2">
+         <widget class="QPushButton" name="pushButton_browse">
+          <property name="toolTip">
+           <string>Browse for the local raw-data base folder.</string>
+          </property>
+          <property name="text">
+           <string>Browse</string>
+          </property>
+         </widget>
+        </item>
+        <item row="3" column="0">
+         <widget class="QLabel" name="label_atlasFolder">
+          <property name="text">
+           <string>Atlas folder</string>
+          </property>
+         </widget>
+        </item>
+        <item row="3" column="1">
+         <widget class="QLineEdit" name="lineEdit_atlasFolder">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>30</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Folder holding the reference atlas files.</string>
+          </property>
+         </widget>
+        </item>
+        <item row="3" column="2">
+         <widget class="QPushButton" name="pushButton_browseAtlasFolder">
+          <property name="toolTip">
+           <string>Browse for the atlas folder.</string>
+          </property>
+          <property name="text">
+           <string>Browse</string>
+          </property>
+         </widget>
+        </item>
+        <item row="4" column="0">
+         <widget class="QLabel" name="label_atlasCaption">
+          <property name="text">
+           <string>Atlas / species</string>
+          </property>
+         </widget>
+        </item>
+        <item row="4" column="1">
+         <widget class="QLabel" name="label_atlasName">
+          <property name="text">
+           <string>-</string>
+          </property>
+         </widget>
+        </item>
+        <item row="4" column="2">
+         <widget class="QPushButton" name="pushButton_changeAtlas">
+          <property name="toolTip">
+           <string>Pick the reference atlas / species used for visualisation and as the default for registration.</string>
+          </property>
+          <property name="text">
+           <string>Change…</string>
+          </property>
+         </widget>
+        </item>
+        <item row="5" column="0" colspan="3">
+         <widget class="QPushButton" name="pushButton_saveDefaults">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>34</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Remember these folders the next time IMPLAnT starts (paths_config.json).</string>
+          </property>
+          <property name="text">
+           <string>Save Folders as Defaults</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="groupBox_fetch">
+       <property name="title">
+        <string>Fetch MRI data from the scanner server</string>
+       </property>
+       <layout class="QGridLayout" name="gridLayout_fetch" columnstretch="0,1,1">
+        <item row="0" column="0">
+         <widget class="QLabel" name="label_server">
+          <property name="text">
+           <string>Server</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1" colspan="2">
+         <widget class="QLineEdit" name="lineEdit_server">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>30</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Hostname/address of the Bruker MRI server to fetch data from.</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="label_password">
+          <property name="text">
+           <string>Password</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="1" colspan="2">
+         <widget class="QLineEdit" name="lineEdit_password">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>30</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Password for the Bruker server. Click Save Credentials to remember it on this computer.</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="0">
+         <widget class="QCheckBox" name="checkBox_bidsflag">
+          <property name="toolTip">
+           <string>Convert the fetched data into BIDS format.</string>
+          </property>
+          <property name="text">
+           <string>Convert to BIDS</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1" colspan="2">
+         <widget class="QPushButton" name="pushButton_credentials">
+          <property name="toolTip">
+           <string>Remember the server and password on this computer (samri/bruker_info.json).</string>
+          </property>
+          <property name="text">
+           <string>Save Credentials</string>
+          </property>
+         </widget>
+        </item>
+        <item row="3" column="0" colspan="3">
+         <widget class="QPushButton" name="pushButton_fetch">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>48</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Download this animal's data from the Bruker server and convert it.</string>
+          </property>
+          <property name="text">
+           <string>Fetch MRI Scans from MRI Server</string>
+          </property>
+         </widget>
+        </item>
+        <item row="4" column="0" colspan="2">
+         <widget class="QPushButton" name="pushButton_continue">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>40</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Skip fetching and continue with data already in the MRI raw-data folder (enabled once &lt;MRI raw-data folder&gt;/&lt;Animal ID&gt; exists).</string>
+          </property>
+          <property name="text">
+           <string>Use Local Data (No Fetch)</string>
+          </property>
+         </widget>
+        </item>
+        <item row="4" column="2">
+         <widget class="QPushButton" name="pushButton_re_fetch">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>40</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Re-download all sessions for this animal, including ones already fetched.</string>
+          </property>
+          <property name="text">
+           <string>Re-Fetch All Sessions</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupBox_overview">
+     <property name="title">
+      <string>Data for this animal</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout_overview">
+      <item>
+       <widget class="QLabel" name="label_overview">
+        <property name="textFormat">
+         <enum>Qt::RichText</enum>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+        <property name="textInteractionFlags">
+         <set>Qt::TextSelectableByMouse</set>
+        </property>
+        <property name="text">
+         <string>Enter an Animal ID to see its data.</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <spacer name="verticalSpacer_home">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>0</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

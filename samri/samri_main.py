@@ -677,7 +677,7 @@ class SAMRI_InputDialog:
 
 
     def browse_path(self):
-        path = QtWidgets.QFileDialog.getExistingDirectory(self, "Select Folder", self.raw_base.text())
+        path = QtWidgets.QFileDialog.getExistingDirectory(self.MW, "Select Folder", self.raw_base.text())
         if path:
             self.raw_base.setText(path)
 
@@ -776,6 +776,10 @@ class SAMRI_InputDock:
         # _atlas_entry_for/get_values below).
         for atlas_id, entry in ATLASES.items():
             self.ui.comboBox_samriSpecies.addItem(entry['display_name'], userData=atlas_id)
+        # default to the atlas/species picked on the Home page
+        active = self.ui.comboBox_samriSpecies.findData(_paths.get('active_atlas'))
+        if active >= 0:
+            self.ui.comboBox_samriSpecies.setCurrentIndex(active)
 
         #fill spinbox
         self.ui.spinBox_num_threads.setValue(6) #int(os.cpu_count()-7)) #25
