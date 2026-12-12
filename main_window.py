@@ -71,6 +71,7 @@ import tempfile
 from PySide6.QtCore import QTimer
 import datetime
 from PySide6.QtWidgets import QProxyStyle, QStyle
+from gui_utils.process_nav import ProcessNavBar
 
 
 class QuickTooltipStyle(QProxyStyle):
@@ -168,7 +169,7 @@ class MainWindow(QMainWindow):
         # matching their original positions.
         self.load_split_ui(
             Ui_tab_samri,
-            lambda w: self.register_tab(w, "SAMRI"),
+            lambda w: self.register_tab(w, "Atlas Registration"),
         )
         self.load_split_ui(
             Ui_tab_surgery,
@@ -189,6 +190,11 @@ class MainWindow(QMainWindow):
         # block below -- see register_module()'s docstring for why this one
         # needed no teardown() to be added.
         self.register_module('surgery', SurgeryController(self))
+        # Top bar with one button per main process (gui_utils/process_nav.py).
+        # A window-level toolbar rather than part of form.ui, so it survives
+        # restart_gui()'s full self.ui rebuild -- add_actions() re-attaches it.
+        self.process_nav = ProcessNavBar(self)
+        self.addToolBar(Qt.TopToolBarArea, self.process_nav)
         self.add_actions()
         self.ui.tabWidget.setCurrentIndex(0)
 
@@ -334,6 +340,10 @@ class MainWindow(QMainWindow):
         # Re-render if tab changed
         #self.setCursor(QtCore.Qt.CursorShape.ArrowCursor)
         self.unsetCursor()
+
+        # Re-hook the process bar to this (possibly just rebuilt) self.ui.
+        if getattr(self, 'process_nav', None) is not None:
+            self.process_nav.attach_to_ui()
 
     # ------------------------------------------------------------------
     # Extension API -- see CONTRIBUTING.md's "Adding your own tab/tool to
@@ -484,7 +494,7 @@ class MainWindow(QMainWindow):
             return {}
 
     _SESSION_KIND_LABELS = {
-        'mri': 'MRI', 'ephys': 'Ephys', 'samri': 'SAMRI',
+        'mri': 'MRI', 'ephys': 'Ephys', 'samri': 'Atlas Registration',
         'trajectory': 'Trajectory Planning', 'overlay': 'Overlay Image',
         'surgery': 'Surgery',
     }
@@ -705,7 +715,7 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(
                     self, "File not found",
                     f"Registration transform no longer exists:\n{transform_path}\n\n"
-                    "Please first do SAMRI Registration again.")
+                    "Please first do Atlas Registration again.")
                 return
             # Reopening a previously-saved trajectory-planning session reuses
             # whichever atlas/species it was originally set up with (saved
@@ -1404,7 +1414,7 @@ class MainWindow(QMainWindow):
                 if not os.path.exists(transformPath):
                     msg_box = QMessageBox()
                     msg_box.setWindowTitle("No Transformation File found")
-                    msg_box.setText("No Transformation File found, please first do SAMRI Registration.")
+                    msg_box.setText("No Transformation File found, please first do Atlas Registration.")
                     msg_box.addButton("OK", QMessageBox.ActionRole)
                     msg_box.exec()
                     self.initialize_samri()

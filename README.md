@@ -248,8 +248,10 @@ your-session/
 
 IMPLAnT follows a four-stage workflow:
 
+The bar at the top of the window has one button per main process: **Atlas Registration**, **Trajectory Planning**, **Post-op Electrode Localization** and **E-phys Data Visualization**. A button takes you to that process's page if it's already loaded; otherwise it opens a picker where you can reopen a recent session or start a new one. The menus below still work the same way.
+
 **1. Pre-surgical planning**
-1. Open *File → Start SAMRI process* to register the subject MRI to an atlas — pick the species/atlas from the *Atlas / Species* dropdown on this screen (see [Atlas](#atlas); defaults to WHS rat). Registration time depends on image resolution and the *Num Threads* setting — typically a few hours on a modern workstation with multiple threads.
+1. Click **Atlas Registration** in the process bar at the top of the window (or *File → Atlas Registration*) to register the subject MRI to an atlas — pick the species/atlas from the *Atlas / Species* dropdown on this screen (see [Atlas](#atlas); defaults to WHS rat). Registration time depends on image resolution and the *Num Threads* setting — typically a few hours on a modern workstation with multiple threads.
 
    ![SAMRI registration setup](Icons/Github/samri_dock.png)
 2. Optionally, use *Create Moving Mask* to manually segment a brain mask before registration, which improves accuracy. The mask is saved as `filename-mask.nii.gz`.

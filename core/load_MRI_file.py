@@ -490,7 +490,7 @@ def restart_gui(mw, file_name, full_restart=True, label_file=False, data_view='c
         # positions in form.ui's static tab order.
         mw.load_split_ui(
             Ui_tab_samri,
-            lambda w: mw.register_tab(w, "SAMRI"),
+            lambda w: mw.register_tab(w, "Atlas Registration"),
         )
         mw.load_split_ui(
             Ui_tab_surgery,

@@ -9196,10 +9196,10 @@ background-color: rgb(131, 131, 131);
   </action>
   <action name="actionStart_SAMRI_process">
    <property name="text">
-    <string>Start SAMRI process</string>
+    <string>Atlas Registration</string>
    </property>
    <property name="toolTip">
-    <string>Start the SAMRI fetch / bias-correction / registration workflow for an animal ID.</string>
+    <string>Start atlas registration (SAMRI fetch / bias-correction / registration) for an animal ID.</string>
    </property>
   </action>
   <action name="actionTd">
@@ -9276,7 +9276,7 @@ background-color: rgb(131, 131, 131);
     <string>Open Session</string>
    </property>
    <property name="toolTip">
-    <string>Reopen a previous SAMRI animal ID, or start a new one.</string>
+    <string>Reopen a previous Atlas Registration animal ID, or start a new one.</string>
    </property>
   </action>
   <action name="actionLoad_Prev_Session">
@@ -9284,7 +9284,7 @@ background-color: rgb(131, 131, 131);
     <string>Load Prev. File</string>
    </property>
    <property name="toolTip">
-    <string>Reopen any previously loaded MRI file, ephys recording, or SAMRI animal ID.</string>
+    <string>Reopen any previously loaded MRI file, ephys recording, or Atlas Registration animal ID.</string>
    </property>
   </action>
   <action name="actionIntraoperative">

@@ -345,7 +345,7 @@ class Ui_tab_samri(object):
 
     def retranslateUi(self, tab_samri):
         tab_samri.setWindowTitle(QCoreApplication.translate("tab_samri", u"Form", None))
-        self.lineEdit_4.setText(QCoreApplication.translate("tab_samri", u"SAMRI - Logging Output", None))
+        self.lineEdit_4.setText(QCoreApplication.translate("tab_samri", u"Atlas Registration - Logging Output", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_questionmark_samri.setToolTip(QCoreApplication.translate("tab_samri", u"Re-show the current step's instructions (fetch, then select session).", None))
 #endif // QT_CONFIG(tooltip)

@@ -33,7 +33,7 @@ ORIGINAL_TAB_TITLES = [
     "Popups for Time-Series Data II",
     "Ephys",
     "Popups for ephys",
-    "SAMRI",
+    "Atlas Registration",
     "Intraoperative",
 ]
 
@@ -252,3 +252,72 @@ def test_finish_mri_load_updates_ui_and_notifies(mw):
     assert mw.ui.groupBox_data0.title() == 'View: AXIAL'
     assert mw.ui.data_4d_3d.currentIndex() == 0
     assert mw.ui.tabWidget.currentIndex() == 0
+
+
+# --- Process navigation bar (gui_utils/process_nav.py) -----------------------
+
+PROCESS_NAV_LABELS = [
+    "Atlas Registration",
+    "Trajectory Planning",
+    "Post-op Electrode Localization",
+    "E-phys Data Visualization",
+]
+
+
+def test_process_nav_has_four_buttons_in_order(mw):
+    labels = [btn.text() for btn in mw.process_nav.buttons.values()]
+    assert labels == PROCESS_NAV_LABELS
+    assert mw.process_nav.parent() is mw
+    # nothing loaded at startup -> nothing highlighted
+    assert not any(btn.isChecked() for btn in mw.process_nav.buttons.values())
+
+
+def test_process_nav_opens_picker_when_not_loaded(mw):
+    calls = []
+    mw.load_previous_session = lambda kinds=None, is_4d=None: calls.append(kinds)
+    for btn in mw.process_nav.buttons.values():
+        btn.click()
+    assert calls == [['samri'], ['trajectory'], ['mri'], ['ephys']]
+
+
+def test_process_nav_switches_to_loaded_process_page(mw):
+    calls = []
+    mw.load_previous_session = lambda kinds=None, is_4d=None: calls.append(kinds)
+    nav = mw.process_nav
+    mw.Ephys = MagicMock()
+    mw.ui.tabWidget.setCurrentIndex(0)
+
+    nav.buttons['ephys'].click()
+
+    assert calls == [], "a loaded process should switch pages, not open the picker"
+    assert mw.ui.tabWidget.currentWidget() is mw.ui.tab_ephys
+    assert mw.ui.dockWidget_ephys.isVisibleTo(mw)
+    assert nav.buttons['ephys'].isChecked()
+
+    # already on its page -> clicking again opens the picker to load another
+    nav.buttons['ephys'].click()
+    assert calls == [['ephys']]
+
+
+def test_process_nav_highlight_on_main_viewer(mw):
+    nav = mw.process_nav
+    mw.ui.tabWidget.setCurrentIndex(0)
+    mw.LoadMRI = MagicMock(TrajPlanning=None)
+    nav.refresh()
+    assert nav.current_process() == 'localization'
+    mw.LoadMRI.TrajPlanning = MagicMock()
+    nav.refresh()
+    assert nav.current_process() == 'trajectory'
+    assert nav.buttons['trajectory'].isChecked()
+    assert not nav.buttons['localization'].isChecked()
+
+
+def test_process_nav_reattaches_after_add_actions(mw):
+    """restart_gui() rebuilds self.ui and re-runs add_actions(); the toolbar
+    must follow the new tabWidget rather than the discarded one."""
+    nav = mw.process_nav
+    mw.Ephys = MagicMock()
+    mw.add_actions()
+    mw.ui.tabWidget.setCurrentWidget(mw.ui.tab_ephys)
+    assert nav.buttons['ephys'].isChecked()
+    assert len(mw.findChildren(type(nav))) == 1

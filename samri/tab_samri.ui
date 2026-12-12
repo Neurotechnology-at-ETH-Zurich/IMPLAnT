@@ -17,7 +17,7 @@
    <item row="0" column="0">
     <widget class="QLineEdit" name="lineEdit_4">
      <property name="text">
-      <string>SAMRI - Logging Output</string>
+      <string>Atlas Registration - Logging Output</string>
      </property>
      <property name="readOnly">
       <bool>true</bool>

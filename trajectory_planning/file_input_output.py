@@ -51,7 +51,7 @@ class FileInput(QtWidgets.QDialog):
         # checking it disables them.
         atlas_space_layout = QtWidgets.QHBoxLayout()
         self.checkBox_atlas_space = QtWidgets.QCheckBox(
-            "Plan directly on the atlas (no MRI scan / no SAMRI registration needed)")
+            "Plan directly on the atlas (no MRI scan / no Atlas Registration needed)")
         self.checkBox_atlas_space.toggled.connect(self._on_atlas_space_toggled)
         atlas_space_layout.addWidget(self.checkBox_atlas_space)
         main_layout.addLayout(atlas_space_layout)
