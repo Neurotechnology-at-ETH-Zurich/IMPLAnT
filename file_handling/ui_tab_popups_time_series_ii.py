@@ -77,7 +77,7 @@ class Ui_tab_6(object):
         font.setBold(False)
         font.setStyleStrategy(QFont.PreferDefault)
         self.pushButton_anatOK.setFont(font)
-        self.pushButton_anatOK.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_anatOK.setStyleSheet(u"")
 
         self.gridLayout.addWidget(self.pushButton_anatOK, 1, 1, 1, 1)
 
@@ -100,7 +100,7 @@ class Ui_tab_6(object):
         self.pushButton_segOK = QPushButton(self.page_9)
         self.pushButton_segOK.setObjectName(u"pushButton_segOK")
         self.pushButton_segOK.setMinimumSize(QSize(100, 80))
-        self.pushButton_segOK.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_segOK.setStyleSheet(u"")
 
         self.gridLayout_80.addWidget(self.pushButton_segOK, 1, 1, 1, 1)
 
@@ -366,7 +366,7 @@ class Ui_tab_6(object):
 
         self.pushButton_SaveSpacing = QPushButton(self.frame_spacing)
         self.pushButton_SaveSpacing.setObjectName(u"pushButton_SaveSpacing")
-        self.pushButton_SaveSpacing.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_SaveSpacing.setStyleSheet(u"")
 
         self.gridLayout_181.addWidget(self.pushButton_SaveSpacing, 5, 4, 1, 5)
 
@@ -458,7 +458,7 @@ class Ui_tab_6(object):
 
         self.pushButton_cancel_spacing = QPushButton(self.frame_spacing)
         self.pushButton_cancel_spacing.setObjectName(u"pushButton_cancel_spacing")
-        self.pushButton_cancel_spacing.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_cancel_spacing.setStyleSheet(u"")
 
         self.gridLayout_181.addWidget(self.pushButton_cancel_spacing, 5, 0, 1, 4)
 
@@ -547,7 +547,7 @@ class Ui_tab_6(object):
 
         self.pushButton_SaveMetadata = QPushButton(self.frame_metadata)
         self.pushButton_SaveMetadata.setObjectName(u"pushButton_SaveMetadata")
-        self.pushButton_SaveMetadata.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_SaveMetadata.setStyleSheet(u"")
 
         self.gridLayout_180.addWidget(self.pushButton_SaveMetadata, 10, 2, 1, 6)
 
@@ -618,7 +618,7 @@ class Ui_tab_6(object):
 
         self.pushButton_cancel_metadata = QPushButton(self.frame_metadata)
         self.pushButton_cancel_metadata.setObjectName(u"pushButton_cancel_metadata")
-        self.pushButton_cancel_metadata.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_cancel_metadata.setStyleSheet(u"")
 
         self.gridLayout_180.addWidget(self.pushButton_cancel_metadata, 10, 0, 1, 1)
 
@@ -734,7 +734,7 @@ class Ui_tab_6(object):
 
         self.pushButton_reorient = QPushButton(self.frame_metadata)
         self.pushButton_reorient.setObjectName(u"pushButton_reorient")
-        self.pushButton_reorient.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_reorient.setStyleSheet(u"")
         self.pushButton_reorient.setCheckable(True)
         self.pushButton_reorient.setChecked(False)
 
@@ -742,7 +742,7 @@ class Ui_tab_6(object):
 
         self.pushButton_changeSpacing = QPushButton(self.frame_metadata)
         self.pushButton_changeSpacing.setObjectName(u"pushButton_changeSpacing")
-        self.pushButton_changeSpacing.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_changeSpacing.setStyleSheet(u"")
 
         self.gridLayout_180.addWidget(self.pushButton_changeSpacing, 4, 0, 1, 8)
 

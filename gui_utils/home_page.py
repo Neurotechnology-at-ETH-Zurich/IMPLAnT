@@ -24,6 +24,7 @@ import os
 from PySide6.QtWidgets import QFileDialog, QFrame, QLineEdit, QMessageBox, QPushButton, QScrollArea, QSizePolicy
 
 import paths_config
+from gui_utils import theme
 from paths_config import _paths, save_paths
 from mrid_utils.atlas_registry import ATLASES
 
@@ -83,13 +84,14 @@ def scan_animal(data_root, raw_base_samri, animal_id):
 def overview_html(info, animal_id):
     if not animal_id.strip():
         return "Enter an Animal ID to see its data."
-    ok, no = "<span style='color:#2ecc71;'>✓</span>", "<span style='color:#8a94a6;'>–</span>"
+    ok = f"<span style='color:{theme.GREEN};'>✓</span>"
+    no = f"<span style='color:{theme.TEXT_DIM};'>–</span>"
     fetched = (f"{ok} raw MRI data fetched" if info['fetched']
                else f"{no} raw MRI data not fetched yet (use Fetch MRI Scans from MRI Server)")
     if not info['exists']:
         where = html.escape(info['folder'] or "(set the Data folder)")
         return (f"{fetched}<br>{no} no data folder yet: <code>{where}</code><br>"
-                "<span style='color:#8a94a6;'>It is created when Atlas Registration finishes "
+                f"<span style='color:{theme.TEXT_DIM};'>It is created when Atlas Registration finishes "
                 "(bias correction or registration).</span>")
     rows = "".join(
         f"<tr><td>{html.escape(s['name'])}</td>"
@@ -106,16 +108,19 @@ def overview_html(info, animal_id):
 
 # The rest of the app uses a 12pt base font; the Home page is mostly
 # whitespace otherwise, so it gets larger text and taller controls.
-_HOME_STYLE = """
+_HOME_STYLE = f"""
 QWidget#tab_home QLabel, QWidget#tab_home QLineEdit, QWidget#tab_home QCheckBox,
-QWidget#tab_home QPushButton { font-size: 16pt; }
-QWidget#tab_home QLineEdit { padding: 0 8px; }
-QWidget#tab_home QPushButton { padding: 0 16px; }
-QWidget#tab_home QPushButton#pushButton_fetch { font-size: 18pt; font-weight: bold; }
-QWidget#tab_home QGroupBox { font-size: 17pt; font-weight: bold; padding-top: 18px; margin-top: 14px; }
-QWidget#tab_home QLabel#label_homeTitle { font-size: 28pt; font-weight: bold; }
-QWidget#tab_home QLabel#label_homeIntro { font-size: 17pt; color: #c8d0da; }
-QWidget#tab_home QLabel#label_overview { font-size: 16pt; }
+QWidget#tab_home QPushButton {{ font-size: 16pt; }}
+QWidget#tab_home QLineEdit {{ padding: 0 8px; }}
+QWidget#tab_home QPushButton {{ padding: 0 16px; }}
+QWidget#tab_home QPushButton#pushButton_fetch {{ font-size: 18pt; font-weight: bold;
+    background-color: {theme.CYAN}; color: {theme.BG}; border-color: {theme.CYAN}; }}
+QWidget#tab_home QPushButton#pushButton_fetch:hover {{ background-color: #6be3ff; }}
+QWidget#tab_home QPushButton#pushButton_fetch:disabled {{ background-color: {theme.BG_PANEL}; color: {theme.TEXT_DISABLED}; border-color: {theme.BORDER_SOFT}; }}
+QWidget#tab_home QGroupBox {{ font-size: 17pt; font-weight: bold; padding-top: 18px; margin-top: 14px; }}
+QWidget#tab_home QLabel#label_homeTitle {{ font-size: 28pt; font-weight: bold; }}
+QWidget#tab_home QLabel#label_homeIntro {{ font-size: 17pt; color: {theme.TEXT_DIM}; }}
+QWidget#tab_home QLabel#label_overview {{ font-size: 16pt; }}
 """
 
 
@@ -125,7 +130,7 @@ class HomePage:
         ui = mw.ui
         session = mw.session
         ui.tab_home.setStyleSheet(_HOME_STYLE)
-        ui.label_homeTitle.setStyleSheet('font-size: 28pt; font-weight: bold;')
+        ui.label_homeTitle.setStyleSheet(f'font-size: 28pt; font-weight: bold; color: {theme.TEXT};')
         for grid in (ui.gridLayout_subject, ui.gridLayout_fetch):
             grid.setVerticalSpacing(12)
             grid.setHorizontalSpacing(14)

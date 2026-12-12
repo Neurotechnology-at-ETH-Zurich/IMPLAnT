@@ -89,7 +89,7 @@
       <item row="0" column="1" colspan="3">
        <widget class="QLineEdit" name="lineEdit_animalID">
         <property name="styleSheet">
-         <string notr="true">color: rgb(224, 27, 36);</string>
+         <string notr="true">color: #ff5c7a;</string>
         </property>
         <property name="text">
          <string>Animal ID</string>
@@ -118,7 +118,7 @@
          <string>Run bias-field correction only, without registration.</string>
         </property>
         <property name="styleSheet">
-         <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+         <string notr="true"/>
         </property>
         <property name="text">
          <string>Biascorrection ONLY</string>
@@ -213,7 +213,7 @@
             <string>Create a moving mask for registration by segmenting the working-session anatomical scan.</string>
            </property>
            <property name="styleSheet">
-            <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+            <string notr="true"/>
            </property>
            <property name="text">
             <string>Create 
@@ -312,7 +312,7 @@
          <string>Run registration using the settings configured on this tab.</string>
         </property>
         <property name="styleSheet">
-         <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+         <string notr="true"/>
         </property>
         <property name="text">
          <string>Register</string>

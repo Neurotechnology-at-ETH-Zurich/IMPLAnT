@@ -99,7 +99,7 @@
             </size>
            </property>
            <property name="styleSheet">
-            <string notr="true">color: rgb(170, 0, 0);</string>
+            <string notr="true">color: #ff5c7a;</string>
            </property>
            <property name="html">
             <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
@@ -139,7 +139,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
             <string>Add another image file to register against the main file.</string>
            </property>
            <property name="styleSheet">
-            <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+            <string notr="true"/>
            </property>
            <property name="text">
             <string>Load Another Image</string>
@@ -161,7 +161,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
          <string>Runs rigid registration of the selected moving image onto the main image. If the result looks wrong, retry with a coarser finest level when prompted.</string>
         </property>
         <property name="styleSheet">
-         <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+         <string notr="true"/>
         </property>
         <property name="text">
          <string>Run Registration</string>
@@ -261,7 +261,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
          <bool>false</bool>
         </property>
         <property name="styleSheet">
-         <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+         <string notr="true"/>
         </property>
         <property name="text">
          <string>Resample 100um</string>
@@ -280,7 +280,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
          <bool>false</bool>
         </property>
         <property name="styleSheet">
-         <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+         <string notr="true"/>
         </property>
         <property name="text">
          <string>Done, open 
@@ -313,7 +313,7 @@ resampled 100um file</string>
          <bool>false</bool>
         </property>
         <property name="styleSheet">
-         <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+         <string notr="true"/>
         </property>
         <property name="text">
          <string>Resample 25um</string>
@@ -532,7 +532,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
          <string>Finish painting and continue on to trajectory planning.</string>
         </property>
         <property name="styleSheet">
-         <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+         <string notr="true"/>
         </property>
         <property name="text">
          <string>Continue with Trajectory Planning</string>
@@ -866,7 +866,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              <bool>false</bool>
             </property>
             <property name="styleSheet">
-             <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+             <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
             </property>
             <property name="readOnly">
              <bool>true</bool>
@@ -904,7 +904,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              <bool>false</bool>
             </property>
             <property name="styleSheet">
-             <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+             <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
             </property>
             <property name="readOnly">
              <bool>true</bool>
@@ -969,7 +969,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              <bool>false</bool>
             </property>
             <property name="styleSheet">
-             <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+             <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
             </property>
             <property name="readOnly">
              <bool>true</bool>
@@ -1017,7 +1017,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              <bool>false</bool>
             </property>
             <property name="styleSheet">
-             <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+             <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
             </property>
             <property name="readOnly">
              <bool>true</bool>
@@ -1072,7 +1072,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              <bool>false</bool>
             </property>
             <property name="styleSheet">
-             <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+             <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
             </property>
             <property name="readOnly">
              <bool>true</bool>
@@ -1133,7 +1133,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              <bool>false</bool>
             </property>
             <property name="styleSheet">
-             <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+             <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
             </property>
             <property name="readOnly">
              <bool>true</bool>
@@ -1252,7 +1252,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1290,7 +1290,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1373,7 +1373,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1436,7 +1436,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1503,7 +1503,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1566,7 +1566,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1670,7 +1670,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1708,7 +1708,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1794,7 +1794,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1857,7 +1857,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1924,7 +1924,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -1987,7 +1987,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -2091,7 +2091,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -2129,7 +2129,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -2212,7 +2212,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -2275,7 +2275,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -2342,7 +2342,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -2405,7 +2405,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                  <bool>false</bool>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">color: rgb(0, 0, 0); background-color: white;</string>
+                 <string notr="true">color: #dcdfe4; background-color: #17181b;</string>
                 </property>
                 <property name="readOnly">
                  <bool>true</bool>
@@ -2506,7 +2506,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
          </size>
         </property>
         <property name="styleSheet">
-         <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+         <string notr="true"/>
         </property>
         <property name="currentIndex">
          <number>1</number>
@@ -2525,7 +2525,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              <string>Confirm the current threshold and continue to placing seed bubbles.</string>
             </property>
             <property name="styleSheet">
-             <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+             <string notr="true"/>
             </property>
             <property name="text">
              <string>Next</string>
@@ -2853,7 +2853,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              <string>Confirm the seed bubbles and start the level-set evolution step.</string>
             </property>
             <property name="styleSheet">
-             <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+             <string notr="true"/>
             </property>
             <property name="text">
              <string>Next</string>
@@ -2928,7 +2928,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                 <string>Delete the currently selected seed bubble.</string>
                </property>
                <property name="styleSheet">
-                <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+                <string notr="true"/>
                </property>
                <property name="text">
                 <string>Delete Active Bubble</string>
@@ -3009,7 +3009,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              <string>Place a new seed bubble at the current cursor position.</string>
             </property>
             <property name="styleSheet">
-             <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+             <string notr="true"/>
             </property>
             <property name="text">
              <string>Add Bubble at Cursor</string>
@@ -3054,7 +3054,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
              <string>Finish segmentation and close this panel, keeping the current mask.</string>
             </property>
             <property name="styleSheet">
-             <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+             <string notr="true"/>
             </property>
             <property name="text">
              <string>Finish</string>

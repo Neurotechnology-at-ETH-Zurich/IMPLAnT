@@ -161,7 +161,7 @@ class Ui_Form(object):
         self.frame_13 = QFrame(surgery)
         self.frame_13.setObjectName(u"frame_13")
         self.frame_13.setMinimumSize(QSize(500, 200))
-        self.frame_13.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
+        self.frame_13.setStyleSheet(u"border-color: #3a3e45;\n"
 "background-color: rgb(255, 255, 255);\n"
 "")
         self.frame_13.setFrameShape(QFrame.NoFrame)

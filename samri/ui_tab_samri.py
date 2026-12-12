@@ -68,7 +68,7 @@ class Ui_tab_samri(object):
 
         self.lineEdit_animalID = QLineEdit(self.frame_samri)
         self.lineEdit_animalID.setObjectName(u"lineEdit_animalID")
-        self.lineEdit_animalID.setStyleSheet(u"color: rgb(224, 27, 36);")
+        self.lineEdit_animalID.setStyleSheet(u"color: #ff5c7a;")
         self.lineEdit_animalID.setReadOnly(True)
 
         self.gridLayout_139.addWidget(self.lineEdit_animalID, 0, 1, 1, 3)
@@ -81,7 +81,7 @@ class Ui_tab_samri(object):
         self.pushButton_biascorrection = QPushButton(self.frame_samri)
         self.pushButton_biascorrection.setObjectName(u"pushButton_biascorrection")
         self.pushButton_biascorrection.setMinimumSize(QSize(0, 50))
-        self.pushButton_biascorrection.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_biascorrection.setStyleSheet(u"")
 
         self.gridLayout_139.addWidget(self.pushButton_biascorrection, 16, 1, 1, 1)
 
@@ -133,7 +133,7 @@ class Ui_tab_samri(object):
         self.gridLayout_140.setObjectName(u"gridLayout_140")
         self.pushButton_createMovMask = QPushButton(self.frame_6)
         self.pushButton_createMovMask.setObjectName(u"pushButton_createMovMask")
-        self.pushButton_createMovMask.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_createMovMask.setStyleSheet(u"")
 
         self.gridLayout_140.addWidget(self.pushButton_createMovMask, 1, 0, 1, 1)
 
@@ -184,7 +184,7 @@ class Ui_tab_samri(object):
         self.pushButton_register = QPushButton(self.frame_samri)
         self.pushButton_register.setObjectName(u"pushButton_register")
         self.pushButton_register.setMinimumSize(QSize(0, 50))
-        self.pushButton_register.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_register.setStyleSheet(u"")
 
         self.gridLayout_139.addWidget(self.pushButton_register, 16, 2, 1, 2)
 

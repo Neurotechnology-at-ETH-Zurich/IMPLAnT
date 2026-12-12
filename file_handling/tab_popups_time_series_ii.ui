@@ -91,7 +91,7 @@
                       <string>Disabled until every anatomical region has been painted in all views</string>
                      </property>
                      <property name="styleSheet">
-                      <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+                      <string notr="true"/>
                      </property>
                      <property name="text">
                       <string>NEXT</string>
@@ -145,7 +145,7 @@
                       <string>Finalizes MRID-tag/segmentation painting and generates the contrast heatmap. Unpainted tags are skipped rather than causing an error.</string>
                      </property>
                      <property name="styleSheet">
-                      <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+                      <string notr="true"/>
                      </property>
                      <property name="text">
                       <string>DONE</string>
@@ -721,7 +721,7 @@
                   <string>Apply the edited spacing/field-of-view values to the volume's metadata.</string>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+                  <string notr="true"/>
                  </property>
                  <property name="text">
                   <string>Save new Metadata</string>
@@ -926,7 +926,7 @@
                   <string>Close this dialog without applying the spacing/field-of-view changes.</string>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+                  <string notr="true"/>
                  </property>
                  <property name="text">
                   <string>Cancel</string>
@@ -1111,7 +1111,7 @@
                   <string>Writes the edited voxel spacing to the NIfTI file on disk and reloads the volume; shows 'OK' instead when nothing has changed.</string>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+                  <string notr="true"/>
                  </property>
                  <property name="text">
                   <string>Save New Settings 
@@ -1269,7 +1269,7 @@
                   <string>Close this metadata panel without changing anything.</string>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+                  <string notr="true"/>
                  </property>
                  <property name="text">
                   <string>Cancel</string>
@@ -1512,7 +1512,7 @@
                   <string>Reloads the volume mirrored between RAS and LAS convention (flips left/right). Does not affect the underlying registration or trajectory-planning data, which always stay in RAS.</string>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+                  <string notr="true"/>
                  </property>
                  <property name="text">
                   <string>Reorient to RAS</string>
@@ -1531,7 +1531,7 @@
                   <string>Open a popup to stage a new voxel spacing before saving it to the file.</string>
                  </property>
                  <property name="styleSheet">
-                  <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+                  <string notr="true"/>
                  </property>
                  <property name="text">
                   <string>Change Spacing</string>

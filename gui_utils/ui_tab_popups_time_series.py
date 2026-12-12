@@ -66,7 +66,7 @@ class Ui_tab_15(object):
         self.textEdit_pixels = QTextEdit(self.groupBox_27)
         self.textEdit_pixels.setObjectName(u"textEdit_pixels")
         self.textEdit_pixels.setMaximumSize(QSize(16777215, 50))
-        self.textEdit_pixels.setStyleSheet(u"color: rgb(170, 0, 0);")
+        self.textEdit_pixels.setStyleSheet(u"color: #ff5c7a;")
 
         self.gridLayout_2.addWidget(self.textEdit_pixels, 3, 1, 1, 1)
 
@@ -78,7 +78,7 @@ class Ui_tab_15(object):
 
         self.pushButton_loadOtherImage = QPushButton(self.groupBox_27)
         self.pushButton_loadOtherImage.setObjectName(u"pushButton_loadOtherImage")
-        self.pushButton_loadOtherImage.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_loadOtherImage.setStyleSheet(u"")
 
         self.gridLayout_2.addWidget(self.pushButton_loadOtherImage, 1, 1, 1, 1)
 
@@ -89,7 +89,7 @@ class Ui_tab_15(object):
         self.pushButton_registration.setObjectName(u"pushButton_registration")
         self.pushButton_registration.setEnabled(False)
         self.pushButton_registration.setAcceptDrops(False)
-        self.pushButton_registration.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_registration.setStyleSheet(u"")
 
         self.gridLayout_14.addWidget(self.pushButton_registration, 3, 1, 1, 1)
 
@@ -133,7 +133,7 @@ class Ui_tab_15(object):
         self.pushButton_resample100um.setObjectName(u"pushButton_resample100um")
         self.pushButton_resample100um.setMinimumSize(QSize(0, 50))
         self.pushButton_resample100um.setAutoFillBackground(False)
-        self.pushButton_resample100um.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_resample100um.setStyleSheet(u"")
 
         self.gridLayout_17.addWidget(self.pushButton_resample100um, 2, 0, 1, 3)
 
@@ -141,7 +141,7 @@ class Ui_tab_15(object):
         self.pushButton_openfile100um.setObjectName(u"pushButton_openfile100um")
         self.pushButton_openfile100um.setEnabled(False)
         self.pushButton_openfile100um.setAutoFillBackground(False)
-        self.pushButton_openfile100um.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_openfile100um.setStyleSheet(u"")
 
         self.gridLayout_17.addWidget(self.pushButton_openfile100um, 6, 2, 1, 1)
 
@@ -154,7 +154,7 @@ class Ui_tab_15(object):
         self.pushButton_resample25um.setObjectName(u"pushButton_resample25um")
         self.pushButton_resample25um.setMinimumSize(QSize(0, 50))
         self.pushButton_resample25um.setAutoFillBackground(False)
-        self.pushButton_resample25um.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_resample25um.setStyleSheet(u"")
 
         self.gridLayout_17.addWidget(self.pushButton_resample25um, 4, 0, 1, 3)
 
@@ -257,7 +257,7 @@ class Ui_tab_15(object):
         self.pushButton_paint_done = QPushButton(self.groupBox_paintbrush_3d)
         self.pushButton_paint_done.setObjectName(u"pushButton_paint_done")
         self.pushButton_paint_done.setMinimumSize(QSize(0, 50))
-        self.pushButton_paint_done.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_paint_done.setStyleSheet(u"")
 
         self.gridLayout_18.addWidget(self.pushButton_paint_done, 4, 0, 1, 2)
 
@@ -424,7 +424,7 @@ class Ui_tab_15(object):
         self.display_level_data3d0.setObjectName(u"display_level_data3d0")
         self.display_level_data3d0.setMaximumSize(QSize(16777215, 100))
         self.display_level_data3d0.setAutoFillBackground(False)
-        self.display_level_data3d0.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data3d0.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data3d0.setReadOnly(True)
         self.display_level_data3d0.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -443,7 +443,7 @@ class Ui_tab_15(object):
         self.display_window_data3d0.setObjectName(u"display_window_data3d0")
         self.display_window_data3d0.setMaximumSize(QSize(70, 100))
         self.display_window_data3d0.setAutoFillBackground(False)
-        self.display_window_data3d0.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data3d0.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data3d0.setReadOnly(True)
         self.display_window_data3d0.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -476,7 +476,7 @@ class Ui_tab_15(object):
         self.display_level_data3d1.setObjectName(u"display_level_data3d1")
         self.display_level_data3d1.setMaximumSize(QSize(16777215, 100))
         self.display_level_data3d1.setAutoFillBackground(False)
-        self.display_level_data3d1.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data3d1.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data3d1.setReadOnly(True)
         self.display_level_data3d1.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -498,7 +498,7 @@ class Ui_tab_15(object):
         self.display_window_data3d1.setObjectName(u"display_window_data3d1")
         self.display_window_data3d1.setMaximumSize(QSize(70, 100))
         self.display_window_data3d1.setAutoFillBackground(False)
-        self.display_window_data3d1.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data3d1.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data3d1.setReadOnly(True)
         self.display_window_data3d1.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -525,7 +525,7 @@ class Ui_tab_15(object):
         self.display_window_data3d2.setObjectName(u"display_window_data3d2")
         self.display_window_data3d2.setMaximumSize(QSize(70, 100))
         self.display_window_data3d2.setAutoFillBackground(False)
-        self.display_window_data3d2.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data3d2.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data3d2.setReadOnly(True)
         self.display_window_data3d2.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -553,7 +553,7 @@ class Ui_tab_15(object):
         self.display_level_data3d2.setObjectName(u"display_level_data3d2")
         self.display_level_data3d2.setMaximumSize(QSize(16777215, 100))
         self.display_level_data3d2.setAutoFillBackground(False)
-        self.display_level_data3d2.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data3d2.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data3d2.setReadOnly(True)
         self.display_level_data3d2.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -611,7 +611,7 @@ class Ui_tab_15(object):
         self.display_level_data00.setObjectName(u"display_level_data00")
         self.display_level_data00.setMaximumSize(QSize(16777215, 100))
         self.display_level_data00.setAutoFillBackground(False)
-        self.display_level_data00.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data00.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data00.setReadOnly(True)
         self.display_level_data00.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -627,7 +627,7 @@ class Ui_tab_15(object):
         self.display_window_data00.setObjectName(u"display_window_data00")
         self.display_window_data00.setMaximumSize(QSize(70, 100))
         self.display_window_data00.setAutoFillBackground(False)
-        self.display_window_data00.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data00.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data00.setReadOnly(True)
         self.display_window_data00.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -665,7 +665,7 @@ class Ui_tab_15(object):
         self.display_window_data01.setObjectName(u"display_window_data01")
         self.display_window_data01.setMaximumSize(QSize(70, 100))
         self.display_window_data01.setAutoFillBackground(False)
-        self.display_window_data01.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data01.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data01.setReadOnly(True)
         self.display_window_data01.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -692,7 +692,7 @@ class Ui_tab_15(object):
         self.display_level_data01.setObjectName(u"display_level_data01")
         self.display_level_data01.setMaximumSize(QSize(16777215, 100))
         self.display_level_data01.setAutoFillBackground(False)
-        self.display_level_data01.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data01.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data01.setReadOnly(True)
         self.display_level_data01.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -723,7 +723,7 @@ class Ui_tab_15(object):
         self.display_window_data02.setObjectName(u"display_window_data02")
         self.display_window_data02.setMaximumSize(QSize(70, 100))
         self.display_window_data02.setAutoFillBackground(False)
-        self.display_window_data02.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data02.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data02.setReadOnly(True)
         self.display_window_data02.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -750,7 +750,7 @@ class Ui_tab_15(object):
         self.display_level_data02.setObjectName(u"display_level_data02")
         self.display_level_data02.setMaximumSize(QSize(16777215, 100))
         self.display_level_data02.setAutoFillBackground(False)
-        self.display_level_data02.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data02.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data02.setReadOnly(True)
         self.display_level_data02.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -798,7 +798,7 @@ class Ui_tab_15(object):
         self.display_level_data10.setObjectName(u"display_level_data10")
         self.display_level_data10.setMaximumSize(QSize(16777215, 100))
         self.display_level_data10.setAutoFillBackground(False)
-        self.display_level_data10.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data10.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data10.setReadOnly(True)
         self.display_level_data10.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -814,7 +814,7 @@ class Ui_tab_15(object):
         self.display_window_data10.setObjectName(u"display_window_data10")
         self.display_window_data10.setMaximumSize(QSize(70, 100))
         self.display_window_data10.setAutoFillBackground(False)
-        self.display_window_data10.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data10.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data10.setReadOnly(True)
         self.display_window_data10.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -853,7 +853,7 @@ class Ui_tab_15(object):
         self.display_window_data11.setObjectName(u"display_window_data11")
         self.display_window_data11.setMaximumSize(QSize(70, 100))
         self.display_window_data11.setAutoFillBackground(False)
-        self.display_window_data11.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data11.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data11.setReadOnly(True)
         self.display_window_data11.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -880,7 +880,7 @@ class Ui_tab_15(object):
         self.display_level_data11.setObjectName(u"display_level_data11")
         self.display_level_data11.setMaximumSize(QSize(16777215, 100))
         self.display_level_data11.setAutoFillBackground(False)
-        self.display_level_data11.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data11.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data11.setReadOnly(True)
         self.display_level_data11.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -911,7 +911,7 @@ class Ui_tab_15(object):
         self.display_window_data12.setObjectName(u"display_window_data12")
         self.display_window_data12.setMaximumSize(QSize(70, 100))
         self.display_window_data12.setAutoFillBackground(False)
-        self.display_window_data12.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data12.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data12.setReadOnly(True)
         self.display_window_data12.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -938,7 +938,7 @@ class Ui_tab_15(object):
         self.display_level_data12.setObjectName(u"display_level_data12")
         self.display_level_data12.setMaximumSize(QSize(16777215, 100))
         self.display_level_data12.setAutoFillBackground(False)
-        self.display_level_data12.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data12.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data12.setReadOnly(True)
         self.display_level_data12.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -986,7 +986,7 @@ class Ui_tab_15(object):
         self.display_level_data20.setObjectName(u"display_level_data20")
         self.display_level_data20.setMaximumSize(QSize(16777215, 100))
         self.display_level_data20.setAutoFillBackground(False)
-        self.display_level_data20.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data20.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data20.setReadOnly(True)
         self.display_level_data20.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -1002,7 +1002,7 @@ class Ui_tab_15(object):
         self.display_window_data20.setObjectName(u"display_window_data20")
         self.display_window_data20.setMaximumSize(QSize(70, 100))
         self.display_window_data20.setAutoFillBackground(False)
-        self.display_window_data20.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data20.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data20.setReadOnly(True)
         self.display_window_data20.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -1040,7 +1040,7 @@ class Ui_tab_15(object):
         self.display_window_data21.setObjectName(u"display_window_data21")
         self.display_window_data21.setMaximumSize(QSize(70, 100))
         self.display_window_data21.setAutoFillBackground(False)
-        self.display_window_data21.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data21.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data21.setReadOnly(True)
         self.display_window_data21.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -1067,7 +1067,7 @@ class Ui_tab_15(object):
         self.display_level_data21.setObjectName(u"display_level_data21")
         self.display_level_data21.setMaximumSize(QSize(16777215, 100))
         self.display_level_data21.setAutoFillBackground(False)
-        self.display_level_data21.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data21.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data21.setReadOnly(True)
         self.display_level_data21.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -1098,7 +1098,7 @@ class Ui_tab_15(object):
         self.display_window_data22.setObjectName(u"display_window_data22")
         self.display_window_data22.setMaximumSize(QSize(70, 100))
         self.display_window_data22.setAutoFillBackground(False)
-        self.display_window_data22.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_window_data22.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_window_data22.setReadOnly(True)
         self.display_window_data22.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -1125,7 +1125,7 @@ class Ui_tab_15(object):
         self.display_level_data22.setObjectName(u"display_level_data22")
         self.display_level_data22.setMaximumSize(QSize(16777215, 100))
         self.display_level_data22.setAutoFillBackground(False)
-        self.display_level_data22.setStyleSheet(u"color: rgb(0, 0, 0); background-color: white;")
+        self.display_level_data22.setStyleSheet(u"color: #dcdfe4; background-color: #17181b;")
         self.display_level_data22.setReadOnly(True)
         self.display_level_data22.setButtonSymbols(QAbstractSpinBox.NoButtons)
 
@@ -1169,7 +1169,7 @@ class Ui_tab_15(object):
         self.stackedWidget_segmentation.setEnabled(True)
         self.stackedWidget_segmentation.setMinimumSize(QSize(0, 50))
         self.stackedWidget_segmentation.setMaximumSize(QSize(300, 16777215))
-        self.stackedWidget_segmentation.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.stackedWidget_segmentation.setStyleSheet(u"")
         self.page_13 = QWidget()
         self.page_13.setObjectName(u"page_13")
         self.gridLayout_152 = QGridLayout(self.page_13)
@@ -1177,7 +1177,7 @@ class Ui_tab_15(object):
         self.pushButton_Next1 = QPushButton(self.page_13)
         self.pushButton_Next1.setObjectName(u"pushButton_Next1")
         self.pushButton_Next1.setMinimumSize(QSize(0, 50))
-        self.pushButton_Next1.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_Next1.setStyleSheet(u"")
 
         self.gridLayout_152.addWidget(self.pushButton_Next1, 3, 1, 1, 1)
 
@@ -1314,7 +1314,7 @@ class Ui_tab_15(object):
         self.pushButton_Next2.setObjectName(u"pushButton_Next2")
         self.pushButton_Next2.setEnabled(False)
         self.pushButton_Next2.setMinimumSize(QSize(0, 50))
-        self.pushButton_Next2.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_Next2.setStyleSheet(u"")
 
         self.gridLayout_153.addWidget(self.pushButton_Next2, 5, 2, 1, 1)
 
@@ -1344,7 +1344,7 @@ class Ui_tab_15(object):
         self.pushButton_delete = QPushButton(self.groupBox_16)
         self.pushButton_delete.setObjectName(u"pushButton_delete")
         self.pushButton_delete.setMinimumSize(QSize(0, 50))
-        self.pushButton_delete.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_delete.setStyleSheet(u"")
 
         self.gridLayout_159.addWidget(self.pushButton_delete, 1, 0, 1, 1)
 
@@ -1381,7 +1381,7 @@ class Ui_tab_15(object):
         self.pushButton_addBubbles = QPushButton(self.initialization)
         self.pushButton_addBubbles.setObjectName(u"pushButton_addBubbles")
         self.pushButton_addBubbles.setMinimumSize(QSize(0, 50))
-        self.pushButton_addBubbles.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_addBubbles.setStyleSheet(u"")
 
         self.gridLayout_153.addWidget(self.pushButton_addBubbles, 1, 0, 1, 3)
 
@@ -1401,7 +1401,7 @@ class Ui_tab_15(object):
         self.pushButton_Finish.setObjectName(u"pushButton_Finish")
         self.pushButton_Finish.setEnabled(True)
         self.pushButton_Finish.setMinimumSize(QSize(0, 50))
-        self.pushButton_Finish.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_Finish.setStyleSheet(u"")
 
         self.gridLayout_160.addWidget(self.pushButton_Finish, 5, 3, 1, 1)
 

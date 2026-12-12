@@ -129,8 +129,8 @@
           </size>
          </property>
          <property name="styleSheet">
-          <string notr="true">border-color: rgb(170, 170, 170);
-background-color: rgb(131, 131, 131);
+          <string notr="true">border-color: #3a3e45;
+background-color: #25272b;
 </string>
          </property>
          <property name="frameShape">
@@ -401,7 +401,7 @@ background-color: rgb(131, 131, 131);
              </size>
             </property>
             <property name="styleSheet">
-             <string notr="true">background-color: rgb(200, 177, 176);</string>
+             <string notr="true">background-color: #111214;</string>
             </property>
            </widget>
           </item>
@@ -785,7 +785,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
           </size>
          </property>
          <property name="styleSheet">
-          <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+          <string notr="true"/>
          </property>
          <property name="text">
           <string>Export Plots as Images</string>
@@ -901,7 +901,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
          <string>Manually reassign the anatomical region label of the currently selected channel (opens a picker of nearby atlas regions).</string>
         </property>
         <property name="styleSheet">
-         <string notr="true"> QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }</string>
+         <string notr="true"/>
         </property>
         <property name="text">
          <string>CHANGE ANAT REGION</string>
@@ -935,7 +935,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
             <string>Select which channel group / MRID tag to display in the 3D view.</string>
            </property>
            <property name="styleSheet">
-            <string notr="true">color: rgb(224, 27, 36);</string>
+            <string notr="true">color: #ff5c7a;</string>
            </property>
            <property name="editable">
             <bool>false</bool>

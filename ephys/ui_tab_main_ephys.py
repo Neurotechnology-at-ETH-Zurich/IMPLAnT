@@ -80,8 +80,8 @@ class Ui_tab_ephys(object):
         self.frame_32.setObjectName(u"frame_32")
         self.frame_32.setEnabled(True)
         self.frame_32.setMinimumSize(QSize(0, 200))
-        self.frame_32.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_32.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_32.setFrameShape(QFrame.NoFrame)
         self.gridLayout_68 = QGridLayout(self.frame_32)
@@ -219,7 +219,7 @@ class Ui_tab_ephys(object):
         self.vtkWidget_ephys.setObjectName(u"vtkWidget_ephys")
         self.vtkWidget_ephys.setEnabled(True)
         self.vtkWidget_ephys.setMinimumSize(QSize(0, 0))
-        self.vtkWidget_ephys.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_ephys.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_68.addWidget(self.vtkWidget_ephys, 0, 0, 1, 7)
 
@@ -451,7 +451,7 @@ class Ui_tab_ephys(object):
         self.pushButton_saveData = QPushButton(self.tab_7)
         self.pushButton_saveData.setObjectName(u"pushButton_saveData")
         self.pushButton_saveData.setMinimumSize(QSize(0, 50))
-        self.pushButton_saveData.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_saveData.setStyleSheet(u"")
 
         self.gridLayout_185.addWidget(self.pushButton_saveData, 3, 1, 1, 1)
 
@@ -512,7 +512,7 @@ class Ui_tab_ephys(object):
         font1.setPointSize(12)
         font1.setBold(False)
         self.pushButton_anatRegion.setFont(font1)
-        self.pushButton_anatRegion.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_anatRegion.setStyleSheet(u"")
 
         self.gridLayout_168.addWidget(self.pushButton_anatRegion, 4, 1, 1, 2)
 
@@ -525,7 +525,7 @@ class Ui_tab_ephys(object):
         self.comboBox_mridTag.setObjectName(u"comboBox_mridTag")
         self.comboBox_mridTag.setEnabled(True)
         self.comboBox_mridTag.setMinimumSize(QSize(0, 0))
-        self.comboBox_mridTag.setStyleSheet(u"color: rgb(224, 27, 36);")
+        self.comboBox_mridTag.setStyleSheet(u"color: #ff5c7a;")
         self.comboBox_mridTag.setEditable(False)
         self.comboBox_mridTag.setInsertPolicy(QComboBox.InsertAtBottom)
         self.comboBox_mridTag.setSizeAdjustPolicy(QComboBox.AdjustToContents)

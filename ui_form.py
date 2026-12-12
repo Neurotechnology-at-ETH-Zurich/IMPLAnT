@@ -138,7 +138,7 @@ class Ui_MainWindow(object):
         self.tabWidget.setMouseTracking(False)
         self.tabWidget.setContextMenuPolicy(Qt.NoContextMenu)
         self.tabWidget.setLayoutDirection(Qt.LeftToRight)
-        self.tabWidget.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.tabWidget.setStyleSheet(u"")
         self.tabWidget.setTabBarAutoHide(False)
         self.PostSurgery = QWidget()
         self.PostSurgery.setObjectName(u"PostSurgery")
@@ -220,8 +220,8 @@ class Ui_MainWindow(object):
         self.frame_8 = QFrame(self.groupBox_time20)
         self.frame_8.setObjectName(u"frame_8")
         self.frame_8.setMinimumSize(QSize(0, 200))
-        self.frame_8.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_8.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_8.setFrameShape(QFrame.NoFrame)
         self.gridLayout_98 = QGridLayout(self.frame_8)
@@ -231,7 +231,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data20 = QPushButton(self.frame_8)
         self.fit_to_zoom_data20.setObjectName(u"fit_to_zoom_data20")
         self.fit_to_zoom_data20.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data20.setAutoDefault(False)
         self.fit_to_zoom_data20.setFlat(False)
 
@@ -239,7 +239,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data20 = QVTKRenderWindowInteractor(self.frame_8)
         self.vtkWidget_data20.setObjectName(u"vtkWidget_data20")
-        self.vtkWidget_data20.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data20.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_98.addWidget(self.vtkWidget_data20, 0, 0, 1, 9)
 
@@ -480,8 +480,8 @@ class Ui_MainWindow(object):
         self.frame_29.setObjectName(u"frame_29")
         self.frame_29.setEnabled(True)
         self.frame_29.setMinimumSize(QSize(0, 200))
-        self.frame_29.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_29.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_29.setFrameShape(QFrame.NoFrame)
         self.gridLayout_94 = QGridLayout(self.frame_29)
@@ -524,7 +524,7 @@ class Ui_MainWindow(object):
         self.vtkWidget_data23 = QVTKRenderWindowInteractor(self.frame_29)
         self.vtkWidget_data23.setObjectName(u"vtkWidget_data23")
         self.vtkWidget_data23.setEnabled(True)
-        self.vtkWidget_data23.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data23.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_94.addWidget(self.vtkWidget_data23, 0, 0, 1, 8)
 
@@ -532,7 +532,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data23.setObjectName(u"fit_to_zoom_data23")
         self.fit_to_zoom_data23.setEnabled(False)
         self.fit_to_zoom_data23.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data23.setAutoDefault(False)
         self.fit_to_zoom_data23.setFlat(False)
 
@@ -609,8 +609,8 @@ class Ui_MainWindow(object):
         self.frame_19 = QFrame(self.groupBox_time21)
         self.frame_19.setObjectName(u"frame_19")
         self.frame_19.setMinimumSize(QSize(0, 200))
-        self.frame_19.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_19.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_19.setFrameShape(QFrame.NoFrame)
         self.gridLayout_92 = QGridLayout(self.frame_19)
@@ -620,7 +620,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data21 = QPushButton(self.frame_19)
         self.fit_to_zoom_data21.setObjectName(u"fit_to_zoom_data21")
         self.fit_to_zoom_data21.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data21.setAutoDefault(False)
         self.fit_to_zoom_data21.setFlat(False)
 
@@ -628,7 +628,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data21 = QVTKRenderWindowInteractor(self.frame_19)
         self.vtkWidget_data21.setObjectName(u"vtkWidget_data21")
-        self.vtkWidget_data21.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data21.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_92.addWidget(self.vtkWidget_data21, 0, 0, 1, 11)
 
@@ -694,8 +694,8 @@ class Ui_MainWindow(object):
         self.frame_25 = QFrame(self.groupBox_time22)
         self.frame_25.setObjectName(u"frame_25")
         self.frame_25.setMinimumSize(QSize(0, 200))
-        self.frame_25.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_25.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_25.setFrameShape(QFrame.NoFrame)
         self.gridLayout_96 = QGridLayout(self.frame_25)
@@ -705,7 +705,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data22 = QPushButton(self.frame_25)
         self.fit_to_zoom_data22.setObjectName(u"fit_to_zoom_data22")
         self.fit_to_zoom_data22.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data22.setAutoDefault(False)
         self.fit_to_zoom_data22.setFlat(False)
 
@@ -713,7 +713,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data22 = QVTKRenderWindowInteractor(self.frame_25)
         self.vtkWidget_data22.setObjectName(u"vtkWidget_data22")
-        self.vtkWidget_data22.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data22.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_96.addWidget(self.vtkWidget_data22, 0, 0, 1, 8)
 
@@ -778,8 +778,8 @@ class Ui_MainWindow(object):
         self.frame_31 = QFrame(self.groupbox_legend2)
         self.frame_31.setObjectName(u"frame_31")
         self.frame_31.setEnabled(True)
-        self.frame_31.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_31.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_31.setFrameShape(QFrame.NoFrame)
         self.gridLayout_135 = QGridLayout(self.frame_31)
@@ -791,7 +791,7 @@ class Ui_MainWindow(object):
         self.vtkWidget_legend2.setEnabled(True)
         self.vtkWidget_legend2.setMinimumSize(QSize(0, 30))
         self.vtkWidget_legend2.setMaximumSize(QSize(16777215, 167))
-        self.vtkWidget_legend2.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_legend2.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_135.addWidget(self.vtkWidget_legend2, 0, 0, 1, 1)
 
@@ -998,8 +998,8 @@ class Ui_MainWindow(object):
         self.frame_26.setObjectName(u"frame_26")
         self.frame_26.setEnabled(True)
         self.frame_26.setMinimumSize(QSize(0, 200))
-        self.frame_26.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_26.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_26.setFrameShape(QFrame.NoFrame)
         self.gridLayout_48 = QGridLayout(self.frame_26)
@@ -1009,7 +1009,7 @@ class Ui_MainWindow(object):
         self.vtkWidget_data03 = QVTKRenderWindowInteractor(self.frame_26)
         self.vtkWidget_data03.setObjectName(u"vtkWidget_data03")
         self.vtkWidget_data03.setEnabled(True)
-        self.vtkWidget_data03.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data03.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_48.addWidget(self.vtkWidget_data03, 0, 0, 1, 7)
 
@@ -1032,8 +1032,8 @@ class Ui_MainWindow(object):
         self.frame_3 = QFrame(self.groupBox_time00)
         self.frame_3.setObjectName(u"frame_3")
         self.frame_3.setMinimumSize(QSize(0, 200))
-        self.frame_3.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_3.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_3.setFrameShape(QFrame.NoFrame)
         self.gridLayout_52 = QGridLayout(self.frame_3)
@@ -1043,7 +1043,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data00 = QPushButton(self.frame_3)
         self.fit_to_zoom_data00.setObjectName(u"fit_to_zoom_data00")
         self.fit_to_zoom_data00.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data00.setAutoDefault(False)
         self.fit_to_zoom_data00.setFlat(False)
 
@@ -1051,7 +1051,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data00 = QVTKRenderWindowInteractor(self.frame_3)
         self.vtkWidget_data00.setObjectName(u"vtkWidget_data00")
-        self.vtkWidget_data00.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data00.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_52.addWidget(self.vtkWidget_data00, 0, 0, 1, 9)
 
@@ -1128,8 +1128,8 @@ class Ui_MainWindow(object):
         self.frame_17 = QFrame(self.groupBox_time01)
         self.frame_17.setObjectName(u"frame_17")
         self.frame_17.setMinimumSize(QSize(0, 200))
-        self.frame_17.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_17.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_17.setFrameShape(QFrame.NoFrame)
         self.gridLayout_51 = QGridLayout(self.frame_17)
@@ -1156,7 +1156,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data01 = QPushButton(self.frame_17)
         self.fit_to_zoom_data01.setObjectName(u"fit_to_zoom_data01")
         self.fit_to_zoom_data01.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data01.setAutoDefault(False)
         self.fit_to_zoom_data01.setFlat(False)
 
@@ -1193,7 +1193,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data01 = QVTKRenderWindowInteractor(self.frame_17)
         self.vtkWidget_data01.setObjectName(u"vtkWidget_data01")
-        self.vtkWidget_data01.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data01.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_51.addWidget(self.vtkWidget_data01, 0, 0, 1, 11)
 
@@ -1268,8 +1268,8 @@ class Ui_MainWindow(object):
         self.frame_23 = QFrame(self.groupBox_time02)
         self.frame_23.setObjectName(u"frame_23")
         self.frame_23.setMinimumSize(QSize(0, 200))
-        self.frame_23.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_23.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_23.setFrameShape(QFrame.NoFrame)
         self.gridLayout_50 = QGridLayout(self.frame_23)
@@ -1326,7 +1326,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data02 = QPushButton(self.frame_23)
         self.fit_to_zoom_data02.setObjectName(u"fit_to_zoom_data02")
         self.fit_to_zoom_data02.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data02.setAutoDefault(False)
         self.fit_to_zoom_data02.setFlat(False)
 
@@ -1334,7 +1334,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data02 = QVTKRenderWindowInteractor(self.frame_23)
         self.vtkWidget_data02.setObjectName(u"vtkWidget_data02")
-        self.vtkWidget_data02.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data02.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_50.addWidget(self.vtkWidget_data02, 0, 0, 1, 8)
 
@@ -1385,8 +1385,8 @@ class Ui_MainWindow(object):
         self.frame_27 = QFrame(self.groupbox_legend0)
         self.frame_27.setObjectName(u"frame_27")
         self.frame_27.setEnabled(True)
-        self.frame_27.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_27.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_27.setFrameShape(QFrame.NoFrame)
         self.gridLayout_47 = QGridLayout(self.frame_27)
@@ -1398,7 +1398,7 @@ class Ui_MainWindow(object):
         self.vtkWidget_legend0.setEnabled(True)
         self.vtkWidget_legend0.setMinimumSize(QSize(0, 30))
         self.vtkWidget_legend0.setMaximumSize(QSize(16777215, 167))
-        self.vtkWidget_legend0.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_legend0.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_47.addWidget(self.vtkWidget_legend0, 0, 0, 1, 1)
 
@@ -1484,7 +1484,7 @@ class Ui_MainWindow(object):
         self.pushButton_tp_lambda.setObjectName(u"pushButton_tp_lambda")
         self.pushButton_tp_lambda.setMinimumSize(QSize(0, 50))
         self.pushButton_tp_lambda.setMaximumSize(QSize(16777215, 16777215))
-        self.pushButton_tp_lambda.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_tp_lambda.setStyleSheet(u"")
 
         self.gridLayout_176.addWidget(self.pushButton_tp_lambda, 0, 1, 1, 3)
 
@@ -1589,7 +1589,7 @@ class Ui_MainWindow(object):
         self.pushButton_tp_bregma.setMinimumSize(QSize(0, 50))
         self.pushButton_tp_bregma.setMaximumSize(QSize(16777215, 16777215))
         self.pushButton_tp_bregma.setAutoFillBackground(False)
-        self.pushButton_tp_bregma.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_tp_bregma.setStyleSheet(u"")
 
         self.gridLayout_136.addWidget(self.pushButton_tp_bregma, 0, 1, 1, 3)
 
@@ -1772,7 +1772,7 @@ class Ui_MainWindow(object):
         palette.setBrush(QPalette.ColorGroup.Disabled, QPalette.ColorRole.PlaceholderText, brush5)
 #endif
         self.pushButton_tp_next0.setPalette(palette)
-        self.pushButton_tp_next0.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_tp_next0.setStyleSheet(u"")
 
         self.gridLayout_75.addWidget(self.pushButton_tp_next0, 12, 0, 1, 2)
 
@@ -1801,7 +1801,7 @@ class Ui_MainWindow(object):
         self.pushButton_PyLdetection = QPushButton(self.page_6)
         self.pushButton_PyLdetection.setObjectName(u"pushButton_PyLdetection")
         self.pushButton_PyLdetection.setEnabled(False)
-        self.pushButton_PyLdetection.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_PyLdetection.setStyleSheet(u"")
 
         self.gridLayout_187.addWidget(self.pushButton_PyLdetection, 14, 0, 1, 2)
 
@@ -1809,7 +1809,7 @@ class Ui_MainWindow(object):
         self.pushButton_SaveTraj.setObjectName(u"pushButton_SaveTraj")
         self.pushButton_SaveTraj.setMinimumSize(QSize(0, 50))
         self.pushButton_SaveTraj.setAutoFillBackground(False)
-        self.pushButton_SaveTraj.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_SaveTraj.setStyleSheet(u"")
 
         self.gridLayout_187.addWidget(self.pushButton_SaveTraj, 15, 0, 1, 2)
 
@@ -1837,7 +1837,7 @@ class Ui_MainWindow(object):
         self.pushButton_geometry_dfx = QPushButton(self.page_25)
         self.pushButton_geometry_dfx.setObjectName(u"pushButton_geometry_dfx")
         self.pushButton_geometry_dfx.setMinimumSize(QSize(0, 50))
-        self.pushButton_geometry_dfx.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_geometry_dfx.setStyleSheet(u"")
 
         self.gridLayout_210.addWidget(self.pushButton_geometry_dfx, 0, 0, 1, 1)
 
@@ -1883,7 +1883,7 @@ class Ui_MainWindow(object):
         self.pushButton_tp_3d = QPushButton(self.page_6)
         self.pushButton_tp_3d.setObjectName(u"pushButton_tp_3d")
         self.pushButton_tp_3d.setMinimumSize(QSize(0, 50))
-        self.pushButton_tp_3d.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_tp_3d.setStyleSheet(u"")
 
         self.gridLayout_187.addWidget(self.pushButton_tp_3d, 0, 0, 1, 2)
 
@@ -1906,7 +1906,7 @@ class Ui_MainWindow(object):
         self.pushButton_insertionPoint.setMinimumSize(QSize(0, 50))
         self.pushButton_insertionPoint.setMaximumSize(QSize(16777215, 16777215))
         self.pushButton_insertionPoint.setAutoFillBackground(False)
-        self.pushButton_insertionPoint.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_insertionPoint.setStyleSheet(u"")
 
         self.gridLayout_221.addWidget(self.pushButton_insertionPoint, 1, 1, 1, 3)
 
@@ -1951,7 +1951,7 @@ class Ui_MainWindow(object):
         self.pushButton_nextShank = QPushButton(self.groupBox_79)
         self.pushButton_nextShank.setObjectName(u"pushButton_nextShank")
         self.pushButton_nextShank.setMinimumSize(QSize(50, 50))
-        self.pushButton_nextShank.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_nextShank.setStyleSheet(u"")
 
         self.gridLayout_221.addWidget(self.pushButton_nextShank, 7, 1, 1, 3)
 
@@ -2016,7 +2016,7 @@ class Ui_MainWindow(object):
         self.gridLayout_81.setObjectName(u"gridLayout_81")
         self.vtkWidget_data_seg3D = QVTKRenderWindowInteractor(self.frame_vis3D)
         self.vtkWidget_data_seg3D.setObjectName(u"vtkWidget_data_seg3D")
-        self.vtkWidget_data_seg3D.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data_seg3D.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_81.addWidget(self.vtkWidget_data_seg3D, 0, 0, 1, 1)
 
@@ -2062,8 +2062,8 @@ class Ui_MainWindow(object):
         self.frame_9 = QFrame(self.page_3)
         self.frame_9.setObjectName(u"frame_9")
         self.frame_9.setMinimumSize(QSize(0, 200))
-        self.frame_9.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_9.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_9.setFrameShape(QFrame.NoFrame)
         self.gridLayout_144 = QGridLayout(self.frame_9)
@@ -2090,7 +2090,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data3d1 = QPushButton(self.frame_9)
         self.fit_to_zoom_data3d1.setObjectName(u"fit_to_zoom_data3d1")
         self.fit_to_zoom_data3d1.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data3d1.setAutoDefault(False)
         self.fit_to_zoom_data3d1.setFlat(False)
 
@@ -2127,7 +2127,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data_sagittal = QVTKRenderWindowInteractor(self.frame_9)
         self.vtkWidget_data_sagittal.setObjectName(u"vtkWidget_data_sagittal")
-        self.vtkWidget_data_sagittal.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data_sagittal.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_144.addWidget(self.vtkWidget_data_sagittal, 1, 0, 1, 9)
 
@@ -2162,8 +2162,8 @@ class Ui_MainWindow(object):
         self.frame_16 = QFrame(self.page_33)
         self.frame_16.setObjectName(u"frame_16")
         self.frame_16.setMinimumSize(QSize(0, 200))
-        self.frame_16.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_16.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_16.setFrameShape(QFrame.NoFrame)
         self.gridLayout_228 = QGridLayout(self.frame_16)
@@ -2190,7 +2190,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data3d1_3 = QPushButton(self.frame_16)
         self.fit_to_zoom_data3d1_3.setObjectName(u"fit_to_zoom_data3d1_3")
         self.fit_to_zoom_data3d1_3.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data3d1_3.setAutoDefault(False)
         self.fit_to_zoom_data3d1_3.setFlat(False)
 
@@ -2227,7 +2227,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data_sagittal_3 = QVTKRenderWindowInteractor(self.frame_16)
         self.vtkWidget_data_sagittal_3.setObjectName(u"vtkWidget_data_sagittal_3")
-        self.vtkWidget_data_sagittal_3.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data_sagittal_3.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_228.addWidget(self.vtkWidget_data_sagittal_3, 1, 0, 1, 9)
 
@@ -2258,7 +2258,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_trajPlan_2 = QVTKRenderWindowInteractor(self.page_4)
         self.vtkWidget_trajPlan_2.setObjectName(u"vtkWidget_trajPlan_2")
-        self.vtkWidget_trajPlan_2.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_trajPlan_2.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_174.addWidget(self.vtkWidget_trajPlan_2, 1, 0, 1, 2)
 
@@ -2292,8 +2292,8 @@ class Ui_MainWindow(object):
         self.frame_10 = QFrame(self.page_7)
         self.frame_10.setObjectName(u"frame_10")
         self.frame_10.setMinimumSize(QSize(0, 200))
-        self.frame_10.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_10.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_10.setFrameShape(QFrame.NoFrame)
         self.gridLayout_145 = QGridLayout(self.frame_10)
@@ -2320,7 +2320,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data3d2 = QPushButton(self.frame_10)
         self.fit_to_zoom_data3d2.setObjectName(u"fit_to_zoom_data3d2")
         self.fit_to_zoom_data3d2.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data3d2.setAutoDefault(False)
         self.fit_to_zoom_data3d2.setFlat(False)
 
@@ -2328,7 +2328,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data_coronal = QVTKRenderWindowInteractor(self.frame_10)
         self.vtkWidget_data_coronal.setObjectName(u"vtkWidget_data_coronal")
-        self.vtkWidget_data_coronal.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data_coronal.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_145.addWidget(self.vtkWidget_data_coronal, 0, 0, 1, 9)
 
@@ -2392,8 +2392,8 @@ class Ui_MainWindow(object):
         self.frame_14 = QFrame(self.page_32)
         self.frame_14.setObjectName(u"frame_14")
         self.frame_14.setMinimumSize(QSize(0, 200))
-        self.frame_14.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_14.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_14.setFrameShape(QFrame.NoFrame)
         self.gridLayout_226 = QGridLayout(self.frame_14)
@@ -2420,7 +2420,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data3d2_3 = QPushButton(self.frame_14)
         self.fit_to_zoom_data3d2_3.setObjectName(u"fit_to_zoom_data3d2_3")
         self.fit_to_zoom_data3d2_3.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data3d2_3.setAutoDefault(False)
         self.fit_to_zoom_data3d2_3.setFlat(False)
 
@@ -2428,7 +2428,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data_coronal_3 = QVTKRenderWindowInteractor(self.frame_14)
         self.vtkWidget_data_coronal_3.setObjectName(u"vtkWidget_data_coronal_3")
-        self.vtkWidget_data_coronal_3.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data_coronal_3.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_226.addWidget(self.vtkWidget_data_coronal_3, 0, 0, 1, 9)
 
@@ -2478,7 +2478,7 @@ class Ui_MainWindow(object):
         self.gridLayout_184.setContentsMargins(0, 0, 0, 0)
         self.vtkWidget_trajPlan_1 = QVTKRenderWindowInteractor(self.page_10)
         self.vtkWidget_trajPlan_1.setObjectName(u"vtkWidget_trajPlan_1")
-        self.vtkWidget_trajPlan_1.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_trajPlan_1.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_184.addWidget(self.vtkWidget_trajPlan_1, 1, 0, 1, 2)
 
@@ -2522,8 +2522,8 @@ class Ui_MainWindow(object):
         self.frame_11 = QFrame(self.page_11)
         self.frame_11.setObjectName(u"frame_11")
         self.frame_11.setMinimumSize(QSize(0, 200))
-        self.frame_11.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_11.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_11.setFrameShape(QFrame.NoFrame)
         self.gridLayout_146 = QGridLayout(self.frame_11)
@@ -2562,7 +2562,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data3d0 = QPushButton(self.frame_11)
         self.fit_to_zoom_data3d0.setObjectName(u"fit_to_zoom_data3d0")
         self.fit_to_zoom_data3d0.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data3d0.setAutoDefault(False)
         self.fit_to_zoom_data3d0.setFlat(False)
 
@@ -2593,7 +2593,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data_axial = QVTKRenderWindowInteractor(self.frame_11)
         self.vtkWidget_data_axial.setObjectName(u"vtkWidget_data_axial")
-        self.vtkWidget_data_axial.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data_axial.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_146.addWidget(self.vtkWidget_data_axial, 0, 0, 1, 9)
 
@@ -2627,8 +2627,8 @@ class Ui_MainWindow(object):
         self.frame_12 = QFrame(self.page_19)
         self.frame_12.setObjectName(u"frame_12")
         self.frame_12.setMinimumSize(QSize(0, 200))
-        self.frame_12.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_12.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_12.setFrameShape(QFrame.NoFrame)
         self.gridLayout_194 = QGridLayout(self.frame_12)
@@ -2637,7 +2637,7 @@ class Ui_MainWindow(object):
         self.gridLayout_194.setContentsMargins(4, 4, 4, 4)
         self.vtkWidget_data_sagittal_2 = QVTKRenderWindowInteractor(self.frame_12)
         self.vtkWidget_data_sagittal_2.setObjectName(u"vtkWidget_data_sagittal_2")
-        self.vtkWidget_data_sagittal_2.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data_sagittal_2.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_194.addWidget(self.vtkWidget_data_sagittal_2, 1, 0, 1, 9)
 
@@ -2688,7 +2688,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data3d1_2 = QPushButton(self.frame_12)
         self.fit_to_zoom_data3d1_2.setObjectName(u"fit_to_zoom_data3d1_2")
         self.fit_to_zoom_data3d1_2.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data3d1_2.setAutoDefault(False)
         self.fit_to_zoom_data3d1_2.setFlat(False)
 
@@ -2711,7 +2711,7 @@ class Ui_MainWindow(object):
         self.gridLayout_195.setContentsMargins(0, 0, 0, 0)
         self.vtkWidget_trajPlan_3 = QVTKRenderWindowInteractor(self.page_20)
         self.vtkWidget_trajPlan_3.setObjectName(u"vtkWidget_trajPlan_3")
-        self.vtkWidget_trajPlan_3.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_trajPlan_3.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_195.addWidget(self.vtkWidget_trajPlan_3, 2, 0, 1, 2)
 
@@ -3020,7 +3020,7 @@ class Ui_MainWindow(object):
         self.pushButton_tp_deep.setObjectName(u"pushButton_tp_deep")
         self.pushButton_tp_deep.setMinimumSize(QSize(0, 50))
         self.pushButton_tp_deep.setMaximumSize(QSize(16777215, 16777215))
-        self.pushButton_tp_deep.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_tp_deep.setStyleSheet(u"")
 
         self.gridLayout_188.addWidget(self.pushButton_tp_deep, 0, 0, 1, 3)
 
@@ -3114,7 +3114,7 @@ class Ui_MainWindow(object):
         self.pushButton_tp_insert.setObjectName(u"pushButton_tp_insert")
         self.pushButton_tp_insert.setMinimumSize(QSize(0, 50))
         self.pushButton_tp_insert.setMaximumSize(QSize(16777215, 16777215))
-        self.pushButton_tp_insert.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_tp_insert.setStyleSheet(u"")
 
         self.gridLayout_189.addWidget(self.pushButton_tp_insert, 0, 1, 1, 3)
 
@@ -3170,7 +3170,7 @@ class Ui_MainWindow(object):
         self.pushButton_removeShank = QPushButton(self.groupBox_73)
         self.pushButton_removeShank.setObjectName(u"pushButton_removeShank")
         self.pushButton_removeShank.setMaximumSize(QSize(16777215, 40))
-        self.pushButton_removeShank.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_removeShank.setStyleSheet(u"")
 
         self.gridLayout_216.addWidget(self.pushButton_removeShank, 5, 0, 1, 1)
 
@@ -3191,7 +3191,7 @@ class Ui_MainWindow(object):
         self.pushButton_addShank = QPushButton(self.groupBox_73)
         self.pushButton_addShank.setObjectName(u"pushButton_addShank")
         self.pushButton_addShank.setMaximumSize(QSize(16777215, 40))
-        self.pushButton_addShank.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_addShank.setStyleSheet(u"")
 
         self.gridLayout_216.addWidget(self.pushButton_addShank, 4, 0, 1, 1)
 
@@ -3273,7 +3273,7 @@ class Ui_MainWindow(object):
         self.pushButton_dfx_ok = QPushButton(self.page_24)
         self.pushButton_dfx_ok.setObjectName(u"pushButton_dfx_ok")
         self.pushButton_dfx_ok.setMinimumSize(QSize(0, 50))
-        self.pushButton_dfx_ok.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_dfx_ok.setStyleSheet(u"")
         self.pushButton_dfx_ok.setIconSize(QSize(20, 20))
 
         self.gridLayout_149.addWidget(self.pushButton_dfx_ok, 2, 2, 1, 1)
@@ -3281,7 +3281,7 @@ class Ui_MainWindow(object):
         self.pushButton_plot_probe = QPushButton(self.page_24)
         self.pushButton_plot_probe.setObjectName(u"pushButton_plot_probe")
         self.pushButton_plot_probe.setMinimumSize(QSize(0, 50))
-        self.pushButton_plot_probe.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_plot_probe.setStyleSheet(u"")
 
         self.gridLayout_149.addWidget(self.pushButton_plot_probe, 2, 1, 1, 1)
 
@@ -3298,14 +3298,14 @@ class Ui_MainWindow(object):
         self.pushButton_xml = QPushButton(self.groupBox_69)
         self.pushButton_xml.setObjectName(u"pushButton_xml")
         self.pushButton_xml.setMinimumSize(QSize(0, 50))
-        self.pushButton_xml.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_xml.setStyleSheet(u"")
 
         self.gridLayout_208.addWidget(self.pushButton_xml, 10, 0, 1, 3)
 
         self.pushButton_dfx_run = QPushButton(self.groupBox_69)
         self.pushButton_dfx_run.setObjectName(u"pushButton_dfx_run")
         self.pushButton_dfx_run.setMinimumSize(QSize(0, 50))
-        self.pushButton_dfx_run.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_dfx_run.setStyleSheet(u"")
 
         self.gridLayout_208.addWidget(self.pushButton_dfx_run, 12, 0, 1, 1)
 
@@ -3425,7 +3425,7 @@ class Ui_MainWindow(object):
         self.pushButton_dfx = QPushButton(self.groupBox_69)
         self.pushButton_dfx.setObjectName(u"pushButton_dfx")
         self.pushButton_dfx.setMinimumSize(QSize(0, 50))
-        self.pushButton_dfx.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_dfx.setStyleSheet(u"")
 
         self.gridLayout_208.addWidget(self.pushButton_dfx, 0, 0, 1, 3)
 
@@ -3477,8 +3477,8 @@ class Ui_MainWindow(object):
         self.frame_30 = QFrame(self.groupbox_legend1)
         self.frame_30.setObjectName(u"frame_30")
         self.frame_30.setEnabled(True)
-        self.frame_30.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_30.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_30.setFrameShape(QFrame.NoFrame)
         self.gridLayout_114 = QGridLayout(self.frame_30)
@@ -3490,7 +3490,7 @@ class Ui_MainWindow(object):
         self.vtkWidget_legend1.setEnabled(True)
         self.vtkWidget_legend1.setMinimumSize(QSize(0, 30))
         self.vtkWidget_legend1.setMaximumSize(QSize(16777215, 167))
-        self.vtkWidget_legend1.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_legend1.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_114.addWidget(self.vtkWidget_legend1, 0, 0, 1, 1)
 
@@ -3510,8 +3510,8 @@ class Ui_MainWindow(object):
         self.frame_7 = QFrame(self.groupBox_time11)
         self.frame_7.setObjectName(u"frame_7")
         self.frame_7.setMinimumSize(QSize(0, 200))
-        self.frame_7.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_7.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_7.setFrameShape(QFrame.NoFrame)
         self.gridLayout_82 = QGridLayout(self.frame_7)
@@ -3521,7 +3521,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data11 = QPushButton(self.frame_7)
         self.fit_to_zoom_data11.setObjectName(u"fit_to_zoom_data11")
         self.fit_to_zoom_data11.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data11.setAutoDefault(False)
         self.fit_to_zoom_data11.setFlat(False)
 
@@ -3529,7 +3529,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data11 = QVTKRenderWindowInteractor(self.frame_7)
         self.vtkWidget_data11.setObjectName(u"vtkWidget_data11")
-        self.vtkWidget_data11.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data11.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_82.addWidget(self.vtkWidget_data11, 0, 0, 1, 9)
 
@@ -3626,8 +3626,8 @@ class Ui_MainWindow(object):
         self.frame_28.setObjectName(u"frame_28")
         self.frame_28.setEnabled(True)
         self.frame_28.setMinimumSize(QSize(0, 200))
-        self.frame_28.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_28.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_28.setFrameShape(QFrame.NoFrame)
         self.gridLayout_88 = QGridLayout(self.frame_28)
@@ -3638,7 +3638,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data13.setObjectName(u"fit_to_zoom_data13")
         self.fit_to_zoom_data13.setEnabled(True)
         self.fit_to_zoom_data13.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data13.setAutoDefault(False)
         self.fit_to_zoom_data13.setFlat(False)
 
@@ -3647,7 +3647,7 @@ class Ui_MainWindow(object):
         self.vtkWidget_data13 = QVTKRenderWindowInteractor(self.frame_28)
         self.vtkWidget_data13.setObjectName(u"vtkWidget_data13")
         self.vtkWidget_data13.setEnabled(True)
-        self.vtkWidget_data13.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data13.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_88.addWidget(self.vtkWidget_data13, 0, 0, 1, 8)
 
@@ -3773,8 +3773,8 @@ class Ui_MainWindow(object):
         self.frame_18 = QFrame(self.groupBox_time12)
         self.frame_18.setObjectName(u"frame_18")
         self.frame_18.setMinimumSize(QSize(0, 200))
-        self.frame_18.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_18.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_18.setFrameShape(QFrame.NoFrame)
         self.gridLayout_86 = QGridLayout(self.frame_18)
@@ -3784,7 +3784,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data12 = QPushButton(self.frame_18)
         self.fit_to_zoom_data12.setObjectName(u"fit_to_zoom_data12")
         self.fit_to_zoom_data12.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data12.setAutoDefault(False)
         self.fit_to_zoom_data12.setFlat(False)
 
@@ -3792,7 +3792,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data12 = QVTKRenderWindowInteractor(self.frame_18)
         self.vtkWidget_data12.setObjectName(u"vtkWidget_data12")
-        self.vtkWidget_data12.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data12.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_86.addWidget(self.vtkWidget_data12, 0, 0, 1, 11)
 
@@ -4015,8 +4015,8 @@ class Ui_MainWindow(object):
         self.frame_24 = QFrame(self.groupBox_time10)
         self.frame_24.setObjectName(u"frame_24")
         self.frame_24.setMinimumSize(QSize(0, 200))
-        self.frame_24.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_24.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_24.setFrameShape(QFrame.NoFrame)
         self.gridLayout_84 = QGridLayout(self.frame_24)
@@ -4044,7 +4044,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data10 = QPushButton(self.frame_24)
         self.fit_to_zoom_data10.setObjectName(u"fit_to_zoom_data10")
         self.fit_to_zoom_data10.setStyleSheet(u"\n"
-"background-color: rgb(0, 153, 255);")
+"")
         self.fit_to_zoom_data10.setAutoDefault(False)
         self.fit_to_zoom_data10.setFlat(False)
 
@@ -4052,7 +4052,7 @@ class Ui_MainWindow(object):
 
         self.vtkWidget_data10 = QVTKRenderWindowInteractor(self.frame_24)
         self.vtkWidget_data10.setObjectName(u"vtkWidget_data10")
-        self.vtkWidget_data10.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_data10.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_84.addWidget(self.vtkWidget_data10, 0, 0, 1, 8)
 
@@ -4225,8 +4225,8 @@ class Ui_MainWindow(object):
         self.frame_33.setObjectName(u"frame_33")
         self.frame_33.setEnabled(True)
         self.frame_33.setMinimumSize(QSize(0, 200))
-        self.frame_33.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_33.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_33.setFrameShape(QFrame.NoFrame)
         self.gridLayout_147 = QGridLayout(self.frame_33)
@@ -4295,7 +4295,7 @@ class Ui_MainWindow(object):
         self.vtkWidget_vis3D.setObjectName(u"vtkWidget_vis3D")
         self.vtkWidget_vis3D.setEnabled(True)
         self.vtkWidget_vis3D.setMinimumSize(QSize(500, 0))
-        self.vtkWidget_vis3D.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_vis3D.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_147.addWidget(self.vtkWidget_vis3D, 0, 0, 1, 8)
 
@@ -4346,8 +4346,8 @@ class Ui_MainWindow(object):
         self.dockWidget_ephys = QDockWidget(MainWindow)
         self.dockWidget_ephys.setObjectName(u"dockWidget_ephys")
         self.dockWidget_ephys.setStyleSheet(u"QPushButton:checked {\n"
-"                background-color: palette(highlight);\n"
-"                color: palette(highlighted-text);\n"
+"                background-color: #36d7ff;\n"
+"                color: #1e1f22;\n"
 "            }\n"
 "            QPushButton:hover {\n"
 "                background-color: rgba(255, 255, 255, 30);\n"

@@ -32,8 +32,8 @@ class Ui_Dock_ephys(object):
         self.pushButton_lfp = QPushButton(Dock_ephys)
         self.pushButton_lfp.setObjectName(u"pushButton_lfp")
         self.pushButton_lfp.setStyleSheet(u"QPushButton:checked {\n"
-"                background-color: palette(highlight);\n"
-"                color: palette(highlighted-text);\n"
+"                background-color: #36d7ff;\n"
+"                color: #1e1f22;\n"
 "            }\n"
 "            QPushButton:hover {\n"
 "                background-color: rgba(255, 255, 255, 30);\n"
@@ -88,8 +88,8 @@ class Ui_Dock_ephys(object):
         self.pushButton_selectTime = QPushButton(Dock_ephys)
         self.pushButton_selectTime.setObjectName(u"pushButton_selectTime")
         self.pushButton_selectTime.setStyleSheet(u"QPushButton:checked {\n"
-"                background-color: palette(highlight);\n"
-"                color: palette(highlighted-text);\n"
+"                background-color: #36d7ff;\n"
+"                color: #1e1f22;\n"
 "            }\n"
 "            QPushButton:hover {\n"
 "                background-color: rgba(255, 255, 255, 30);\n"
@@ -135,8 +135,8 @@ class Ui_Dock_ephys(object):
         self.pushButton_timeline.setObjectName(u"pushButton_timeline")
         self.pushButton_timeline.setEnabled(True)
         self.pushButton_timeline.setStyleSheet(u"QPushButton:checked {\n"
-"                background-color: palette(highlight);\n"
-"                color: palette(highlighted-text);\n"
+"                background-color: #36d7ff;\n"
+"                color: #1e1f22;\n"
 "            }\n"
 "            QPushButton:hover {\n"
 "                background-color: rgba(255, 255, 255, 30);\n"
@@ -155,8 +155,8 @@ class Ui_Dock_ephys(object):
         self.pushButton_measurement.setObjectName(u"pushButton_measurement")
         self.pushButton_measurement.setEnabled(True)
         self.pushButton_measurement.setStyleSheet(u"QPushButton:checked {\n"
-"                background-color: palette(highlight);\n"
-"                color: palette(highlighted-text);\n"
+"                background-color: #36d7ff;\n"
+"                color: #1e1f22;\n"
 "            }\n"
 "            QPushButton:hover {\n"
 "                background-color: rgba(255, 255, 255, 30);\n"
@@ -305,8 +305,8 @@ class Ui_Dock_ephys(object):
         self.pushButton_zoomIn = QPushButton(Dock_ephys)
         self.pushButton_zoomIn.setObjectName(u"pushButton_zoomIn")
         self.pushButton_zoomIn.setStyleSheet(u"QPushButton:checked {\n"
-"                background-color: palette(highlight);\n"
-"                color: palette(highlighted-text);\n"
+"                background-color: #36d7ff;\n"
+"                color: #1e1f22;\n"
 "            }\n"
 "            QPushButton:hover {\n"
 "                background-color: rgba(255, 255, 255, 30);\n"
@@ -340,8 +340,8 @@ class Ui_Dock_ephys(object):
         self.pushButton_broadband = QPushButton(Dock_ephys)
         self.pushButton_broadband.setObjectName(u"pushButton_broadband")
         self.pushButton_broadband.setStyleSheet(u"QPushButton:checked {\n"
-"                background-color: palette(highlight);\n"
-"                color: palette(highlighted-text);\n"
+"                background-color: #36d7ff;\n"
+"                color: #1e1f22;\n"
 "            }\n"
 "            QPushButton:hover {\n"
 "                background-color: rgba(255, 255, 255, 30);\n"

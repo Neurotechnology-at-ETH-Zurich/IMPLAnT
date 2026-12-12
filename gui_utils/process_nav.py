@@ -23,68 +23,77 @@ both at startup and after every rebuild).
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QSizePolicy, QToolBar, QToolButton
 
+from gui_utils import theme
+
 # (key, button label, tooltip, load_previous_session kind, colour)
 PROCESSES = (
     ('samri', "Atlas Registration",
      "Register the subject's MRI to the reference atlas (SAMRI): bias "
      "correction and ANTs registration. Fetch the data on the Home page first.",
-     'samri', '#3d8ec9'),
+     'samri', theme.CYAN),
     ('trajectory', "Trajectory Planning",
      "Plan electrode trajectories on a registered pre-surgical MRI and "
      "export a Trajectory Report.",
-     'trajectory', '#16a085'),
+     'trajectory', theme.GREEN),
     ('localization', "Post-op Electrode Localization",
      "Load a post-implant MRI and localise the electrodes with MRID-tag "
      "labels (Time-Series Tools menu, after loading).",
-     'mri', '#e67e22'),
+     'mri', theme.ORANGE),
     ('ephys', "E-phys Data Visualization",
      "Load an ephys recording to view and analyse it with per-channel "
      "anatomical labels.",
-     'ephys', '#9b59b6'),
+     'ephys', theme.PINK),
 )
 
-_BAR_STYLE = """
-QToolBar#processNavBar {
+_BAR_STYLE = f"""
+QToolBar#processNavBar {{
     spacing: 10px;
     padding: 14px 14px 12px 14px;
     border: none;
-    border-bottom: 1px solid #455364;
-    background-color: #141c26;
-}
-QToolBar#processNavBar QToolButton {
+    border-bottom: 1px solid {theme.BORDER_SOFT};
+    background-color: {theme.BG_PANEL};
+}}
+QToolBar#processNavBar QToolButton {{
     font-size: 15pt;
     font-weight: bold;
     min-height: 44px;
     padding: 6px 14px;
     border-radius: 8px;
-    color: #ffffff;
-}
-QToolBar#processNavBar QToolButton#processNav_home {
-    background-color: #26364a;
-    border: 1px solid #455364;
+}}
+QToolBar#processNavBar QToolButton#processNav_home {{
+    background-color: {theme.BG_RAISED};
+    color: {theme.PURPLE};
+    border: 1px solid {theme.BORDER};
+    border-bottom: 4px solid {theme.PURPLE};
     padding: 6px 18px;
-}
-QToolBar#processNavBar QToolButton#processNav_home:hover { background-color: #33475f; }
-QToolBar#processNavBar QToolButton#processNav_home:checked {
-    background-color: #ecf0f1;
-    color: #19232d;
-}
+}}
+QToolBar#processNavBar QToolButton#processNav_home:hover {{
+    background-color: {theme.BG_HOVER};
+    border-color: {theme.PURPLE};
+}}
+QToolBar#processNavBar QToolButton#processNav_home:checked {{
+    background-color: {theme.PURPLE};
+    color: {theme.BG};
+    border-color: {theme.PURPLE};
+}}
 """
 
-# Per process: dark fill with a coloured bottom edge; filled with the
-# colour when its page is on screen.
+# Per process: dark fill, neon text and bottom edge in its colour; filled
+# with the colour when its page is on screen.
 _BUTTON_STYLE = """
 QToolBar#processNavBar QToolButton#processNav_{key} {{
-    background-color: #1f2f42;
-    border: 1px solid #455364;
+    background-color: {raised};
+    color: {colour};
+    border: 1px solid {border};
     border-bottom: 4px solid {colour};
 }}
 QToolBar#processNavBar QToolButton#processNav_{key}:hover {{
-    background-color: #2a3f57;
+    background-color: {hover};
     border-color: {colour};
 }}
 QToolBar#processNavBar QToolButton#processNav_{key}:checked {{
     background-color: {colour};
+    color: {bg};
     border-color: {colour};
 }}
 """
@@ -92,7 +101,8 @@ QToolBar#processNavBar QToolButton#processNav_{key}:checked {{
 
 def _style():
     return _BAR_STYLE + "".join(
-        _BUTTON_STYLE.format(key=key, colour=colour)
+        _BUTTON_STYLE.format(key=key, colour=colour, raised=theme.BG_RAISED,
+                             border=theme.BORDER, hover=theme.BG_HOVER, bg=theme.BG)
         for key, _l, _t, _k, colour in PROCESSES)
 
 

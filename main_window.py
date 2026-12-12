@@ -74,6 +74,7 @@ from PySide6.QtCore import QTimer
 import datetime
 from PySide6.QtWidgets import QProxyStyle, QStyle
 from gui_utils.process_nav import ProcessNavBar
+from gui_utils import theme
 
 
 class QuickTooltipStyle(QProxyStyle):
@@ -1122,20 +1123,20 @@ class MainWindow(QMainWindow):
         logging.error(tb)
         tb_lower = tb.lower()
         if 'network is unreachable' in tb_lower or 'errno 101' in tb_lower:
-            text = ("<b style='color:#e74c3c;'>Network unreachable.</b><br>"
+            text = (f"<b style='color:{theme.RED};'>Network unreachable.</b><br>"
                     "Could not connect to the SAMRI server — check your network "
                     "connection (e.g. VPN) and try again.")
         elif 'name resolution' in tb_lower or 'gaierror' in tb_lower:
-            text = ("<b style='color:#e74c3c;'>Could not resolve the server address.</b><br>"
+            text = (f"<b style='color:{theme.RED};'>Could not resolve the server address.</b><br>"
                     "This is not related to the Animal ID — the SAMRI server's hostname "
                     "could not be looked up. Check the server address on the Home page "
                     "and your network/VPN connection.")
         elif 'no data found on the server' in tb_lower:
-            text = ("<b style='color:#e74c3c;'>Animal ID not found.</b><br>"
+            text = (f"<b style='color:{theme.RED};'>Animal ID not found.</b><br>"
                     "No data matching this Animal ID was found on the server — "
                     "please check the name and try again.")
         else:
-            text = "<b style='color:#e74c3c;'>Fetching data from the SAMRI server failed.</b>"
+            text = f"<b style='color:{theme.RED};'>Fetching data from the SAMRI server failed.</b>"
         # a failed fetch must not leave stale registration/biascorrection controls
         # enabled from an earlier, unrelated successful fetch
         self.ui.frame_samri.setEnabled(False)
@@ -1870,17 +1871,8 @@ if __name__ == "__main__":
     default_font.setPointSize(12)
     app.setFont(default_font)
     #dark mode
-    app.setStyleSheet(qdarkstyle.load_stylesheet_pyside6() + """
-        QLineEdit:!read-only:enabled, QTextEdit[readOnly="false"]:enabled, QPlainTextEdit[readOnly="false"]:enabled,
-        QSpinBox[readOnly="false"]:enabled, QDoubleSpinBox[readOnly="false"]:enabled, QComboBox:enabled {
-            background-color: #204060;
-            border: 1px solid #3d8ec9;
-            color: #ffffff;
-        }
-        QComboBox:enabled::drop-down {
-            border-left: 1px solid #3d8ec9;
-        }
-    """)
+    # dark "code editor" theme with neon accents (gui_utils/theme.py)
+    app.setStyleSheet(theme.app_stylesheet())
     app.setApplicationName("IMPLAnT")
     # GNOME Shell (esp. under Wayland) resolves the taskbar/dash/alt-tab icon
     # by matching this app id to an installed .desktop file's Icon=, not by

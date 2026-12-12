@@ -32,7 +32,7 @@ class Ui_Form(object):
         self.pushButton_deselectAll = QPushButton(Form)
         self.pushButton_deselectAll.setObjectName(u"pushButton_deselectAll")
         self.pushButton_deselectAll.setMinimumSize(QSize(0, 50))
-        self.pushButton_deselectAll.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_deselectAll.setStyleSheet(u"")
 
         self.gridLayout.addWidget(self.pushButton_deselectAll, 6, 1, 1, 1)
 
@@ -78,14 +78,14 @@ class Ui_Form(object):
         self.pushButton_selectAll = QPushButton(Form)
         self.pushButton_selectAll.setObjectName(u"pushButton_selectAll")
         self.pushButton_selectAll.setMinimumSize(QSize(0, 50))
-        self.pushButton_selectAll.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_selectAll.setStyleSheet(u"")
 
         self.gridLayout.addWidget(self.pushButton_selectAll, 6, 0, 1, 1)
 
         self.pushButton_add_region = QPushButton(Form)
         self.pushButton_add_region.setObjectName(u"pushButton_add_region")
         self.pushButton_add_region.setMinimumSize(QSize(0, 50))
-        self.pushButton_add_region.setStyleSheet(u" QPushButton { background-color: #e67e22; color: white; } QPushButton:disabled { background-color: #a9713f; color: #cccccc; }")
+        self.pushButton_add_region.setStyleSheet(u"")
 
         self.gridLayout.addWidget(self.pushButton_add_region, 6, 2, 1, 2)
 
@@ -99,8 +99,8 @@ class Ui_Form(object):
         self.frame_33.setObjectName(u"frame_33")
         self.frame_33.setEnabled(True)
         self.frame_33.setMinimumSize(QSize(0, 200))
-        self.frame_33.setStyleSheet(u"border-color: rgb(170, 170, 170);\n"
-"background-color: rgb(131, 131, 131);\n"
+        self.frame_33.setStyleSheet(u"border-color: #3a3e45;\n"
+"background-color: #25272b;\n"
 "")
         self.frame_33.setFrameShape(QFrame.NoFrame)
         self.gridLayout_2 = QGridLayout(self.frame_33)
@@ -182,7 +182,7 @@ class Ui_Form(object):
         self.vtkWidget_vis3D.setObjectName(u"vtkWidget_vis3D")
         self.vtkWidget_vis3D.setEnabled(True)
         self.vtkWidget_vis3D.setMinimumSize(QSize(500, 0))
-        self.vtkWidget_vis3D.setStyleSheet(u"background-color: rgb(200, 177, 176);")
+        self.vtkWidget_vis3D.setStyleSheet(u"background-color: #111214;")
 
         self.gridLayout_2.addWidget(self.vtkWidget_vis3D, 0, 0, 1, 9)
 

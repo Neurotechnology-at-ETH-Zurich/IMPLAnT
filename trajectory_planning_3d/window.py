@@ -8,6 +8,7 @@ import SimpleITK as sitk
 import pyvista as pv
 from pyvistaqt import QtInteractor
 from PySide6.QtCore import Qt, QTimer
+from gui_utils import theme
 from PySide6.QtGui import QColor, QIcon
 from PySide6.QtWidgets import (
     QDockWidget, QFileDialog, QHeaderView, QListWidgetItem, QTableWidgetItem, QVBoxLayout, QWidget
@@ -1151,7 +1152,7 @@ class TrajectoryPlanning3DWindow(QDockWidget):
         'roll': 'Roll (deg)',
         'pitch': 'Pitch (deg)',
     }
-    _ARMED_STYLE = "background-color: #e67e22; color: white;"
+    _ARMED_STYLE = f"background-color: {theme.ORANGE}; color: {theme.BG}; border-color: {theme.ORANGE};"
 
     def _update_roll_pitch_enabled(self, *_args):
         """self.tp.shank_constraint[selected shank] (mirrored onto
