@@ -615,16 +615,14 @@ def test_3d_view_fills_the_fourth_grid_cell_and_goes_back_before_ui_rebuild(mw):
         body = mw.ui.frame_view3d_body
         bar = mw.ui.widget_view3dTools
         assert frame_33.parent() is body
-        # the view alone fills the cell; the buttons sit in a row along the
-        # bottom of the 2x2 grid, hidden until the toggle is on
+        # the view alone fills the cell; the buttons sit on it, small, in a
+        # native strip at its top-right corner, always shown
         g2 = ui3d.gridLayout_2
         assert g2.getItemPosition(g2.indexOf(ui3d.vtkWidget_vis3D))[:2] == (0, 0)
         assert ui3d.resetCamera_vis3D.parent() is bar and nav.parent() is bar
-        g143 = mw.ui.gridLayout_143
-        assert g143.getItemPosition(g143.indexOf(bar)) == (3, 0, 1, 2)
-        assert ui3d.resetCamera_vis3D.isHidden() and ui3d.pushButton_pitch.isHidden()
-        mw.ui.toolButton_view3dTools.setChecked(True)
+        assert bar.parent() is ui3d.vtkWidget_vis3D
         assert not ui3d.resetCamera_vis3D.isHidden() and not ui3d.pushButton_pitch.isHidden()
+        assert ui3d.resetCamera_vis3D.height() <= 24
         # paused while picking insertion points
         mw.ui.stackedWidget_trajectoryplanning.setCurrentIndex(2)
         assert frame_33.isHidden() and not mw.ui.label_view3dPlaceholder.isHidden()
@@ -643,77 +641,74 @@ def test_3d_view_fills_the_fourth_grid_cell_and_goes_back_before_ui_rebuild(mw):
         del mw.LoadMRI
 
 
-def test_trajectory_and_localization_switch_between_two_processes(mw, monkeypatch):
+def test_trajectory_and_localization_switch_between_two_windows(mw, monkeypatch):
     """Clicking Localization while this window holds a trajectory session
-    starts a peer IMPLAnT process for it and hides this window; clicking
-    Trajectory there brings this window back, sessions untouched. The peer
-    process is stood in for by a second MainWindow in this process; the
-    windows are never really shown (see the mw fixture)."""
+    swaps in a second MainWindow (same process, created once) for it and
+    hides this one; clicking Trajectory there brings this window back,
+    sessions untouched. No new process is ever started. The windows are
+    never really shown (see the mw fixture)."""
     from types import SimpleNamespace
     import main_window as main_window_module
     from gui_utils import peer_window
+    from PySide6.QtCore import QCoreApplication, QProcess
 
+    started = []
+    monkeypatch.setattr(QProcess, 'startDetached',
+                        staticmethod(lambda *a, **k: started.append(a) or (True, 1)))
     a = mw
-    b = main_window_module.MainWindow()
+    made = []
+
+    def factory():
+        b = main_window_module.MainWindow()
+        stub(b, 'b')
+        made.append(b)
+        return b
+
     shown = {}
-    for name, w in (('a', a), ('b', b)):
+
+    def stub(w, name):
         w.process_nav.ask_session = lambda key: None
         for method in ('show', 'showNormal', 'showMaximized', 'showFullScreen'):
             setattr(w, method, lambda n=name: shown.__setitem__(n, True))
         w.hide = lambda n=name: shown.__setitem__(n, False)
         w.raise_ = w.activateWindow = lambda: None
 
-    launched = []
-
-    def fake_start_detached(program, args, cwd):
-        launched.append(args)
-        # the new process: MainWindow b started with these arguments
-        QTimer.singleShot(0, lambda: peer_window.start(b, ['main_window.py'] + list(args)))
-        return True, 4242
-
-    from PySide6.QtCore import QTimer, QCoreApplication
-    monkeypatch.setattr(peer_window.QProcess, 'startDetached', staticmethod(fake_start_detached))
-
     def settle():
         for _ in range(30):
             QCoreApplication.processEvents()
 
-    peer_window.start(a, ['main_window.py'])
+    stub(a, 'a')
+    peer_window.start(a)
+    a.peer_link._factory = factory
     assert shown == {'a': True}
     a.LoadMRI = SimpleNamespace(TrajPlanning=object())    # trajectory open in a
+    b = None
     try:
         a.process_nav.buttons['localization'].click()
         settle()
-        assert len(launched) == 1 and '--process' in launched[0]
-        assert launched[0][launched[0].index('--process') + 1] == 'localization'
+        assert len(made) == 1 and not started
+        b = made[0]
         assert shown['b'] is True and shown['a'] is False
-        assert b.ui.tabWidget.currentWidget() is b.ui.tabWidget.widget(0)
         assert b.process_nav.current_process() == 'localization'
 
         b.LoadMRI = SimpleNamespace(TrajPlanning=None)      # localization open in b
-        b.peer_link._announce()
-        settle()
         assert a.peer_link.peer_owns == 'localization'
 
-        b.process_nav.buttons['trajectory'].click()          # back: no new process
+        b.process_nav.buttons['trajectory'].click()          # back: same window a
         settle()
-        assert len(launched) == 1
         assert shown['a'] is True and shown['b'] is False
         assert a.process_nav.current_process() == 'trajectory'
         assert a.LoadMRI.TrajPlanning is not None            # session untouched
 
         a.process_nav.buttons['localization'].click()        # and again: reuse b
         settle()
-        assert len(launched) == 1 and shown['b'] is True and shown['a'] is False
-
-        b.peer_link.on_close()                               # closing b shows a
-        settle()
-        assert shown['a'] is True and a.peer_link.peer_name is None
+        assert len(made) == 1 and shown['b'] is True and shown['a'] is False
+        assert not started
     finally:
         for w in (a, b):
-            w.LoadMRI = None
-            del w.LoadMRI
-            w.peer_link.server.close()
+            if w is not None:
+                w.LoadMRI = None
+                del w.LoadMRI
 
 
 def test_layer_strip_drives_the_layer_table(mw):

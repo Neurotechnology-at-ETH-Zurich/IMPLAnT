@@ -16,7 +16,7 @@ the options button. release() hands the two frames back to the window
 before mw.ui is rebuilt (core/load_MRI_file.py's teardown_load_mri), so the
 plotter isn't deleted along with the old ui.
 """
-from PySide6.QtCore import QEvent, QObject, QSize
+from PySide6.QtCore import QEvent, QObject, QSize, QTimer, Qt
 from PySide6.QtWidgets import QLabel, QSizePolicy, QToolButton
 
 _WAITING = ("The 3D view of the atlas appears here once Bregma and Lambda "
@@ -85,6 +85,12 @@ def try_embed(mw):
         host = ui.frame_view3d_body.layout()
         host.addWidget(win.ui.frame_33, 1)
         _to_tools_row(mw, win)
+        # title in the view's corner, like the 2D views (core/load_MRI_file.add_axes)
+        try:
+            win.plotter.add_text("3D", position='upper_left', font_size=11,
+                                 color=(0.78, 0.80, 0.84), name='view_title')
+        except Exception:
+            pass  # cosmetic only
         win._embedded_ui = ui
     _show_for_step(mw, win)
     return win
@@ -93,35 +99,49 @@ def try_embed(mw):
 def _show_for_step(mw, win):
     ui = mw.ui
     picking = ui.stackedWidget_trajectoryplanning.currentIndex() == _PICKING_STEP
-    win.ui.frame_33.setVisible(not picking)
-    bar = getattr(win, '_tools_bar', None)
-    if bar is not None:
-        bar.setVisible(not picking)
+    win.ui.frame_33.setVisible(not picking)  # the tool strip sits inside it
     if not picking:
         _apply_tools_visible(win)
     ui.label_view3dPlaceholder.setText(_PAUSED)
     ui.label_view3dPlaceholder.setVisible(picking)
 
 
-# the camera/axis buttons, left to right, in the tools row under the grid
+# the camera/axis buttons, left to right, in the strip on the view
 _TOOLS = ('resetCamera_vis3D', 'change_perspective_vis3D', 'pushButton_slicex_vis3D',
           'pushButton_slicey_vis3D', 'pushButton_slicez_vis3D', 'pushButton_alongTraj',
           'pushButton_roll', 'pushButton_pitch')
 _TOOL_TEXT = {'pushButton_alongTraj': "Traj."}
-_TOOL_BUTTON = QSize(54, 36)
-_TOOL_ICON = QSize(24, 24)
-_TOOL_FONT_PT = 11
-_NAV_BUTTON = QSize(40, 30)
+_TOOL_BUTTON = QSize(26, 24)
+_TEXT_BUTTON = QSize(40, 24)
+_TOOL_ICON = QSize(16, 16)
+_TOOL_FONT_PT = 10
+_NAV_BUTTON = QSize(26, 22)
+_STRIP_MARGIN = 6  # from the view's top-right corner
+
+
+class _KeepPlaced(QObject):
+    """Re-places the strip when the view resizes or the strip's contents
+    change (the step buttons come and go)."""
+
+    def __init__(self, callback, parent):
+        super().__init__(parent)
+        self._callback = callback
+
+    def eventFilter(self, obj, event):
+        if event.type() in (QEvent.Resize, QEvent.Show, QEvent.LayoutRequest):
+            QTimer.singleShot(0, self._callback)
+        return False
 
 
 def _to_tools_row(mw, win):
     """In the dock the buttons are a row under a wide view. Here the view
-    keeps the whole grid cell, and the buttons go in a row along the bottom
-    of the 2x2 grid (under coronal and 3D): the "Navigation tools" toggle,
-    then, while it's on, the camera/axis buttons and the step buttons
-    (frame_axisNav_vis3D, shown only once an axis is armed). release()
-    puts everything back."""
-    from PySide6.QtWidgets import QHBoxLayout, QWidget
+    keeps the whole grid cell and the buttons sit on it, small, in a strip
+    at its top-right corner; the step buttons (frame_axisNav_vis3D, shown
+    only once an axis is armed) under them. The strip is a native child
+    window: an ordinary Qt widget over the VTK view's native OpenGL surface
+    can be painted over when it re-renders (see gui_utils/busy_overlay.py),
+    a native one stays stacked above it. release() puts everything back."""
+    from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
     ui, u = mw.ui, win.ui
     grid = u.gridLayout_2
     nav_box = u.horizontalLayout_axisNav_vis3D
@@ -140,64 +160,77 @@ def _to_tools_row(mw, win):
                                                getattr(widget, 'iconSize', lambda: None)())
         widget.setFixedSize(size)
 
-    bar = QWidget(ui.page_23)
-    bar.setObjectName('widget_view3dTools')
-    row = QHBoxLayout(bar)
-    row.setContentsMargins(0, 2, 0, 2)
-    row.setSpacing(6)
-    toggle = QToolButton(bar)
-    toggle.setObjectName('toolButton_view3dTools')
-    toggle.setCheckable(True)
-    toggle.setMinimumHeight(_TOOL_BUTTON.height())
-    toggle.setToolTip("Show or hide the 3D view's camera and shank-navigation buttons")
-    toggle.toggled.connect(lambda _on: _apply_tools_visible(win))
-    row.addWidget(toggle)
+    def small_font(widget):
+        saved['fonts'][widget.objectName()] = widget.font()
+        font = widget.font()
+        font.setPointSize(_TOOL_FONT_PT)
+        widget.setFont(font)
+
+    host = u.vtkWidget_vis3D
+    strip = QWidget(host)
+    strip.setObjectName('widget_view3dTools')
+    strip.setAttribute(Qt.WA_NativeWindow)
+    strip.setAttribute(Qt.WA_StyledBackground)
+    # the theme's button padding is meant for full-size buttons: it would
+    # clip the labels of these small ones
+    strip.setStyleSheet("#widget_view3dTools { background: rgba(24, 26, 30, 235);"
+                        " border: 1px solid #3a3f47; border-radius: 4px; }"
+                        " #widget_view3dTools QPushButton, #widget_view3dTools QToolButton"
+                        " { padding: 0px; min-width: 0px; min-height: 0px; }")
+    col = QVBoxLayout(strip)
+    col.setContentsMargins(3, 3, 3, 3)
+    col.setSpacing(3)
+    row = QHBoxLayout()
+    row.setSpacing(2)
     for name in _TOOLS:
         btn = getattr(u, name)
-        resize(btn, _TOOL_BUTTON)
         if not btn.icon().isNull():
+            resize(btn, _TOOL_BUTTON)
             btn.setIconSize(_TOOL_ICON)
         else:
-            saved['fonts'][name] = btn.font()
-            font = btn.font()
-            font.setPointSize(_TOOL_FONT_PT)
-            btn.setFont(font)
+            resize(btn, _TEXT_BUTTON)
+            small_font(btn)
         if name in _TOOL_TEXT:
             saved['texts'][name] = btn.text()
             btn.setText(_TOOL_TEXT[name])
         row.addWidget(btn)
+    col.addLayout(row)
     for i in range(nav_box.count()):
         w = nav_box.itemAt(i).widget()
-        if w is not None and not isinstance(w, QLabel):
+        if w is None:
+            continue
+        if isinstance(w, QLabel):
+            small_font(w)
+        else:
             resize(w, _NAV_BUTTON)
+            small_font(w)
+    nav_box.setContentsMargins(0, 0, 0, 0)
+    nav_box.setSpacing(2)
     label = u.label_selectedAxis_vis3D
     saved['label_min'] = label.minimumWidth()
-    label.setMinimumWidth(label.fontMetrics().horizontalAdvance("Along trajectory") + 12)
-    nav_box.setContentsMargins(12, 0, 0, 0)
-    nav_box.setSpacing(4)
-    row.addWidget(u.frame_axisNav_vis3D)
-    row.addStretch(1)
-    ui.gridLayout_143.addWidget(bar, 3, 0, 1, 2)
-    ui.widget_view3dTools = bar
-    ui.toolButton_view3dTools = toggle
+    col.addWidget(u.frame_axisNav_vis3D, 0, Qt.AlignRight)
+
+    def place():
+        strip.adjustSize()
+        strip.move(max(0, host.width() - strip.width() - _STRIP_MARGIN), _STRIP_MARGIN)
+        strip.raise_()
+
+    keep = _KeepPlaced(place, strip)
+    host.installEventFilter(keep)
+    strip.installEventFilter(keep)
     # the view alone fills the cell
     grid.setContentsMargins(0, 0, 0, 0)
-    grid.addWidget(u.vtkWidget_vis3D, 0, 0)
-    win._tools_bar = bar
-    win._tools_toggle = toggle
+    grid.addWidget(host, 0, 0)
+    ui.widget_view3dTools = strip
+    win._tools_bar = strip
+    win._tools_toggle = None
     win._strip_saved = saved
+    strip.show()
+    place()
 
 
 def _apply_tools_visible(win):
-    btn = getattr(win, '_tools_toggle', None)
-    on = btn is None or btn.isChecked()
-    if btn is not None:
-        btn.setText("Hide 3D tools" if on else "3D navigation tools")
-    for name in _TOOLS:
-        getattr(win.ui, name).setVisible(on)
     win._update_axis_arm_ui()  # step buttons: only once an axis is armed
-    if not on:
-        win.ui.frame_axisNav_vis3D.hide()
 
 
 def _from_tools_row(win):
@@ -222,7 +255,6 @@ def _from_tools_row(win):
     margins, spacing = saved['nav_margins']
     u.horizontalLayout_axisNav_vis3D.setContentsMargins(margins)
     u.horizontalLayout_axisNav_vis3D.setSpacing(spacing)
-    u.label_selectedAxis_vis3D.setMinimumWidth(saved['label_min'])
     layout, pos = saved['nav_parent']
     layout.addWidget(u.frame_axisNav_vis3D, *pos)
     for name in _TOOLS:

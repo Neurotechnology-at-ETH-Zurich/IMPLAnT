@@ -1978,10 +1978,8 @@ class MainWindow(QMainWindow):
                 event.ignore()
                 return
         event.accept()
-        # bring back the hidden trajectory/localisation window, if any
-        link = getattr(self, 'peer_link', None)
-        if link is not None:
-            link.on_close()
+        # this quits the whole app, the hidden trajectory/localisation
+        # window (gui_utils/peer_window.py, same process) included
         # A BusyWorker's run_callable has no cancellation point, so there is no
         # graceful way to wait for it -- QApplication.quit() alone only stops the
         # Qt event loop, leaving that QThread's native thread still executing
@@ -2042,9 +2040,9 @@ if __name__ == "__main__":
     app.setDesktopFileName("IMPLAnT")
     app.setWindowIcon(QIcon(os.path.join(_base_dir, "Icons/Github/IMPLAnT_quad.png")))
     widget = MainWindow()
-    # shows the window; as a peer process (--peer), at the other window's
-    # place -- see gui_utils/peer_window.py
+    # shows the window (and links it to the trajectory/localisation window
+    # it may later swap with -- see gui_utils/peer_window.py)
     from gui_utils import peer_window
-    peer_window.start(widget, sys.argv)
+    peer_window.start(widget)
     sys.exit(app.exec())
 

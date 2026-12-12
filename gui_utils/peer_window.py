@@ -1,70 +1,40 @@
 # This Python file uses the following encoding: utf-8
 """
 Trajectory Planning and Post-op Electrode Localization each keep their own
-session, in their own process.
+session, side by side in this one app.
 
-Both use the main viewer page, and MainWindow holds one MRI workflow
-(mw.LoadMRI) at a time, so in one process the second session would close
-the first. Instead, when you click one of the two while this window holds
-the other, the work moves to a second IMPLAnT process (the "peer"):
+Both use the main viewer page, and a MainWindow holds one MRI workflow
+(mw.LoadMRI) at a time, so in one window the second session would close
+the first. Instead each of the two gets its own MainWindow ("peer"), in
+this same process:
 
-    this window (trajectory open) --click Localization--> peer window
-    peer window (localization open) --click Trajectory--> this window
+    window A (trajectory open) --click Localization--> window B
+    window B (localization open) --click Trajectory--> window A
 
-The window you switch to takes the same position and size, and the one
-you leave hides, so it looks like changing tabs. Nothing is reloaded: each
-process keeps its own data in memory, and a long task in one doesn't freeze
-the other. The peer is started the first time it's needed (QProcess,
-startDetached) and reused afterwards.
+The window you switch to takes the same position, size and full-screen /
+maximised state, and the one you leave hides, so to the user it is one
+window changing tabs. Nothing is reloaded: each window keeps its own data
+in memory. Window B is created the first time it's needed and reused
+afterwards. Closing the window quits the app (MainWindow.closeEvent), so a
+session is never left running in a window you can't see.
 
-The two processes talk over a QLocalServer each, one JSON message per line:
-  hello  {from, owns}     -- a new peer announcing itself
-  owns   {owns}           -- which of the two processes a window now holds
-  show   {process, geometry, state, ask, peer_closed}
-                          -- take over the screen and go to that process
-Closing a window shows its hidden peer again, so a session is never left
-running in a window you can't see.
+(This used to start a second IMPLAnT process for B, which showed up as a
+second app instance -- second Dock icon, its own start-up -- on every
+first switch.)
 """
-import json
-import os
-import sys
-
-from PySide6.QtCore import QObject, QProcess, QTimer
-from PySide6.QtNetwork import QLocalServer, QLocalSocket
+from PySide6.QtCore import QObject, QTimer, Qt
+from PySide6.QtWidgets import QApplication
 
 VIEWER_PROCESSES = ('trajectory', 'localization')
-_OTHER = {'trajectory': 'localization', 'localization': 'trajectory'}
-
-
-def _command_line():
-    """How to start another instance of this app."""
-    if getattr(sys, 'frozen', False):
-        return sys.executable, []
-    return sys.executable, [os.path.abspath(sys.argv[0])]
-
-
-def _arg(argv, flag):
-    if flag in argv:
-        i = argv.index(flag)
-        if i + 1 < len(argv):
-            return argv[i + 1]
-    return None
 
 
 class PeerLink(QObject):
-    def __init__(self, mw):
+    def __init__(self, mw, factory=None):
         super().__init__(mw)
         self.mw = mw
-        self.peer_name = None   # the peer's server name, once known
-        self.peer_owns = None   # 'trajectory' / 'localization' / None
-        self._hide_when_peer_arrives = False
-        self.server = QLocalServer(self)
-        name = f"implant-peer-{os.getpid()}-{id(self):x}"
-        QLocalServer.removeServer(name)
-        self.server.listen(name)
-        self.server.newConnection.connect(self._on_connection)
-        for kind in ('mri', 'trajectory'):
-            mw.register_session_loaded_callback(kind, lambda *_: self._announce())
+        self.peer = None  # the other MainWindow, once created
+        # how to make the peer window (a MainWindow like this one)
+        self._factory = factory or (lambda: type(mw)())
 
     # -- state ------------------------------------------------------------
 
@@ -73,69 +43,28 @@ class PeerLink(QObject):
         return self.mw.process_nav
 
     def owns(self):
+        """Which of the two viewer processes this window holds, if any."""
         for key in VIEWER_PROCESSES:
             if self.nav.is_loaded(key):
                 return key
         return None
 
+    @property
+    def peer_owns(self):
+        if self.peer is None:
+            return None
+        return self.peer.peer_link.owns()
+
     def should_switch(self, key):
         """Clicking `key` here should go to the peer window."""
         if key not in VIEWER_PROCESSES:
             return False
-        if self.peer_name is not None and self.peer_owns == key:
+        if self.peer is not None and self.peer_owns == key:
             return True
         mine = self.owns()
         return mine is not None and mine != key
 
-    # -- messages ---------------------------------------------------------
-
-    def _send(self, msg):
-        if self.peer_name is None:
-            return False
-        sock = QLocalSocket()
-        sock.connectToServer(self.peer_name)
-        if not sock.waitForConnected(1000):
-            return False
-        sock.write((json.dumps(msg) + "\n").encode())
-        sock.waitForBytesWritten(1000)
-        sock.disconnectFromServer()
-        return True
-
-    def _on_connection(self):
-        while self.server.hasPendingConnections():
-            sock = self.server.nextPendingConnection()
-            # the sender writes one message and disconnects at once, so the
-            # data can be here before readyRead is connected: read now too
-            sock.readyRead.connect(lambda s=sock: self._read(s))
-            sock.disconnected.connect(lambda s=sock: (self._read(s), s.deleteLater()))
-            self._read(sock)
-
-    def _read(self, sock):
-        while sock.canReadLine():
-            try:
-                msg = json.loads(bytes(sock.readLine()).decode())
-            except ValueError:
-                continue
-            self._handle(msg)
-
-    def _handle(self, msg):
-        cmd = msg.get('cmd')
-        if cmd == 'hello':
-            self.peer_name = msg.get('from')
-            self.peer_owns = msg.get('owns')
-            if self._hide_when_peer_arrives:
-                self._hide_when_peer_arrives = False
-                self.mw.hide()
-        elif cmd == 'owns':
-            self.peer_owns = msg.get('owns')
-        elif cmd == 'show':
-            if msg.get('peer_closed'):
-                self.peer_name = None
-                self.peer_owns = None
-            self._take_screen(msg)
-
-    def _announce(self):
-        self._send({'cmd': 'owns', 'owns': self.owns()})
+    # -- switching --------------------------------------------------------
 
     def _geometry(self):
         g = self.mw.geometry()
@@ -143,12 +72,10 @@ class PeerLink(QObject):
                  else 'max' if self.mw.isMaximized() else 'normal')
         return [g.x(), g.y(), g.width(), g.height()], state
 
-    def _take_screen(self, msg):
+    def _take_screen(self, geometry, state, key, ask):
         mw = self.mw
-        geometry = msg.get('geometry')
         if geometry:
             mw.setGeometry(*geometry)
-        state = msg.get('state')
         if state == 'full':
             mw.showFullScreen()
         elif state == 'max':
@@ -157,65 +84,53 @@ class PeerLink(QObject):
             mw.showNormal()
         mw.raise_()
         mw.activateWindow()
-        key = msg.get('process')
         if key in VIEWER_PROCESSES:
             self.nav._browsing = key
             self.nav.go_to(key)
             self.nav.refresh()
-            if msg.get('ask'):
-                # after this message is handled (and the other window has
-                # hidden), not inside it: the popup runs its own event loop
+            if ask:
+                # after the switch has finished (the other window hidden),
+                # not inside it: the popup runs its own event loop
                 QTimer.singleShot(0, lambda: self.nav._on_clicked(key, via_peer=True))
 
-    # -- switching --------------------------------------------------------
+    def _make_peer(self):
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            peer = self._factory()
+        finally:
+            QApplication.restoreOverrideCursor()
+        link = getattr(peer, 'peer_link', None) or PeerLink(peer, self._factory)
+        peer.peer_link = link
+        link.peer, self.peer = self.mw, peer
+        return peer
 
     def switch_to_peer(self, key):
-        """Hand the screen to the peer window, on `key`'s page. Starts the
-        peer first if there isn't one. False if that failed."""
+        """Hand the screen to the peer window, on `key`'s page (creating
+        the peer window the first time). False if that failed."""
         geometry, state = self._geometry()
+        peer = self.peer
+        if peer is None:
+            try:
+                peer = self._make_peer()
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                return False
         # the peer already holding `key` just shows it; otherwise it asks
         # (new or recent session), as a click here would
-        ask = self.peer_owns != key
-        msg = {'cmd': 'show', 'process': key, 'geometry': geometry,
-               'state': state, 'ask': ask}
-        if self._send(msg):
-            self.mw.hide()
-            return True
-        self.peer_name = None
-        self.peer_owns = None
-        program, args = _command_line()
-        args = args + ['--peer', self.server.serverName(), '--process', key,
-                       '--geometry', ",".join(str(v) for v in geometry),
-                       '--window-state', state]
-        started, _pid = QProcess.startDetached(program, args, os.getcwd())
-        if started:
-            # hide once the new window is up, not before (no blank gap)
-            self._hide_when_peer_arrives = True
-        return started
+        ask = peer.peer_link.owns() != key
+        # show the new one before hiding this one: no blank gap
+        peer.peer_link._take_screen(geometry, state, key, ask)
+        self.mw.hide()
+        return True
 
     def on_close(self):
-        """This window is closing: show the hidden peer again."""
-        if self.peer_name is None:
-            return
-        geometry, state = self._geometry()
-        self._send({'cmd': 'show', 'process': None, 'geometry': geometry,
-                    'state': state, 'peer_closed': True})
+        """Kept for MainWindow.closeEvent: closing quits the whole app (both
+        windows), so there is nothing to hand over."""
 
 
-def start(mw, argv):
-    """Create mw's link and show mw: normally, or, when started as a peer
-    (--peer), at the other window's place on the requested process."""
+def start(mw, argv=None):
+    """Create mw's link and show mw."""
     mw.peer_link = link = PeerLink(mw)
-    peer = _arg(argv, '--peer')
-    if peer is None:
-        mw.show()
-        return link
-    link.peer_name = peer
-    link.peer_owns = _OTHER.get(_arg(argv, '--process'))
-    geometry = _arg(argv, '--geometry')
-    msg = {'process': _arg(argv, '--process'), 'ask': True,
-           'state': _arg(argv, '--window-state') or 'normal',
-           'geometry': [int(v) for v in geometry.split(',')] if geometry else None}
-    link._take_screen(msg)
-    link._send({'cmd': 'hello', 'from': link.server.serverName(), 'owns': link.owns()})
+    mw.show()
     return link

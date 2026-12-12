@@ -4497,7 +4497,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
   <property name="topMargin"><number>0</number></property>
   <property name="rightMargin"><number>0</number></property>
   <property name="bottomMargin"><number>0</number></property>
-  <item row="0" column="0"><widget class="QTextEdit" name="textEdit_view3d">
+  <item row="0" column="0"><widget class="QTextEdit" name="textEdit_view3d"><property name="visible"><bool>false</bool></property>
                              <property name="minimumSize">
                               <size>
                                <width>0</width>
@@ -4577,7 +4577,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                             <number>0</number>
                            </property>
                            <item row="0" column="0">
-                            <widget class="QTextEdit" name="textEdit_8">
+                            <widget class="QTextEdit" name="textEdit_8"><property name="visible"><bool>false</bool></property>
                              <property name="minimumSize">
                               <size>
                                <width>0</width>
@@ -5121,7 +5121,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                             <number>6</number>
                            </property>
                            <item row="0" column="0">
-                            <widget class="QTextEdit" name="textEdit_9">
+                            <widget class="QTextEdit" name="textEdit_9"><property name="visible"><bool>false</bool></property>
                              <property name="minimumSize">
                               <size>
                                <width>0</width>
@@ -5665,7 +5665,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
                             <number>0</number>
                            </property>
                            <item row="0" column="0">
-                            <widget class="QTextEdit" name="textEdit_7">
+                            <widget class="QTextEdit" name="textEdit_7"><property name="visible"><bool>false</bool></property>
                              <property name="minimumSize">
                               <size>
                                <width>0</width>

@@ -215,6 +215,18 @@ class LoadMRI(QObject):
         """
         Add L/R/A/P/S/I axes to the given view for orientation.
         """
+        # the view's name in its upper-left corner (it used to be a title
+        # bar above the view, taking a row of the 2x2 grid)
+        title = vtk.vtkTextActor()
+        title.SetInput(view_name.upper())
+        tprop = title.GetTextProperty()
+        tprop.SetFontSize(15)
+        tprop.BoldOn()
+        tprop.SetColor(0.78, 0.80, 0.84)
+        tprop.SetVerticalJustificationToTop()
+        title.GetPositionCoordinate().SetCoordinateSystemToNormalizedViewport()
+        title.SetPosition(0.015, 0.985)
+        renderer.AddActor2D(title)
         center = 0.5
         up = 0.9
         if view_name == "coronal":      # slice in XY plane

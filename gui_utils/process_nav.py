@@ -319,9 +319,10 @@ class ProcessNavBar(QToolBar):
 
     def _on_clicked(self, key, via_peer=False):
         """Go to the page, loaded or not, then ask what to do there.
-        Trajectory planning and localisation each run in their own window
-        process (gui_utils/peer_window.py): if this window holds the other
-        one, or the peer window holds this one, switch to the peer."""
+        Trajectory planning and localisation each have their own window in
+        this app (gui_utils/peer_window.py), swapped in place: if this
+        window holds the other one, or the peer window holds this one,
+        switch to the peer."""
         link = getattr(self.mw, 'peer_link', None)
         if not via_peer and link is not None and link.should_switch(key):
             if link.switch_to_peer(key):

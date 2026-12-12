@@ -113,7 +113,7 @@ class RenderingMri(Rendering):
             },
         }
         for vn in ('sagittal', 'coronal'):
-            self._draw_legend_text(vn, "— Atlas Bregma-Lambda", (1, 1, 0), 0.95)
+            self._draw_legend_text(vn, "— Atlas Bregma-Lambda", (1, 1, 0), 0.90)  # under the view title
 
         self.atlas_bl_line_actor = self._draw_dotted_line(
             'sagittal',
