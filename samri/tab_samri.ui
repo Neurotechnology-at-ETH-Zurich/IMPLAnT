@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <ui version="4.0">
  <class>tab_samri</class>
  <widget class="QWidget" name="tab_samri">
@@ -13,45 +13,45 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QGridLayout" name="gridLayout">
-   <item row="0" column="0">
-    <widget class="QLineEdit" name="lineEdit_4">
-     <property name="text">
-      <string>Atlas Registration - Logging Output</string>
-     </property>
-     <property name="readOnly">
-      <bool>true</bool>
-     </property>
-    </widget>
+  <layout class="QGridLayout" name="gridLayout" rowstretch="0,3,1" columnstretch="1,1">
+   <item row="0" column="0" colspan="2">
+    <layout class="QHBoxLayout" name="horizontalLayout_samriHeader">
+     <item>
+      <spacer name="horizontalSpacer_samriHeader">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>10</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButton_questionmark_samri">
+       <property name="toolTip">
+        <string>Re-show the current step's instructions (fetch, then select session).</string>
+       </property>
+       <property name="text">
+        <string />
+       </property>
+       <property name="icon">
+        <iconset>
+         <normaloff>Icons/mri/question_mark.png</normaloff>Icons/mri/question_mark.png</iconset>
+       </property>
+       <property name="iconSize">
+        <size>
+         <width>32</width>
+         <height>32</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
-   <item row="0" column="1">
-    <widget class="QPushButton" name="pushButton_questionmark_samri">
-     <property name="toolTip">
-      <string>Re-show the current step's instructions (fetch, then select session).</string>
-     </property>
-     <property name="text">
-      <string/>
-     </property>
-     <property name="icon">
-      <iconset>
-       <normaloff>Icons/mri/question_mark.png</normaloff>Icons/mri/question_mark.png</iconset>
-     </property>
-     <property name="iconSize">
-      <size>
-       <width>32</width>
-       <height>32</height>
-      </size>
-     </property>
-    </widget>
-   </item>
-   <item row="1" column="0" rowspan="2" colspan="2">
-    <widget class="QPlainTextEdit" name="plainTextEdit_SAMRI">
-     <property name="readOnly">
-      <bool>true</bool>
-     </property>
-    </widget>
-   </item>
-   <item row="0" column="2" rowspan="3">
+   <item row="1" column="0" colspan="2">
     <widget class="QScrollArea" name="scrollArea_samri">
      <property name="frameShape">
       <enum>QFrame::NoFrame</enum>
@@ -63,273 +63,393 @@
       <bool>true</bool>
      </property>
      <widget class="QFrame" name="frame_samri">
+      <property name="enabled">
+       <bool>false</bool>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::StyledPanel</enum>
+      </property>
+      <property name="frameShadow">
+       <enum>QFrame::Raised</enum>
+      </property>
+      <layout class="QGridLayout" name="gridLayout_139" columnstretch="0,1,2,0,0,1,2,0">
+       <item row="0" column="1" colspan="3">
+        <widget class="QLineEdit" name="lineEdit_animalID">
+         <property name="styleSheet">
+          <string notr="true">color: #ff5c7a;</string>
+         </property>
+         <property name="text">
+          <string>Animal ID</string>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="6" colspan="2">
+        <widget class="QSpinBox" name="spinBox_num_threads">
+         <property name="toolTip">
+          <string>Number of CPU threads to use for registration (1–8).</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="2">
+        <widget class="QTextEdit" name="lineEdit_base_path">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>34</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>52</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="5">
+        <widget class="QLineEdit" name="lineEdit_15">
+         <property name="text">
+          <string>Working Session</string>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="3">
+        <widget class="QPushButton" name="pushButton_browseAtlas">
+         <property name="toolTip">
+          <string>Browse for the atlas folder to register against.</string>
+         </property>
+         <property name="text">
+          <string>Browse</string>
+         </property>
+        </widget>
+       </item>
+       <item row="6" column="5">
+        <widget class="QLineEdit" name="lineEdit_11">
+         <property name="text">
+          <string>Moving Mask</string>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="5">
+        <widget class="QLineEdit" name="lineEdit_17">
+         <property name="text">
+          <string>Tasks</string>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="6" colspan="2">
+        <widget class="QComboBox" name="comboBox_register_key">
+         <property name="toolTip">
+          <string>Which scan sequence (protocol name) to use for registration.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="3">
+        <widget class="QPushButton" name="pushButton_browseBase">
+         <property name="toolTip">
+          <string>Browse for the base (reference) data folder.</string>
+         </property>
+         <property name="text">
+          <string>Browse</string>
+         </property>
+        </widget>
+       </item>
+       <item row="6" column="7">
+        <widget class="QFrame" name="frame_6">
+         <property name="frameShape">
+          <enum>QFrame::StyledPanel</enum>
+         </property>
+         <property name="frameShadow">
+          <enum>QFrame::Raised</enum>
+         </property>
+         <layout class="QGridLayout" name="gridLayout_140">
+          <item row="1" column="0">
+           <widget class="QPushButton" name="pushButton_createMovMask">
+            <property name="toolTip">
+             <string>Create a moving mask for registration by segmenting the working-session anatomical scan.</string>
+            </property>
+            <property name="styleSheet">
+             <string notr="true" />
+            </property>
+            <property name="text">
+             <string>Create 
+ Moving  Mask</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="0">
+           <widget class="QPushButton" name="pushButton_browseMov">
+            <property name="toolTip">
+             <string>Browse for an existing moving-mask NIfTI file.</string>
+            </property>
+            <property name="text">
+             <string>Browse</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QLineEdit" name="lineEdit_5">
+         <property name="text">
+          <string>Bru2 path</string>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="5" column="1" colspan="3">
+        <widget class="QPushButton" name="pushButton_paths">
+         <property name="text">
+          <string>Save  all paths</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QLineEdit" name="lineEdit_7">
+         <property name="text">
+          <string>Base path</string>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QLineEdit" name="lineEdit_10">
+         <property name="text">
+          <string>Atlas Files</string>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="3">
+        <widget class="QPushButton" name="pushButton_browseBru2">
+         <property name="toolTip">
+          <string>Browse for the raw Bruker2Bids data folder.</string>
+         </property>
+         <property name="text">
+          <string>Browse</string>
+         </property>
+        </widget>
+       </item>
+       <item row="6" column="6">
+        <widget class="QTextEdit" name="lineEdit_movMask">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>34</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>100</height>
+          </size>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="5">
+        <widget class="QLineEdit" name="lineEdit_14">
+         <property name="text">
+          <string>Num Threads</string>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="6" colspan="2">
+        <widget class="QComboBox" name="comboBox_working_session">
+         <property name="toolTip">
+          <string>Which session (ses-*) of this animal to register.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="2">
+        <widget class="QTextEdit" name="lineEdit_bru2_path">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>34</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>52</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="5" column="5">
+        <widget class="QLineEdit" name="lineEdit_species">
+         <property name="text">
+          <string>Atlas / Species</string>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="5" column="6" colspan="2">
+        <widget class="QComboBox" name="comboBox_samriSpecies">
+         <property name="toolTip">
+          <string>Which atlas/species to register this session against.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="5">
+        <widget class="QCheckBox" name="checkBox_mov_mask">
+         <property name="toolTip">
+          <string>Use a moving-image mask during registration; enables the mask path field and the button to create one.</string>
+         </property>
+         <property name="text">
+          <string>Use moving mask</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="4" column="1">
+        <widget class="QCheckBox" name="checkBox_atlasmask">
+         <property name="toolTip">
+          <string>Restrict the registration metric to the atlas mask region instead of the whole brain volume.</string>
+         </property>
+         <property name="text">
+          <string>Use Atlas Mask</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="6" colspan="2">
+        <widget class="QComboBox" name="comboBox_tasks">
+         <property name="toolTip">
+          <string>Anatomical view/orientation (coronal, sagittal, or axial) of the acquired scan to register.</string>
+         </property>
+        </widget>
+       </item>
+       <item row="2" column="5">
+        <widget class="QLineEdit" name="lineEdit_16">
+         <property name="text">
+          <string>Register Key</string>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="3" column="2">
+        <widget class="QTextEdit" name="lineEdit_atlas_path">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>34</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>52</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <property name="horizontalSpacing">
+        <number>10</number>
+       </property>
+       <property name="verticalSpacing">
+        <number>10</number>
+       </property>
+       <item row="0" column="4">
+        <spacer name="horizontalSpacer_samriGap">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>30</width>
+           <height>10</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item row="7" column="1">
+        <spacer name="verticalSpacer_samriForm">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>10</width>
+           <height>0</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item row="2" column="0">
+    <layout class="QVBoxLayout" name="verticalLayout_samriLog">
+     <item>
+      <widget class="QLineEdit" name="lineEdit_4">
+       <property name="readOnly">
+        <bool>true</bool>
+       </property>
+       <property name="text">
+        <string>Log</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPlainTextEdit" name="plainTextEdit_SAMRI">
+       <property name="readOnly">
+        <bool>true</bool>
+       </property>
+       <property name="placeholderText">
+        <string>Log: progress and messages from fetching, bias correction and registration appear here while they run.</string>
+       </property>
+       <property name="verticalScrollBarPolicy">
+        <enum>Qt::ScrollBarAlwaysOn</enum>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item row="2" column="1">
+    <widget class="QGroupBox" name="frame_samri_run">
      <property name="enabled">
       <bool>false</bool>
      </property>
-     <property name="frameShape">
-      <enum>QFrame::StyledPanel</enum>
+     <property name="title">
+      <string>Run</string>
      </property>
-     <property name="frameShadow">
-      <enum>QFrame::Raised</enum>
-     </property>
-     <layout class="QGridLayout" name="gridLayout_139" columnstretch="0,0,0,0">
-      <item row="15" column="1">
-       <widget class="QCheckBox" name="checkBox_elastic">
-        <property name="toolTip">
-         <string>Use elastic (deformable) registration instead of rigid/affine.</string>
-        </property>
-        <property name="text">
-         <string>Elastic</string>
-        </property>
-        <property name="checked">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="0" column="1" colspan="3">
-       <widget class="QLineEdit" name="lineEdit_animalID">
-        <property name="styleSheet">
-         <string notr="true">color: #ff5c7a;</string>
-        </property>
-        <property name="text">
-         <string>Animal ID</string>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="8" column="2" colspan="2">
-       <widget class="QSpinBox" name="spinBox_num_threads">
-        <property name="toolTip">
-         <string>Number of CPU threads to use for registration (1–8).</string>
-        </property>
-       </widget>
-      </item>
-      <item row="16" column="1">
-       <widget class="QPushButton" name="pushButton_biascorrection">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>50</height>
-         </size>
-        </property>
-        <property name="toolTip">
-         <string>Run bias-field correction only, without registration.</string>
-        </property>
-        <property name="styleSheet">
-         <string notr="true"/>
-        </property>
-        <property name="text">
-         <string>Biascorrection ONLY</string>
-        </property>
-       </widget>
-      </item>
-      <item row="2" column="2">
-       <widget class="QTextEdit" name="lineEdit_base_path">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>34</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>16777215</width>
-          <height>52</height>
-         </size>
-        </property>
-       </widget>
-      </item>
-      <item row="5" column="1">
-       <widget class="QLineEdit" name="lineEdit_15">
-        <property name="text">
-         <string>Working Session</string>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="3" column="3">
-       <widget class="QPushButton" name="pushButton_browseAtlas">
-        <property name="toolTip">
-         <string>Browse for the atlas folder to register against.</string>
-        </property>
-        <property name="text">
-         <string>Browse</string>
-        </property>
-       </widget>
-      </item>
-      <item row="12" column="1">
-       <widget class="QLineEdit" name="lineEdit_11">
-        <property name="text">
-         <string>Moving Mask</string>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="6" column="1">
-       <widget class="QLineEdit" name="lineEdit_17">
-        <property name="text">
-         <string>Tasks</string>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="7" column="2" colspan="2">
-       <widget class="QComboBox" name="comboBox_register_key">
-        <property name="toolTip">
-         <string>Which scan sequence (protocol name) to use for registration.</string>
-        </property>
-       </widget>
-      </item>
-      <item row="2" column="3">
-       <widget class="QPushButton" name="pushButton_browseBase">
-        <property name="toolTip">
-         <string>Browse for the base (reference) data folder.</string>
-        </property>
-        <property name="text">
-         <string>Browse</string>
-        </property>
-       </widget>
-      </item>
-      <item row="12" column="3">
-       <widget class="QFrame" name="frame_6">
-        <property name="frameShape">
-         <enum>QFrame::StyledPanel</enum>
-        </property>
-        <property name="frameShadow">
-         <enum>QFrame::Raised</enum>
-        </property>
-        <layout class="QGridLayout" name="gridLayout_140">
-         <item row="1" column="0">
-          <widget class="QPushButton" name="pushButton_createMovMask">
-           <property name="toolTip">
-            <string>Create a moving mask for registration by segmenting the working-session anatomical scan.</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true"/>
-           </property>
-           <property name="text">
-            <string>Create 
- Moving  Mask</string>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="0">
-          <widget class="QPushButton" name="pushButton_browseMov">
-           <property name="toolTip">
-            <string>Browse for an existing moving-mask NIfTI file.</string>
-           </property>
-           <property name="text">
-            <string>Browse</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </widget>
-      </item>
-      <item row="1" column="1">
-       <widget class="QLineEdit" name="lineEdit_5">
-        <property name="text">
-         <string>Bru2 path</string>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="15" column="2" colspan="2">
-       <widget class="QPushButton" name="pushButton_paths">
-        <property name="text">
-         <string>Save  all paths</string>
-        </property>
-       </widget>
-      </item>
-      <item row="2" column="1">
-       <widget class="QLineEdit" name="lineEdit_7">
-        <property name="text">
-         <string>Base path</string>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="3" column="1">
-       <widget class="QLineEdit" name="lineEdit_10">
-        <property name="text">
-         <string>Atlas Files</string>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="1" column="3">
-       <widget class="QPushButton" name="pushButton_browseBru2">
-        <property name="toolTip">
-         <string>Browse for the raw Bruker2Bids data folder.</string>
-        </property>
-        <property name="text">
-         <string>Browse</string>
-        </property>
-       </widget>
-      </item>
-      <item row="12" column="2">
-       <widget class="QTextEdit" name="lineEdit_movMask">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>34</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>16777215</width>
-          <height>100</height>
-         </size>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="16" column="2" colspan="2">
-       <widget class="QPushButton" name="pushButton_register">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>50</height>
-         </size>
-        </property>
-        <property name="toolTip">
-         <string>Run registration using the settings configured on this tab.</string>
-        </property>
-        <property name="styleSheet">
-         <string notr="true"/>
-        </property>
-        <property name="text">
-         <string>Register</string>
-        </property>
-       </widget>
-      </item>
-      <item row="8" column="1">
-       <widget class="QLineEdit" name="lineEdit_14">
-        <property name="text">
-         <string>Num Threads</string>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="13" column="1" colspan="3">
+     <layout class="QGridLayout" name="gridLayout_samriRun" columnstretch="1,1">
+      <item row="0" column="0" colspan="2">
        <widget class="QLabel" name="label_regParams">
         <property name="toolTip">
          <string>The ANTs registration stages that will run, in order.</string>
@@ -342,17 +462,7 @@
         </property>
        </widget>
       </item>
-      <item row="14" column="2" colspan="2">
-       <widget class="QPushButton" name="pushButton_regParams">
-        <property name="toolTip">
-         <string>Choose which ANTs registration stages run (Rigid, Affine, Elastic, ...), their order, and every parameter of each.</string>
-        </property>
-        <property name="text">
-         <string>Registration Parameters…</string>
-        </property>
-       </widget>
-      </item>
-      <item row="14" column="1">
+      <item row="1" column="0">
        <widget class="QCheckBox" name="checkBox_presurgery">
         <property name="toolTip">
          <string>Mark this session as the pre-surgery scan (affects how it's registered).</string>
@@ -362,111 +472,72 @@
         </property>
        </widget>
       </item>
-      <item row="5" column="2" colspan="2">
-       <widget class="QComboBox" name="comboBox_working_session">
+      <item row="1" column="1">
+       <widget class="QPushButton" name="pushButton_regParams">
         <property name="toolTip">
-         <string>Which session (ses-*) of this animal to register.</string>
-        </property>
-       </widget>
-      </item>
-      <item row="1" column="2">
-       <widget class="QTextEdit" name="lineEdit_bru2_path">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>34</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>16777215</width>
-          <height>52</height>
-         </size>
-        </property>
-       </widget>
-      </item>
-      <item row="10" column="1">
-       <widget class="QLineEdit" name="lineEdit_species">
-        <property name="text">
-         <string>Atlas / Species</string>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="10" column="2" colspan="2">
-       <widget class="QComboBox" name="comboBox_samriSpecies">
-        <property name="toolTip">
-         <string>Which atlas/species to register this session against.</string>
-        </property>
-       </widget>
-      </item>
-      <item row="9" column="1">
-       <widget class="QCheckBox" name="checkBox_mov_mask">
-        <property name="toolTip">
-         <string>Use a moving-image mask during registration; enables the mask path field and the button to create one.</string>
+         <string>Choose which ANTs registration stages run (Rigid, Affine, Elastic, ...), their order, and every parameter of each.</string>
         </property>
         <property name="text">
-         <string>Use moving mask</string>
+         <string>Registration Parameters…</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QCheckBox" name="checkBox_elastic">
+        <property name="toolTip">
+         <string>Use elastic (deformable) registration instead of rigid/affine.</string>
+        </property>
+        <property name="text">
+         <string>Elastic</string>
         </property>
         <property name="checked">
          <bool>true</bool>
         </property>
        </widget>
       </item>
-      <item row="4" column="1">
-       <widget class="QCheckBox" name="checkBox_atlasmask">
+      <item row="3" column="0">
+       <widget class="QPushButton" name="pushButton_biascorrection">
         <property name="toolTip">
-         <string>Restrict the registration metric to the atlas mask region instead of the whole brain volume.</string>
+         <string>Run bias-field correction only, without registration.</string>
+        </property>
+        <property name="styleSheet">
+         <string notr="true" />
         </property>
         <property name="text">
-         <string>Use Atlas Mask</string>
+         <string>Biascorrection ONLY</string>
         </property>
-        <property name="checked">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="6" column="2" colspan="2">
-       <widget class="QComboBox" name="comboBox_tasks">
-        <property name="toolTip">
-         <string>Anatomical view/orientation (coronal, sagittal, or axial) of the acquired scan to register.</string>
-        </property>
-       </widget>
-      </item>
-      <item row="7" column="1">
-       <widget class="QLineEdit" name="lineEdit_16">
-        <property name="text">
-         <string>Register Key</string>
-        </property>
-        <property name="readOnly">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item row="3" column="2">
-       <widget class="QTextEdit" name="lineEdit_atlas_path">
         <property name="minimumSize">
          <size>
           <width>0</width>
-          <height>34</height>
+          <height>44</height>
          </size>
         </property>
-        <property name="maximumSize">
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QPushButton" name="pushButton_register">
+        <property name="toolTip">
+         <string>Run registration using the settings configured on this tab.</string>
+        </property>
+        <property name="styleSheet">
+         <string notr="true" />
+        </property>
+        <property name="text">
+         <string>Register</string>
+        </property>
+        <property name="minimumSize">
          <size>
-          <width>16777215</width>
-          <height>52</height>
+          <width>0</width>
+          <height>44</height>
          </size>
         </property>
        </widget>
       </item>
      </layout>
     </widget>
-    </widget>
    </item>
   </layout>
  </widget>
- <resources/>
- <connections/>
+ <resources />
+ <connections />
 </ui>

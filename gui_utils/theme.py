@@ -4,7 +4,7 @@ App-wide colour theme: a dark "code editor" look -- soft near-black
 backgrounds, light-grey text, neon accents (cyan, green, pink, purple,
 orange, yellow).
 
-How it's applied (main_window.py's __main__ calls app_stylesheet()):
+How it's applied (main_window.py's __main__ calls install()):
 1. qdarkstyle's stylesheet stays the base, because it styles every widget
    type (arrows, check marks, spin buttons...), but its own palette is
    swapped for ours colour by colour (_QDARKSTYLE_MAP);
@@ -15,6 +15,8 @@ Other modules take colours from here (process_nav, home_page) instead of
 hardcoding their own, so the whole GUI stays in one palette.
 """
 import qdarkstyle
+from PySide6.QtCore import QEvent, QObject
+from PySide6.QtWidgets import QDialogButtonBox, QMessageBox, QPushButton
 
 # -- palette -------------------------------------------------------------------
 BG = "#1e1f22"          # window background
@@ -128,6 +130,15 @@ QGroupBox::title {{ color: {PURPLE}; }}
 
 /* tabs */
 QTabWidget::pane {{ border: 1px solid {BORDER_SOFT}; }}
+
+/* page containers: no frames of their own, so pages don't read as boxes in
+   boxes (the main window's hidden-tab-bar tab widgets, stacked pages, and
+   the MRI viewer's outer "View" group) */
+QStackedWidget {{ border: none; padding: 0px; }}
+QTabWidget#tabWidget::pane, QTabWidget#tabWidget_visualisation::pane {{ border: none; }}
+QGroupBox#groupBox_data0, QGroupBox#groupBox_data1, QGroupBox#groupBox_data2 {{
+    border: none;
+}}
 QTabBar::tab {{
     background-color: {BG_PANEL};
     color: {TEXT_DIM};
@@ -216,3 +227,31 @@ def app_stylesheet():
     for old, new in _QDARKSTYLE_MAP.items():
         base = base.replace(old, new).replace(old.lower(), new)
     return base + _OVERRIDES
+
+
+class ButtonWidthFix(QObject):
+    """App event filter: on macOS the theme's button padding isn't counted
+    in a QPushButton's size hint, so layouts give text buttons too little
+    width and labels get clipped ("Browse" shown as "rows"). Widen each text
+    button to fit its (longest line of) text when it's shown -- unless the
+    button has an explicit maximum width narrower than that."""
+
+    _EXTRA = 28     # padding (2 x 10px) + border
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Show and isinstance(obj, QPushButton) and obj.text():
+            fm = obj.fontMetrics()
+            text = obj.text().replace('&&', '&')
+            needed = max(fm.horizontalAdvance(line) for line in text.split('\n')) + self._EXTRA
+            if isinstance(obj.parentWidget(), (QMessageBox, QDialogButtonBox)):
+                needed += 12
+            if obj.minimumWidth() < needed <= obj.maximumWidth():
+                obj.setMinimumWidth(needed)
+        return False
+
+
+def install(app):
+    """Apply the theme to the whole app (stylesheet + button width fix)."""
+    app.setStyleSheet(app_stylesheet())
+    app._button_width_fix = ButtonWidthFix(app)
+    app.installEventFilter(app._button_width_fix)

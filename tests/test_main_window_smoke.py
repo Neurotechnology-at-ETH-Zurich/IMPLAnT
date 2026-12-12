@@ -275,31 +275,57 @@ def test_process_nav_has_four_buttons_in_order(mw):
     assert not any(btn.isChecked() for btn in mw.process_nav.buttons.values())
 
 
-def test_process_nav_opens_picker_when_not_loaded(mw):
-    calls = []
+def test_process_nav_goes_to_empty_page_then_asks(mw):
+    """Nothing loaded: a click still opens the process's page (empty), then
+    asks; closing the popup (None) leaves you there with nothing loaded."""
+    nav = mw.process_nav
+    asked, calls = [], []
+    nav.ask_session = lambda key: asked.append(key)          # -> None: stay
     mw.load_previous_session = lambda kinds=None, is_4d=None: calls.append(kinds)
-    for btn in mw.process_nav.buttons.values():
+    mw._open_new_session = lambda kind: calls.append(kind)
+    expected_page = {'samri': mw.ui.tab_samri, 'trajectory': mw.ui.tabWidget.widget(0),
+                     'localization': mw.ui.tabWidget.widget(0), 'ephys': mw.ui.tab_ephys}
+    for key, btn in nav.buttons.items():
         btn.click()
-    assert calls == [['samri'], ['trajectory'], ['mri'], ['ephys']]
+        assert mw.ui.tabWidget.currentWidget() is expected_page[key], key
+        assert nav.buttons[key].isChecked(), key
+        assert sum(b.isChecked() for b in nav.buttons.values()) == 1
+    assert asked == ['samri', 'trajectory', 'localization', 'ephys']
+    assert calls == [], "staying must not load or start anything"
+    # Home still works from an empty page
+    nav.home_button.click()
+    assert mw.ui.tabWidget.currentWidget() is mw.ui.tab_home
+    assert not any(b.isChecked() for b in nav.buttons.values())
+
+
+def test_process_nav_popup_choices_start_or_reopen(mw):
+    nav = mw.process_nav
+    calls = []
+    mw.load_previous_session = lambda kinds=None, is_4d=None: calls.append(('recent', kinds))
+    mw._open_new_session = lambda kind: calls.append(('new', kind))
+    nav.ask_session = lambda key: 'new'
+    nav.buttons['localization'].click()
+    nav.ask_session = lambda key: 'recent'
+    nav.buttons['ephys'].click()
+    assert calls == [('new', 'mri'), ('recent', ['ephys'])]
 
 
 def test_process_nav_switches_to_loaded_process_page(mw):
-    calls = []
-    mw.load_previous_session = lambda kinds=None, is_4d=None: calls.append(kinds)
     nav = mw.process_nav
+    nav.ask_session = lambda key: None                       # Continue Current Session
     mw.Ephys = MagicMock()
     mw.ui.tabWidget.setCurrentIndex(0)
-
     nav.buttons['ephys'].click()
-
-    assert calls == [], "a loaded process should switch pages, not open the picker"
     assert mw.ui.tabWidget.currentWidget() is mw.ui.tab_ephys
     assert mw.ui.dockWidget_ephys.isVisibleTo(mw)
     assert nav.buttons['ephys'].isChecked()
 
-    # already on its page -> clicking again opens the picker to load another
-    nav.buttons['ephys'].click()
-    assert calls == [['ephys']]
+
+def test_process_nav_warns_which_sessions_a_new_one_closes(mw):
+    nav = mw.process_nav
+    assert nav.sessions_closed_by_new('samri') == []
+    mw.Ephys = MagicMock()
+    assert nav.sessions_closed_by_new('samri') == ['E-phys Data Visualization']
 
 
 def test_process_nav_highlight_on_main_viewer(mw):
@@ -392,3 +418,41 @@ def test_animal_overview_and_file_picker_folder(tmp_path, monkeypatch):
         assert paths_config.get_raw_base() == str(data)
     finally:
         paths_config.set_session_animal("")
+
+
+# --- per-page session buttons (process_nav.install_page_session_buttons) ----
+
+def _page_buttons(mw, page):
+    from PySide6.QtWidgets import QPushButton
+    return {b.objectName(): b for b in page.findChildren(QPushButton)
+            if b.objectName().startswith('sessionBtn_')}
+
+
+def test_each_process_page_has_session_buttons(mw):
+    for page, suffix in ((mw.ui.tab_samri, 'samri'), (mw.ui.tabWidget.widget(0), 'viewer'),
+                         (mw.ui.tab_ephys, 'ephys')):
+        names = set(_page_buttons(mw, page))
+        assert {f'sessionBtn_recent_{suffix}', f'sessionBtn_new_{suffix}'} <= names, suffix
+    # still installed (once) after a UI rebuild re-runs add_actions
+    mw.add_actions()
+    assert len([n for n in _page_buttons(mw, mw.ui.tab_samri) if n.endswith('_samri')]) == 2
+
+
+def test_page_session_buttons_act_on_their_process(mw):
+    calls = []
+    mw._open_new_session = lambda kind: calls.append(('new', kind))
+    mw.load_previous_session = lambda kinds=None, is_4d=None: calls.append(('recent', kinds))
+    _page_buttons(mw, mw.ui.tab_samri)['sessionBtn_new_samri'].click()
+    _page_buttons(mw, mw.ui.tab_ephys)['sessionBtn_recent_ephys'].click()
+    nav = mw.process_nav
+    nav.ask_session = lambda key: None
+    nav.buttons['trajectory'].click()            # viewer page, as trajectory planning
+    _page_buttons(mw, mw.ui.tabWidget.widget(0))['sessionBtn_new_viewer'].click()
+    assert calls == [('new', 'samri'), ('recent', ['ephys']), ('new', 'trajectory')]
+
+
+def test_atlas_registration_run_panel_follows_settings(mw):
+    assert not mw.ui.frame_samri_run.isEnabled()
+    for name in ('pushButton_register', 'pushButton_biascorrection', 'pushButton_regParams',
+                 'checkBox_elastic', 'checkBox_presurgery'):
+        assert mw.ui.frame_samri_run.isAncestorOf(getattr(mw.ui, name)), name

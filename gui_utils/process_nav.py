@@ -6,11 +6,13 @@ Top navigation bar: a Home button, then one large button per main process:
            3 Post-op Electrode Localization | 4 E-phys Data Visualization
 
 Home goes to the Home page (subject, folders, fetching data --
-gui_utils/home_page.py). A process button goes to that process's page if it's
-already loaded; otherwise (or if you're already on its page) it opens the
-same Load Previous Session picker as the matching menu entry, to reopen a
-recent session or start a new one. Each process has its own colour; the
-button of the page on screen is filled with it.
+gui_utils/home_page.py). A process button always goes to that process's page,
+loaded or not (an empty page if nothing's loaded), then asks what to do:
+start a new session or reopen a recent one -- or close the popup to just stay
+(also "Continue Current Session" when one's open). It also warns which
+open session a new one would close (MainWindow keeps one workflow in memory
+at a time, see _free_previous_workflow_state). Each process has its own
+colour; the button of the page on screen is filled with it.
 
 Built as a QToolBar on the MainWindow itself, not inside form.ui, on purpose:
 core/load_MRI_file.py's restart_gui() rebuilds all of mw.ui (central
@@ -21,7 +23,8 @@ MainWindow.add_actions() does by calling attach_to_ui() (add_actions runs
 both at startup and after every rebuild).
 """
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QSizePolicy, QToolBar, QToolButton
+from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton,
+                               QSizePolicy, QToolBar, QToolButton, QVBoxLayout, QWidget)
 
 from gui_utils import theme
 
@@ -126,6 +129,11 @@ class ProcessNavBar(QToolBar):
         self.home_button.clicked.connect(lambda _checked=False: self._on_home_clicked())
         self.addWidget(self.home_button)
 
+        # The process last picked in the bar, so its button stays lit on the
+        # shared main-viewer page while nothing of it is loaded yet
+        # (trajectory vs localisation can't be told apart from the page).
+        self._browsing = None
+
         self.buttons = {}
         for number, (key, label, tooltip, _kind, _colour) in enumerate(PROCESSES, start=1):
             btn = self._make_button(key, f"{number}  {label}", tooltip)
@@ -141,7 +149,12 @@ class ProcessNavBar(QToolBar):
         # dialogs). These callbacks live on mw, not mw.ui, so registering
         # once here is enough even across restart_gui rebuilds.
         for kind in ('mri', 'trajectory', 'samri', 'ephys', 'surgery'):
-            mw.register_session_loaded_callback(kind, self.refresh)
+            mw.register_session_loaded_callback(kind, self._on_session_loaded)
+
+    def _on_session_loaded(self, *_):
+        # what's loaded now decides the highlight, not the last click
+        self._browsing = None
+        self.refresh()
 
     def _make_button(self, key, text, tooltip):
         btn = QToolButton(self)
@@ -156,6 +169,7 @@ class ProcessNavBar(QToolBar):
         """(Re)connect to the current mw.ui -- called from add_actions(),
         which runs at startup and after every restart_gui() rebuild."""
         self.mw.ui.tabWidget.currentChanged.connect(self.refresh)
+        self.install_page_session_buttons()
         self.refresh()
 
     # -- state ------------------------------------------------------------
@@ -191,6 +205,8 @@ class ProcessNavBar(QToolBar):
             return 'ephys'
         if page is getattr(ui, 'surgery', None) or page is getattr(ui, 'tab_home', None):
             return None
+        if self._browsing in ('trajectory', 'localization'):
+            return self._browsing
         # The main viewer page (and its time-series popup pages) is shared
         # by trajectory planning, localisation, and SAMRI's registered-image
         # view (Samri.visualize_results reloads the result there).
@@ -227,6 +243,7 @@ class ProcessNavBar(QToolBar):
         ui.tabWidget.setCurrentWidget(self._page_for(key))
 
     def go_home(self):
+        self._browsing = None
         ui = self.mw.ui
         ui.dockWidget_ephys.setVisible(False)
         ui.tabWidget.setCurrentWidget(ui.tab_home)
@@ -239,9 +256,163 @@ class ProcessNavBar(QToolBar):
         self.go_home()
 
     def _on_clicked(self, key):
-        if self.is_loaded(key) and self.current_process() != key:
-            self.go_to(key)
-        else:
-            kind = next(k for p, _l, _t, k, _c in PROCESSES if p == key)
+        """Go to the page, loaded or not, then ask what to do there."""
+        self._browsing = key
+        self.go_to(key)
+        self.refresh()
+        choice = self.ask_session(key)
+        kind = self._kind(key)
+        if choice == 'new':
+            self.mw._open_new_session(kind)
+        elif choice == 'recent':
             self.mw.load_previous_session([kind])
         self.refresh()
+
+    # -- session popup ----------------------------------------------------
+
+    @staticmethod
+    def _kind(key):
+        return next(k for p, _l, _t, k, _c in PROCESSES if p == key)
+
+    @staticmethod
+    def _label(key):
+        return next(l for p, l, _t, _k, _c in PROCESSES if p == key)
+
+    def sessions_closed_by_new(self, key):
+        """Labels of the open sessions that starting a new <key> session
+        would close or replace (mirrors MainWindow._open_new_session ->
+        _free_previous_workflow_state, and restart_gui replacing the main
+        image for trajectory/localisation)."""
+        return [self._label(other) for other, *_ in PROCESSES if self.is_loaded(other)]
+
+    def ask_session(self, key):
+        """The popup shown after landing on a process page. Returns 'new',
+        'recent', or None -- closing the window (or Esc, or "Continue Current
+        Session" when one's open) just stays on the page as it is."""
+        label = self._label(key)
+        loaded = self.is_loaded(key)
+        dlg = QDialog(self.mw)
+        dlg.setWindowTitle(label)
+        layout = QVBoxLayout(dlg)
+        layout.setContentsMargins(22, 18, 22, 18)
+        layout.setSpacing(12)
+
+        if loaded:
+            head = f"<b>{label}</b>: a session is open."
+            info = "Continue with it, start a new one, or reopen a recent one."
+        else:
+            head = f"<b>{label}</b>: no session is open, so this page is empty."
+            info = ("Start a new session or reopen a recent one, or close this window "
+                    "to look around. Click this process again in the bar any time to "
+                    "get back here.")
+        closed = self.sessions_closed_by_new(key)
+        if closed:
+            many = len(closed) > 1
+            info += ("<br><br><b>Note:</b> starting or reopening a session closes the open "
+                     f"{', '.join(closed)} session{'s' if many else ''} (you can reopen "
+                     f"{'them' if many else 'it'} later from Open Recent Session).")
+        for text in (head, info):
+            lab = QLabel(text, dlg)
+            lab.setWordWrap(True)
+            lab.setMinimumWidth(520)
+            layout.addWidget(lab)
+
+        row = QHBoxLayout()
+        row.addStretch(1)
+        choice = {'value': None}
+
+        def add(text, value):
+            btn = QPushButton(text, dlg)
+            btn.setMinimumHeight(36)
+            btn.setMinimumWidth(btn.fontMetrics().horizontalAdvance(text) + 40)
+            def pick():
+                choice['value'] = value
+                dlg.accept()
+            btn.clicked.connect(pick)
+            row.addWidget(btn)
+            return btn
+
+        if loaded:
+            stay = add("Continue Current Session", None)
+        add("Open Recent Session…", 'recent')
+        new = add("Start New Session", 'new')
+        (stay if loaded else new).setDefault(True)
+        layout.addLayout(row)
+        dlg.exec()
+        return choice['value']
+
+    # -- per-page session buttons -------------------------------------------
+
+    def install_page_session_buttons(self):
+        """Put "Open Recent Session…" / "Start New Session" in the top-left
+        header of each process page (Atlas Registration, the MRI viewer used
+        by trajectory planning and localisation, E-phys). Done per mw.ui
+        build -- restart_gui() recreates these pages, attach_to_ui() calls
+        this again for the new ones."""
+        ui = self.mw.ui
+        if getattr(ui, '_session_buttons_installed', False):
+            return
+        ui._session_buttons_installed = True
+        ui.horizontalLayout_samriHeader.insertWidget(0, self._session_bar('samri'))
+        # viewer + ephys: the header cell holds the "File loaded: ..." label;
+        # the buttons go in front of it, in the same cell
+        self._prepend_to_cell(ui.gridLayout_70, ui.file_name_displayed, self._session_bar(None))
+        self._prepend_to_cell(ui.tab_ephys.layout(), ui.textEdit_ephys, self._session_bar('ephys'))
+
+    @staticmethod
+    def _prepend_to_cell(grid, label, bar):
+        row, col, rowspan, colspan = grid.getItemPosition(grid.indexOf(label))
+        grid.removeWidget(label)
+        cell = QWidget(label.parentWidget())
+        cell.setObjectName(f"sessionCell_{label.objectName()}")
+        h = QHBoxLayout(cell)
+        h.setContentsMargins(0, 0, 0, 0)
+        h.setSpacing(12)
+        h.addWidget(bar)
+        h.addWidget(label, 1)
+        grid.addWidget(cell, row, col, rowspan, colspan)
+
+    def _session_bar(self, key):
+        """key None: the shared MRI viewer page -- the process is decided at
+        click time (trajectory planning or localisation)."""
+        bar = QWidget()
+        bar.setObjectName(f"sessionBar_{key or 'viewer'}")
+        h = QHBoxLayout(bar)
+        h.setContentsMargins(0, 0, 0, 0)
+        h.setSpacing(6)
+        for what, text, tip in (
+                ('recent', "Open Recent Session…", "Reopen a recently used session of this process."),
+                ('new', "Start New Session", "Start a new session of this process "
+                                             "(closes another process's open session).")):
+            btn = QPushButton(text, bar)
+            btn.setObjectName(f"sessionBtn_{what}_{key or 'viewer'}")
+            btn.setToolTip(tip)
+            btn.setMinimumHeight(30)
+            btn.setCursor(Qt.PointingHandCursor)
+            btn.clicked.connect(lambda _c=False, k=key, w=what: self._page_session(k, w))
+            h.addWidget(btn)
+        bar.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        return bar
+
+    def _viewer_process(self):
+        current = self.current_process()
+        return current if current in ('trajectory', 'localization') else 'localization'
+
+    def _page_session(self, key, what):
+        key = key or self._viewer_process()
+        kind = self._kind(key)
+        if what == 'new':
+            others = [self._label(o) for o, *_ in PROCESSES if o != key and self.is_loaded(o)]
+            if others:
+                answer = QMessageBox.question(
+                    self.mw, f"Start a new {self._label(key)} session?",
+                    f"Starting a new {self._label(key)} session closes the open "
+                    f"{', '.join(others)} session{'s' if len(others) > 1 else ''}.\n\n"
+                    "You can reopen it later with Open Recent Session. Continue?")
+                if answer != QMessageBox.Yes:
+                    return
+            self.mw._open_new_session(kind)
+        else:
+            self.mw.load_previous_session([kind])
+        self.refresh()
+

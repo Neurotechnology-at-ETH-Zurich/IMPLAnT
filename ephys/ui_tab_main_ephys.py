@@ -546,8 +546,8 @@ class Ui_tab_ephys(object):
 
         self.textEdit_ephys = QLabel(tab_ephys)
         self.textEdit_ephys.setObjectName(u"textEdit_ephys")
-        self.textEdit_ephys.setMinimumSize(QSize(300, 100))
-        self.textEdit_ephys.setMaximumSize(QSize(300, 16777215))
+        self.textEdit_ephys.setMinimumSize(QSize(0, 0))
+        self.textEdit_ephys.setMaximumSize(QSize(16777215, 16777215))
         self.textEdit_ephys.setWordWrap(True)
 
         self.gridLayout.addWidget(self.textEdit_ephys, 0, 0, 1, 1)
@@ -682,7 +682,7 @@ class Ui_tab_ephys(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Theta phase across channels (pyl = row 0) \u2014 red: ground-truth pyramidal layer, blue: detected phase-reversal channel</p></body></html>", None))
         self.tabWidget_LFP.setTabText(self.tabWidget_LFP.indexOf(self.tab), QCoreApplication.translate("tab_ephys", u"Theta Phase", None))
         self.pushButton_saveData.setText(QCoreApplication.translate("tab_ephys", u"Export Plots as Images", None))
@@ -709,6 +709,6 @@ class Ui_tab_ephys(object):
 #endif // QT_CONFIG(tooltip)
         self.comboBox_mridTag.setCurrentText("")
         self.lineEdit_60.setText(QCoreApplication.translate("tab_ephys", u"Selected Shank", None))
-        self.textEdit_ephys.setText(QCoreApplication.translate("tab_ephys", u"TextLabel", None))
+        self.textEdit_ephys.setText("")
     # retranslateUi
 

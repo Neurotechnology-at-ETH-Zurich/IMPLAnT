@@ -1140,6 +1140,7 @@ class MainWindow(QMainWindow):
         # a failed fetch must not leave stale registration/biascorrection controls
         # enabled from an earlier, unrelated successful fetch
         self.ui.frame_samri.setEnabled(False)
+        self.ui.frame_samri_run.setEnabled(False)
         msg_box = QMessageBox(self)
         msg_box.setIcon(QMessageBox.Critical)
         msg_box.setWindowTitle("SAMRI Fetch Failed")
@@ -1154,6 +1155,7 @@ class MainWindow(QMainWindow):
     def _on_bruker2bids_done(self):
         #Pop up for registration
         self.ui.frame_samri.setEnabled(True)
+        self.ui.frame_samri_run.setEnabled(True)
         self.Samri_input = SAMRI_InputDock(self)
         self.Samri.output_filepath = ""
         self._save_session_state('samri', animal_id=self.Samri.animal_id, raw_base_samri=self.Samri.raw_base_samri)
@@ -1872,7 +1874,7 @@ if __name__ == "__main__":
     app.setFont(default_font)
     #dark mode
     # dark "code editor" theme with neon accents (gui_utils/theme.py)
-    app.setStyleSheet(theme.app_stylesheet())
+    theme.install(app)
     app.setApplicationName("IMPLAnT")
     # GNOME Shell (esp. under Wayland) resolves the taskbar/dash/alt-tab icon
     # by matching this app id to an installed .desktop file's Icon=, not by

@@ -116,14 +116,18 @@ class Ui_MainWindow(object):
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.gridLayout_34 = QGridLayout(self.centralwidget)
+        self.gridLayout_34.setSpacing(4)
         self.gridLayout_34.setObjectName(u"gridLayout_34")
         self.gridLayout_34.setSizeConstraint(QLayout.SetDefaultConstraint)
+        self.gridLayout_34.setContentsMargins(4, 4, 4, 4)
         self.tabWidget_visualisation = QTabWidget(self.centralwidget)
         self.tabWidget_visualisation.setObjectName(u"tabWidget_visualisation")
         self.tab_2 = QWidget()
         self.tab_2.setObjectName(u"tab_2")
         self.gridLayout_79 = QGridLayout(self.tab_2)
+        self.gridLayout_79.setSpacing(0)
         self.gridLayout_79.setObjectName(u"gridLayout_79")
+        self.gridLayout_79.setContentsMargins(4, 4, 4, 4)
         self.tabWidget = QTabWidget(self.tab_2)
         self.tabWidget.setObjectName(u"tabWidget")
         self.tabWidget.setEnabled(True)
@@ -143,8 +147,10 @@ class Ui_MainWindow(object):
         self.PostSurgery = QWidget()
         self.PostSurgery.setObjectName(u"PostSurgery")
         self.gridLayout_70 = QGridLayout(self.PostSurgery)
+        self.gridLayout_70.setSpacing(6)
         self.gridLayout_70.setObjectName(u"gridLayout_70")
         self.gridLayout_70.setSizeConstraint(QLayout.SetDefaultConstraint)
+        self.gridLayout_70.setContentsMargins(6, 6, 6, 6)
         self.groupBox_data2 = QGroupBox(self.PostSurgery)
         self.groupBox_data2.setObjectName(u"groupBox_data2")
         self.groupBox_data2.setMinimumSize(QSize(0, 177))
@@ -230,8 +236,7 @@ class Ui_MainWindow(object):
         self.gridLayout_98.setContentsMargins(4, 4, 4, 4)
         self.fit_to_zoom_data20 = QPushButton(self.frame_8)
         self.fit_to_zoom_data20.setObjectName(u"fit_to_zoom_data20")
-        self.fit_to_zoom_data20.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data20.setStyleSheet(u"")
         self.fit_to_zoom_data20.setAutoDefault(False)
         self.fit_to_zoom_data20.setFlat(False)
 
@@ -531,8 +536,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data23 = QPushButton(self.frame_29)
         self.fit_to_zoom_data23.setObjectName(u"fit_to_zoom_data23")
         self.fit_to_zoom_data23.setEnabled(False)
-        self.fit_to_zoom_data23.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data23.setStyleSheet(u"")
         self.fit_to_zoom_data23.setAutoDefault(False)
         self.fit_to_zoom_data23.setFlat(False)
 
@@ -619,8 +623,7 @@ class Ui_MainWindow(object):
         self.gridLayout_92.setContentsMargins(4, 4, 4, 4)
         self.fit_to_zoom_data21 = QPushButton(self.frame_19)
         self.fit_to_zoom_data21.setObjectName(u"fit_to_zoom_data21")
-        self.fit_to_zoom_data21.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data21.setStyleSheet(u"")
         self.fit_to_zoom_data21.setAutoDefault(False)
         self.fit_to_zoom_data21.setFlat(False)
 
@@ -704,8 +707,7 @@ class Ui_MainWindow(object):
         self.gridLayout_96.setContentsMargins(4, 4, 4, 4)
         self.fit_to_zoom_data22 = QPushButton(self.frame_25)
         self.fit_to_zoom_data22.setObjectName(u"fit_to_zoom_data22")
-        self.fit_to_zoom_data22.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data22.setStyleSheet(u"")
         self.fit_to_zoom_data22.setAutoDefault(False)
         self.fit_to_zoom_data22.setFlat(False)
 
@@ -809,16 +811,17 @@ class Ui_MainWindow(object):
 
         self.groupBox_data0 = QGroupBox(self.PostSurgery)
         self.groupBox_data0.setObjectName(u"groupBox_data0")
+        self.groupBox_data0.setMinimumSize(QSize(0, 0))
         sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         sizePolicy4.setHorizontalStretch(0)
         sizePolicy4.setVerticalStretch(0)
         sizePolicy4.setHeightForWidth(self.groupBox_data0.sizePolicy().hasHeightForWidth())
         self.groupBox_data0.setSizePolicy(sizePolicy4)
-        self.groupBox_data0.setMinimumSize(QSize(900, 289))
         self.groupBox_data0.setMaximumSize(QSize(16777215, 16777215))
         self.gridLayout_7 = QGridLayout(self.groupBox_data0)
+        self.gridLayout_7.setSpacing(0)
         self.gridLayout_7.setObjectName(u"gridLayout_7")
-        self.gridLayout_7.setContentsMargins(9, 9, -1, -1)
+        self.gridLayout_7.setContentsMargins(0, 0, 0, 0)
         self.data_4d_3d = QStackedWidget(self.groupBox_data0)
         self.data_4d_3d.setObjectName(u"data_4d_3d")
         sizePolicy4.setHeightForWidth(self.data_4d_3d.sizePolicy().hasHeightForWidth())
@@ -1042,8 +1045,7 @@ class Ui_MainWindow(object):
         self.gridLayout_52.setContentsMargins(4, 4, 4, 4)
         self.fit_to_zoom_data00 = QPushButton(self.frame_3)
         self.fit_to_zoom_data00.setObjectName(u"fit_to_zoom_data00")
-        self.fit_to_zoom_data00.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data00.setStyleSheet(u"")
         self.fit_to_zoom_data00.setAutoDefault(False)
         self.fit_to_zoom_data00.setFlat(False)
 
@@ -1155,8 +1157,7 @@ class Ui_MainWindow(object):
 
         self.fit_to_zoom_data01 = QPushButton(self.frame_17)
         self.fit_to_zoom_data01.setObjectName(u"fit_to_zoom_data01")
-        self.fit_to_zoom_data01.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data01.setStyleSheet(u"")
         self.fit_to_zoom_data01.setAutoDefault(False)
         self.fit_to_zoom_data01.setFlat(False)
 
@@ -1325,8 +1326,7 @@ class Ui_MainWindow(object):
 
         self.fit_to_zoom_data02 = QPushButton(self.frame_23)
         self.fit_to_zoom_data02.setObjectName(u"fit_to_zoom_data02")
-        self.fit_to_zoom_data02.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data02.setStyleSheet(u"")
         self.fit_to_zoom_data02.setAutoDefault(False)
         self.fit_to_zoom_data02.setFlat(False)
 
@@ -1420,7 +1420,9 @@ class Ui_MainWindow(object):
         self.page_3D = QWidget()
         self.page_3D.setObjectName(u"page_3D")
         self.gridLayout_106 = QGridLayout(self.page_3D)
+        self.gridLayout_106.setSpacing(0)
         self.gridLayout_106.setObjectName(u"gridLayout_106")
+        self.gridLayout_106.setContentsMargins(0, 0, 0, 0)
         self.stackedWidget_3d = QStackedWidget(self.page_3D)
         self.stackedWidget_3d.setObjectName(u"stackedWidget_3d")
         self.page = QWidget()
@@ -2041,7 +2043,9 @@ class Ui_MainWindow(object):
         self.page_23 = QWidget()
         self.page_23.setObjectName(u"page_23")
         self.gridLayout_143 = QGridLayout(self.page_23)
+        self.gridLayout_143.setSpacing(8)
         self.gridLayout_143.setObjectName(u"gridLayout_143")
+        self.gridLayout_143.setContentsMargins(0, 0, 0, 0)
         self.stackedWidget_sagittal = QStackedWidget(self.page_23)
         self.stackedWidget_sagittal.setObjectName(u"stackedWidget_sagittal")
         self.page_3 = QWidget()
@@ -2089,8 +2093,7 @@ class Ui_MainWindow(object):
 
         self.fit_to_zoom_data3d1 = QPushButton(self.frame_9)
         self.fit_to_zoom_data3d1.setObjectName(u"fit_to_zoom_data3d1")
-        self.fit_to_zoom_data3d1.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data3d1.setStyleSheet(u"")
         self.fit_to_zoom_data3d1.setAutoDefault(False)
         self.fit_to_zoom_data3d1.setFlat(False)
 
@@ -2189,8 +2192,7 @@ class Ui_MainWindow(object):
 
         self.fit_to_zoom_data3d1_3 = QPushButton(self.frame_16)
         self.fit_to_zoom_data3d1_3.setObjectName(u"fit_to_zoom_data3d1_3")
-        self.fit_to_zoom_data3d1_3.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data3d1_3.setStyleSheet(u"")
         self.fit_to_zoom_data3d1_3.setAutoDefault(False)
         self.fit_to_zoom_data3d1_3.setFlat(False)
 
@@ -2319,8 +2321,7 @@ class Ui_MainWindow(object):
 
         self.fit_to_zoom_data3d2 = QPushButton(self.frame_10)
         self.fit_to_zoom_data3d2.setObjectName(u"fit_to_zoom_data3d2")
-        self.fit_to_zoom_data3d2.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data3d2.setStyleSheet(u"")
         self.fit_to_zoom_data3d2.setAutoDefault(False)
         self.fit_to_zoom_data3d2.setFlat(False)
 
@@ -2419,8 +2420,7 @@ class Ui_MainWindow(object):
 
         self.fit_to_zoom_data3d2_3 = QPushButton(self.frame_14)
         self.fit_to_zoom_data3d2_3.setObjectName(u"fit_to_zoom_data3d2_3")
-        self.fit_to_zoom_data3d2_3.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data3d2_3.setStyleSheet(u"")
         self.fit_to_zoom_data3d2_3.setAutoDefault(False)
         self.fit_to_zoom_data3d2_3.setFlat(False)
 
@@ -2561,8 +2561,7 @@ class Ui_MainWindow(object):
 
         self.fit_to_zoom_data3d0 = QPushButton(self.frame_11)
         self.fit_to_zoom_data3d0.setObjectName(u"fit_to_zoom_data3d0")
-        self.fit_to_zoom_data3d0.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data3d0.setStyleSheet(u"")
         self.fit_to_zoom_data3d0.setAutoDefault(False)
         self.fit_to_zoom_data3d0.setFlat(False)
 
@@ -2687,8 +2686,7 @@ class Ui_MainWindow(object):
 
         self.fit_to_zoom_data3d1_2 = QPushButton(self.frame_12)
         self.fit_to_zoom_data3d1_2.setObjectName(u"fit_to_zoom_data3d1_2")
-        self.fit_to_zoom_data3d1_2.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data3d1_2.setStyleSheet(u"")
         self.fit_to_zoom_data3d1_2.setAutoDefault(False)
         self.fit_to_zoom_data3d1_2.setFlat(False)
 
@@ -3257,6 +3255,7 @@ class Ui_MainWindow(object):
 
         self.gridLayout_143.addWidget(self.stackedWidget_3d_tp, 2, 0, 1, 3)
 
+        self.gridLayout_143.setRowStretch(0, 1)
         self.gridLayout_143.setColumnStretch(0, 1)
         self.gridLayout_143.setColumnStretch(1, 1)
         self.gridLayout_143.setColumnStretch(2, 1)
@@ -3457,11 +3456,12 @@ class Ui_MainWindow(object):
 
         self.pushButton_metadata = QPushButton(self.PostSurgery)
         self.pushButton_metadata.setObjectName(u"pushButton_metadata")
-        self.pushButton_metadata.setMaximumSize(QSize(50, 16777215))
+        self.pushButton_metadata.setIconSize(QSize(20, 20))
+        self.pushButton_metadata.setMaximumSize(QSize(28, 28))
+        self.pushButton_metadata.setMinimumSize(QSize(28, 28))
         icon8 = QIcon()
         icon8.addFile(u"Icons/mri/person14.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.pushButton_metadata.setIcon(icon8)
-        self.pushButton_metadata.setIconSize(QSize(32, 32))
 
         self.gridLayout_70.addWidget(self.pushButton_metadata, 0, 4, 1, 1)
 
@@ -3520,8 +3520,7 @@ class Ui_MainWindow(object):
         self.gridLayout_82.setContentsMargins(4, 4, 4, 4)
         self.fit_to_zoom_data11 = QPushButton(self.frame_7)
         self.fit_to_zoom_data11.setObjectName(u"fit_to_zoom_data11")
-        self.fit_to_zoom_data11.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data11.setStyleSheet(u"")
         self.fit_to_zoom_data11.setAutoDefault(False)
         self.fit_to_zoom_data11.setFlat(False)
 
@@ -3637,8 +3636,7 @@ class Ui_MainWindow(object):
         self.fit_to_zoom_data13 = QPushButton(self.frame_28)
         self.fit_to_zoom_data13.setObjectName(u"fit_to_zoom_data13")
         self.fit_to_zoom_data13.setEnabled(True)
-        self.fit_to_zoom_data13.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data13.setStyleSheet(u"")
         self.fit_to_zoom_data13.setAutoDefault(False)
         self.fit_to_zoom_data13.setFlat(False)
 
@@ -3783,8 +3781,7 @@ class Ui_MainWindow(object):
         self.gridLayout_86.setContentsMargins(4, 4, 4, 4)
         self.fit_to_zoom_data12 = QPushButton(self.frame_18)
         self.fit_to_zoom_data12.setObjectName(u"fit_to_zoom_data12")
-        self.fit_to_zoom_data12.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data12.setStyleSheet(u"")
         self.fit_to_zoom_data12.setAutoDefault(False)
         self.fit_to_zoom_data12.setFlat(False)
 
@@ -4043,8 +4040,7 @@ class Ui_MainWindow(object):
 
         self.fit_to_zoom_data10 = QPushButton(self.frame_24)
         self.fit_to_zoom_data10.setObjectName(u"fit_to_zoom_data10")
-        self.fit_to_zoom_data10.setStyleSheet(u"\n"
-"")
+        self.fit_to_zoom_data10.setStyleSheet(u"")
         self.fit_to_zoom_data10.setAutoDefault(False)
         self.fit_to_zoom_data10.setFlat(False)
 
@@ -4105,7 +4101,7 @@ class Ui_MainWindow(object):
 
         self.file_name_displayed = QLabel(self.PostSurgery)
         self.file_name_displayed.setObjectName(u"file_name_displayed")
-        self.file_name_displayed.setMinimumSize(QSize(800, 0))
+        self.file_name_displayed.setMinimumSize(QSize(0, 0))
 
         self.gridLayout_70.addWidget(self.file_name_displayed, 0, 1, 1, 1)
 
@@ -4198,14 +4194,16 @@ class Ui_MainWindow(object):
 
         self.pushButton_questionmark = QPushButton(self.PostSurgery)
         self.pushButton_questionmark.setObjectName(u"pushButton_questionmark")
-        self.pushButton_questionmark.setMaximumSize(QSize(50, 16777215))
+        self.pushButton_questionmark.setIconSize(QSize(20, 20))
+        self.pushButton_questionmark.setMaximumSize(QSize(28, 28))
+        self.pushButton_questionmark.setMinimumSize(QSize(28, 28))
         icon9 = QIcon()
         icon9.addFile(u"Icons/mri/question_mark.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.pushButton_questionmark.setIcon(icon9)
-        self.pushButton_questionmark.setIconSize(QSize(32, 32))
 
         self.gridLayout_70.addWidget(self.pushButton_questionmark, 0, 3, 1, 1)
 
+        self.gridLayout_70.setRowStretch(1, 1)
         self.tabWidget.addTab(self.PostSurgery, "")
 
         self.gridLayout_79.addWidget(self.tabWidget, 0, 0, 1, 1)
@@ -5148,10 +5146,10 @@ class Ui_MainWindow(object):
         self.groupbox_legend2.setToolTip(QCoreApplication.translate("MainWindow", u"Color scale for the electrode/shank heatmap overlay; only shown while heatmap mode is active.", None))
 #endif // QT_CONFIG(tooltip)
         self.groupbox_legend2.setTitle(QCoreApplication.translate("MainWindow", u"Heatmap Intensities", None))
+        self.groupBox_data0.setTitle("")
 #if QT_CONFIG(tooltip)
         self.groupBox_data0.setToolTip(QCoreApplication.translate("MainWindow", u"This dataset's coronal/sagittal/axial panels, each with its own timepoint, contrast, and cursor controls.", None))
 #endif // QT_CONFIG(tooltip)
-        self.groupBox_data0.setTitle(QCoreApplication.translate("MainWindow", u"View", None))
 #if QT_CONFIG(tooltip)
         self.groupBox_46.setToolTip(QCoreApplication.translate("MainWindow", u"Scrub through this panel's timepoint independently of the other two orthogonal views, so you can compare different frames of the same 4D scan side by side.", None))
 #endif // QT_CONFIG(tooltip)
@@ -5372,7 +5370,7 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Absolute Distance between Animal and Atlas Lambda</p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_tp_lambda.setToolTip(QCoreApplication.translate("MainWindow", u"Pick the lambda point by clicking it in the MRI view", None))
@@ -5417,7 +5415,7 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Absolute Distance between Animal and Atlas Bregma</p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_tp_bregma.setToolTip(QCoreApplication.translate("MainWindow", u"Pick the bregma point by clicking it in the MRI view", None))
@@ -5480,8 +5478,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:10pt;\">Please select Bregma and Lambda in the MRI Image</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:10pt;\">Please select Bregma and Lambda in the MRI Image</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_tp_next0.setToolTip(QCoreApplication.translate("MainWindow", u"Continue to the next step (mark forbidden regions)", None))
 #endif // QT_CONFIG(tooltip)
@@ -5495,7 +5493,9 @@ class Ui_MainWindow(object):
         self.pushButton_SaveTraj.setToolTip(QCoreApplication.translate("MainWindow", u"Save the planned trajectories", None))
 #endif // QT_CONFIG(tooltip)
         self.pushButton_SaveTraj.setText(QCoreApplication.translate("MainWindow", u"Save Trajectory", None))
+#if QT_CONFIG(tooltip)
         self.pushButton_trajFromCoords.setToolTip(QCoreApplication.translate("MainWindow", u"Place the selected shank from an insertion point (AP/ML/DV relative to bregma), roll/pitch and length, and export the regions it crosses.", None))
+#endif // QT_CONFIG(tooltip)
         self.pushButton_trajFromCoords.setText(QCoreApplication.translate("MainWindow", u"Trajectory from Bregma Coordinates...", None))
 #if QT_CONFIG(tooltip)
         self.groupBox_shank.setToolTip(QCoreApplication.translate("MainWindow", u"Electrode geometry summary for the selected shank (channel count and spacing), plus a button to define a custom, non-standard layout.", None))
@@ -5553,7 +5553,7 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Depth between Insertion and deepest Point</p></body></html>", None))
         self.textEdit_5.setHtml(QCoreApplication.translate("MainWindow", u"<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\n"
@@ -5561,8 +5561,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:10pt;\">Please select Skull Insertion Point of each shank</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:10pt;\">Please select Skull Insertion Point of each shank</span></p></body></html>", None))
         self.lineEdit_vis3D.setText(QCoreApplication.translate("MainWindow", u"3D Visualisation", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_seg3D.setToolTip(QCoreApplication.translate("MainWindow", u"Reset the 3D camera view", None))
@@ -5574,8 +5574,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:16pt;\">SAGITTAL</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">SAGITTAL</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.zoom_in_data3d1.setToolTip(QCoreApplication.translate("MainWindow", u"Zoom in", None))
 #endif // QT_CONFIG(tooltip)
@@ -5610,8 +5610,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:16pt;\">SAGITTAL (constraint)</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">SAGITTAL (constraint)</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.zoom_in_data3d1_3.setToolTip(QCoreApplication.translate("MainWindow", u"Zoom in", None))
 #endif // QT_CONFIG(tooltip)
@@ -5646,8 +5646,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:16pt;\">3D View (Sagittal)</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">3D View (Sagittal)</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_resetSagittal.setToolTip(QCoreApplication.translate("MainWindow", u"Reset this view's zoom/pan to default", None))
 #endif // QT_CONFIG(tooltip)
@@ -5658,8 +5658,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:16pt;\">CORONAL</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">CORONAL</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.zoom_in_data3d2.setToolTip(QCoreApplication.translate("MainWindow", u"Zoom in", None))
 #endif // QT_CONFIG(tooltip)
@@ -5694,8 +5694,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:16pt;\">CORONAL (constraint)</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">CORONAL (constraint)</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.zoom_in_data3d2_3.setToolTip(QCoreApplication.translate("MainWindow", u"Zoom in", None))
 #endif // QT_CONFIG(tooltip)
@@ -5730,8 +5730,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:16pt;\">3D View (Coronal)</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">3D View (Coronal)</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.pushButton_resetCoronal.setToolTip(QCoreApplication.translate("MainWindow", u"Reset this view's zoom/pan to default", None))
 #endif // QT_CONFIG(tooltip)
@@ -5742,8 +5742,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:16pt;\">AXIAL</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">AXIAL</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.go_down_data3d0.setToolTip(QCoreApplication.translate("MainWindow", u"Pan down", None))
 #endif // QT_CONFIG(tooltip)
@@ -5778,8 +5778,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:16pt;\">SAGITTAL</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">SAGITTAL</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.go_down_data3d1_2.setToolTip(QCoreApplication.translate("MainWindow", u"Pan down", None))
 #endif // QT_CONFIG(tooltip)
@@ -5822,8 +5822,8 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
-"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Sans'; font-size:16pt;\">3D View (Axial)</span></p></body></html>", None))
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:16pt;\">3D View (Axial)</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.groupBox_68.setToolTip(QCoreApplication.translate("MainWindow", u"Live cursor position in this view, reported separately for the coronal, sagittal, and axial planes.", None))
 #endif // QT_CONFIG(tooltip)
@@ -5909,7 +5909,7 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">Distance between Insertion Point and Deepest Point  in MRI space</p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.groupBox_74.setToolTip(QCoreApplication.translate("MainWindow", u"Marks the electrode's deepest point at the current cursor position for the selected shank.", None))
@@ -6034,7 +6034,7 @@ class Ui_MainWindow(object):
 "hr { height: 1px; border-width: 0; }\n"
 "li.unchecked::marker { content: \"\\2610\"; }\n"
 "li.checked::marker { content: \"\\2612\"; }\n"
-"</style></head><body style=\" font-family:'Ubuntu Sans'; font-size:11pt; font-weight:400; font-style:normal;\">\n"
+"</style></head><body style=\" font-size:11pt; font-weight:400; font-style:normal;\">\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:14pt;\">Please load dxf file to see channel list</span></p></body></html>", None))
 #if QT_CONFIG(tooltip)
         self.spinBox_max_bend_angle.setToolTip(QCoreApplication.translate("MainWindow", u"Maximum angle allowed for a single bend", None))
@@ -6314,7 +6314,7 @@ class Ui_MainWindow(object):
         self.go_right_data10.setToolTip(QCoreApplication.translate("MainWindow", u"Pan the view right.", None))
 #endif // QT_CONFIG(tooltip)
         self.go_right_data10.setText(QCoreApplication.translate("MainWindow", u">", None))
-        self.file_name_displayed.setText(QCoreApplication.translate("MainWindow", u"TextLabel", None))
+        self.file_name_displayed.setText("")
         self.groupBox_barcode.setTitle(QCoreApplication.translate("MainWindow", u"MRID Barcode", None))
         ___qtablewidgetitem15 = self.tableWidget_barcode.horizontalHeaderItem(0)
         ___qtablewidgetitem15.setText(QCoreApplication.translate("MainWindow", u"Duo", None));
