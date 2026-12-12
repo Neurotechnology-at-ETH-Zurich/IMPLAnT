@@ -153,6 +153,7 @@ def _warn_incomplete_scans(raw_base):
 from paths_config import _base_dir, _exe_dir, _paths, save_paths
 from mrid_utils.atlas_registry import ATLASES, DEFAULT_ATLAS, get_atlas_file_path, record_registration_atlas
 from mrid_utils import atlas_switch
+from samri import registration_params
 
 
 def _atlas_entry_for(samri_input):
@@ -392,7 +393,11 @@ def _do_registration(bids_base, animal_id, samri_input):
             num_threads=num_threads,
             reference_template=atlas,
             # presurgery_template=presurgery_atlas,
-            exclude={"session": sessions}
+            exclude={"session": sessions},
+            # custom stages from "Registration Parameters..." -- absent
+            # (None) means SAMRI's own Elastic/Presurgery-based defaults
+            registration_stages=samri_input.get('registration_stages'),
+            registration_globals=samri_input.get('registration_globals'),
             )
 
 
@@ -791,6 +796,39 @@ class SAMRI_InputDock:
         self.ui.comboBox_working_session.currentIndexChanged.connect(self.update_mov_mask_path)
         self.ui.comboBox_register_key.currentIndexChanged.connect(self.update_mov_mask_path)
 
+        self.ui.pushButton_regParams.clicked.connect(self.edit_registration_params)
+        self.ui.checkBox_elastic.toggled.connect(self.update_registration_params_label)
+        self.ui.checkBox_presurgery.toggled.connect(self.update_registration_params_label)
+        self.update_registration_params_label()
+
+    def edit_registration_params(self):
+        dlg = registration_params.RegistrationParamsDialog(
+            self.MW,
+            elastic=self.ui.checkBox_elastic.isChecked(),
+            presurgery=self.ui.checkBox_presurgery.isChecked())
+        dlg.exec()
+        self.update_registration_params_label()
+
+    def update_registration_params_label(self, *_):
+        """Shows which ANTs stages will run. With custom parameters saved,
+        those decide the stages, so the Elastic checkbox is greyed out."""
+        config = registration_params.load_config()
+        custom = config is not None
+        self.ui.checkBox_elastic.setEnabled(not custom)
+        self.ui.checkBox_elastic.setToolTip(
+            "Set by your custom Registration Parameters (reset them there to use this checkbox)."
+            if custom else
+            "Use elastic (deformable) registration instead of rigid/affine.")
+        if custom:
+            stages = registration_params.summary(config)
+            self.ui.label_regParams.setText(f"Registration stages (custom): {stages}")
+        else:
+            default = registration_params.default_config(
+                elastic=self.ui.checkBox_elastic.isChecked(),
+                presurgery=self.ui.checkBox_presurgery.isChecked())
+            stages = registration_params.summary(default)
+            self.ui.label_regParams.setText(f"Registration stages (default): {stages}")
+
     def save_all_paths(self):
         """Persist the atlas/raw-data paths shown in this dock into
         paths_config.json -- "Save all paths" button. Only the two fields
@@ -871,6 +909,8 @@ class SAMRI_InputDock:
         samri_input["atlas_mask"]=          self.ui.checkBox_atlasmask.isChecked()
         samri_input["biascorrection"]=      biascorrection
         samri_input["atlas_id"]=            self.ui.comboBox_samriSpecies.currentData()
+        # custom ANTs stages/parameters, if saved (else SAMRI's defaults)
+        samri_input.update(registration_params.request_fields(registration_params.load_config()))
 
         if not atlas_switch.ensure_atlas_files_available(samri_input["atlas_id"], self.MW):
             return

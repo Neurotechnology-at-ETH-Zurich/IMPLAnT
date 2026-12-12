@@ -225,7 +225,17 @@
     </widget>
    </item>
    <item row="2" column="2">
-    <widget class="QFrame" name="frame_samri">
+    <widget class="QScrollArea" name="scrollArea_samri">
+     <property name="frameShape">
+      <enum>QFrame::NoFrame</enum>
+     </property>
+     <property name="horizontalScrollBarPolicy">
+      <enum>Qt::ScrollBarAlwaysOff</enum>
+     </property>
+     <property name="widgetResizable">
+      <bool>true</bool>
+     </property>
+     <widget class="QFrame" name="frame_samri">
      <property name="enabled">
       <bool>false</bool>
      </property>
@@ -290,10 +300,16 @@
       </item>
       <item row="2" column="2">
        <widget class="QTextEdit" name="lineEdit_base_path">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>34</height>
+         </size>
+        </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>70</height>
+          <height>52</height>
          </size>
         </property>
        </widget>
@@ -440,6 +456,12 @@
       </item>
       <item row="12" column="2">
        <widget class="QTextEdit" name="lineEdit_movMask">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>34</height>
+         </size>
+        </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
@@ -480,6 +502,29 @@
         </property>
        </widget>
       </item>
+      <item row="13" column="1" colspan="3">
+       <widget class="QLabel" name="label_regParams">
+        <property name="toolTip">
+         <string>The ANTs registration stages that will run, in order.</string>
+        </property>
+        <property name="text">
+         <string>Registration stages: default</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="14" column="2" colspan="2">
+       <widget class="QPushButton" name="pushButton_regParams">
+        <property name="toolTip">
+         <string>Choose which ANTs registration stages run (Rigid, Affine, Elastic, ...), their order, and every parameter of each.</string>
+        </property>
+        <property name="text">
+         <string>Registration Parameters…</string>
+        </property>
+       </widget>
+      </item>
       <item row="14" column="1">
        <widget class="QCheckBox" name="checkBox_presurgery">
         <property name="toolTip">
@@ -499,10 +544,16 @@
       </item>
       <item row="1" column="2">
        <widget class="QTextEdit" name="lineEdit_bru2_path">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>34</height>
+         </size>
+        </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>70</height>
+          <height>52</height>
          </size>
         </property>
        </widget>
@@ -569,15 +620,22 @@
       </item>
       <item row="3" column="2">
        <widget class="QTextEdit" name="lineEdit_atlas_path">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>34</height>
+         </size>
+        </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>70</height>
+          <height>52</height>
          </size>
         </property>
        </widget>
       </item>
      </layout>
+    </widget>
     </widget>
    </item>
   </layout>

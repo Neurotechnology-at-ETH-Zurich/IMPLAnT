@@ -16,8 +16,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame,
-    QGridLayout, QLineEdit, QPlainTextEdit, QPushButton,
-    QSizePolicy, QSpinBox, QTextEdit, QWidget)
+    QGridLayout, QLabel, QLineEdit, QPlainTextEdit,
+    QPushButton, QScrollArea, QSizePolicy, QSpinBox,
+    QTextEdit, QWidget)
 
 class Ui_tab_samri(object):
     def setupUi(self, tab_samri):
@@ -139,7 +140,12 @@ class Ui_tab_samri(object):
 
         self.gridLayout.addWidget(self.plainTextEdit_SAMRI, 1, 0, 2, 2)
 
-        self.frame_samri = QFrame(tab_samri)
+        self.scrollArea_samri = QScrollArea(tab_samri)
+        self.scrollArea_samri.setObjectName(u"scrollArea_samri")
+        self.scrollArea_samri.setFrameShape(QFrame.NoFrame)
+        self.scrollArea_samri.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.scrollArea_samri.setWidgetResizable(True)
+        self.frame_samri = QFrame()
         self.frame_samri.setObjectName(u"frame_samri")
         self.frame_samri.setEnabled(False)
         self.frame_samri.setFrameShape(QFrame.StyledPanel)
@@ -173,7 +179,8 @@ class Ui_tab_samri(object):
 
         self.lineEdit_base_path = QTextEdit(self.frame_samri)
         self.lineEdit_base_path.setObjectName(u"lineEdit_base_path")
-        self.lineEdit_base_path.setMaximumSize(QSize(16777215, 70))
+        self.lineEdit_base_path.setMinimumSize(QSize(0, 34))
+        self.lineEdit_base_path.setMaximumSize(QSize(16777215, 52))
 
         self.gridLayout_139.addWidget(self.lineEdit_base_path, 2, 2, 1, 1)
 
@@ -260,6 +267,7 @@ class Ui_tab_samri(object):
 
         self.lineEdit_movMask = QTextEdit(self.frame_samri)
         self.lineEdit_movMask.setObjectName(u"lineEdit_movMask")
+        self.lineEdit_movMask.setMinimumSize(QSize(0, 34))
         self.lineEdit_movMask.setMaximumSize(QSize(16777215, 100))
         self.lineEdit_movMask.setReadOnly(True)
 
@@ -278,6 +286,17 @@ class Ui_tab_samri(object):
 
         self.gridLayout_139.addWidget(self.lineEdit_14, 8, 1, 1, 1)
 
+        self.label_regParams = QLabel(self.frame_samri)
+        self.label_regParams.setObjectName(u"label_regParams")
+        self.label_regParams.setWordWrap(True)
+
+        self.gridLayout_139.addWidget(self.label_regParams, 13, 1, 1, 3)
+
+        self.pushButton_regParams = QPushButton(self.frame_samri)
+        self.pushButton_regParams.setObjectName(u"pushButton_regParams")
+
+        self.gridLayout_139.addWidget(self.pushButton_regParams, 14, 2, 1, 2)
+
         self.checkBox_presurgery = QCheckBox(self.frame_samri)
         self.checkBox_presurgery.setObjectName(u"checkBox_presurgery")
 
@@ -290,7 +309,8 @@ class Ui_tab_samri(object):
 
         self.lineEdit_bru2_path = QTextEdit(self.frame_samri)
         self.lineEdit_bru2_path.setObjectName(u"lineEdit_bru2_path")
-        self.lineEdit_bru2_path.setMaximumSize(QSize(16777215, 70))
+        self.lineEdit_bru2_path.setMinimumSize(QSize(0, 34))
+        self.lineEdit_bru2_path.setMaximumSize(QSize(16777215, 52))
 
         self.gridLayout_139.addWidget(self.lineEdit_bru2_path, 1, 2, 1, 1)
 
@@ -330,12 +350,14 @@ class Ui_tab_samri(object):
 
         self.lineEdit_atlas_path = QTextEdit(self.frame_samri)
         self.lineEdit_atlas_path.setObjectName(u"lineEdit_atlas_path")
-        self.lineEdit_atlas_path.setMaximumSize(QSize(16777215, 70))
+        self.lineEdit_atlas_path.setMinimumSize(QSize(0, 34))
+        self.lineEdit_atlas_path.setMaximumSize(QSize(16777215, 52))
 
         self.gridLayout_139.addWidget(self.lineEdit_atlas_path, 3, 2, 1, 1)
 
+        self.scrollArea_samri.setWidget(self.frame_samri)
 
-        self.gridLayout.addWidget(self.frame_samri, 2, 2, 1, 1)
+        self.gridLayout.addWidget(self.scrollArea_samri, 2, 2, 1, 1)
 
 
         self.retranslateUi(tab_samri)
@@ -435,6 +457,14 @@ class Ui_tab_samri(object):
 #endif // QT_CONFIG(tooltip)
         self.pushButton_register.setText(QCoreApplication.translate("tab_samri", u"Register", None))
         self.lineEdit_14.setText(QCoreApplication.translate("tab_samri", u"Num Threads", None))
+#if QT_CONFIG(tooltip)
+        self.label_regParams.setToolTip(QCoreApplication.translate("tab_samri", u"The ANTs registration stages that will run, in order.", None))
+#endif // QT_CONFIG(tooltip)
+        self.label_regParams.setText(QCoreApplication.translate("tab_samri", u"Registration stages: default", None))
+#if QT_CONFIG(tooltip)
+        self.pushButton_regParams.setToolTip(QCoreApplication.translate("tab_samri", u"Choose which ANTs registration stages run (Rigid, Affine, Elastic, ...), their order, and every parameter of each.", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_regParams.setText(QCoreApplication.translate("tab_samri", u"Registration Parameters\u2026", None))
 #if QT_CONFIG(tooltip)
         self.checkBox_presurgery.setToolTip(QCoreApplication.translate("tab_samri", u"Mark this session as the pre-surgery scan (affects how it's registered).", None))
 #endif // QT_CONFIG(tooltip)

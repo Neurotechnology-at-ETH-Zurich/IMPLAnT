@@ -52,9 +52,26 @@ def structural_registration(template,
                             # s_phases=['s_translation', 'similarity', 'affine', 'syn'],
                             # s_phases=['s_translation', 'similarity', 'affine', 'rigid', 'syn'],
                             s_phases=['s_translation', 'rigid', 'affine'],
+                            custom_phases=None,
+                            ants_globals=None,
                             ):
+    # custom_phases: the user's own stages from IMPLAnT's "Registration
+    # Parameters..." dialog (samri/registration_params.py), already in
+    # order, each a GENERIC_PHASES-style dict. They replace the stage choice
+    # below entirely; presurgery still sets the reference template.
+    # ants_globals: that dialog's settings that apply to every stage.
+    if custom_phases:
+        if presurgery:
+            reference_template = template
+        phase_dictionary = {}
+        s_phases = []
+        for i, phase in enumerate(custom_phases):
+            phase = dict(phase)
+            phase["transform_parameters"] = tuple(phase["transform_parameters"])
+            phase_dictionary[f"custom_{i}"] = phase
+            s_phases.append(f"custom_{i}")
     # if highres atlas registration
-    if highresflag:
+    elif highresflag:
         s_phases = ['syn']
     elif presurgery:        # If presurgery, we want to keep the distances same
         s_phases = ['s_translation', 'rigid', "affine"]
@@ -92,6 +109,11 @@ def structural_registration(template,
     s_registration.inputs.winsorize_lower_quantile = 0.005
     s_registration.inputs.winsorize_upper_quantile = 0.995
     s_registration.inputs.args = '--float'
+    if ants_globals:
+        s_registration.inputs.winsorize_lower_quantile = ants_globals["winsorize_lower_quantile"]
+        s_registration.inputs.winsorize_upper_quantile = ants_globals["winsorize_upper_quantile"]
+        s_registration.inputs.initial_moving_transform_com = ants_globals["initial_moving_transform_com"]
+        s_registration.inputs.args = '--float' if ants_globals["use_float"] else ''
     if structural_mask:
         s_registration.inputs.fixed_image_masks = [path.abspath(path.expanduser(structural_mask))]
     if moving_img_mask:

@@ -1163,7 +1163,9 @@ def structural(bids_base, template,
                exclude={},
                presurgery=False,
                elastic=False,
-               num_threads=4
+               num_threads=4,
+               registration_stages=None,
+               registration_globals=None,
                ):
     """
     Structural preprocessing and registration workflow for small animal data in BIDS format.
@@ -1276,7 +1278,8 @@ def structural(bids_base, template,
             # reference_template = template
 
         s_register, s_warp = structural_registration(template=template, name="s", structural_mask=registration_mask, reference_template=reference_template,
-                                                     moving_img_mask=moving_img_mask, presurgery=presurgery, elastic=elastic, num_threads=num_threads)
+                                                     moving_img_mask=moving_img_mask, presurgery=presurgery, elastic=elastic, num_threads=num_threads,
+                                                     custom_phases=registration_stages, ants_globals=registration_globals)
         if skip_biascorrection:
             print("biascorrected data available, skipping biascorrection node.")
             workflow_connections = [

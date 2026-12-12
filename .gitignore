@@ -21,6 +21,7 @@ venv/
 # User-specific config
 paths_config.json
 last_session.json
+registration_params.json
 
 # Archived SAMRI session logs (main_window.py's _archive_samri_log)
 logs/
