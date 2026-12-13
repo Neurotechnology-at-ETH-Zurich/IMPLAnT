@@ -403,54 +403,13 @@ class CustomInteractorStyle(vtk.vtkInteractorStyleImage):
                     self.measurement.draw_line(self.interactor_view_name, temporary=True)
                 #else:
                 #    return
-        if (hasattr(self.LoadMRI,'TrajPlanning') and self.LoadMRI.TrajPlanning.show_label
-                and hasattr(self.LoadMRI.TrajPlanning, 'tp_labels')
-                and not getattr(self.LoadMRI, 'picking_insertion_point', False)):
-            # tp_labels (the atlas region-label lookup, cached on TrajPlanning
-            # so it survives LoadMRI being replaced wholesale by restart_gui)
-            # is keyed by atlas label index -- meaningless, and possibly not
-            # even a valid key, for whatever's actually displayed while the
-            # insertion-refinement page has swapped in the subject's own MRI
-            # (raw intensity values, not atlas indices) instead of the atlas.
-            old_indices = self.LoadMRI.slice_indices[0]
-            picker = vtk.vtkPropPicker()
-            renderer = interactor.GetRenderWindow().GetRenderers().GetFirstRenderer()
-            suc = picker.Pick(x, y, 0, renderer)
-
-            if suc:
-                pos = picker.GetPickPosition()
-                spacing =  self.LoadMRI.volumes[0].spacing
-                shape = self.LoadMRI.volumes[0].slices[0].shape
-                if self.interactor_view_name == "axial":
-                    xi = shape[2]-1-pos[0]/spacing[2]
-                    yi = pos[1]/spacing[1]
-                    zi = old_indices[0]
-                elif self.interactor_view_name == "coronal":
-                    xi = shape[2]-1-pos[0]/spacing[2]
-                    yi = old_indices[1]
-                    zi = pos[1]/spacing[0]
-                elif self.interactor_view_name == "sagittal":
-                    xi = old_indices[2]
-                    yi = shape[1]-1-pos[0]/spacing[1]
-                    zi = pos[1]/spacing[0]
-
-                z = max(0, min(zi, shape[0]-1))
-                y = max(0, min(yi, shape[1]-1))
-                x = max(0, min(xi, shape[2]-1))
-
-                # mri_label_vol (the atlas-labels-on-MRI-grid overlay,
-                # TrajectoryPlanningMri only -- see trajectory_planning/
-                # mri_label_overlay.py) is what's actually on screen once
-                # the base volume stays the MRI throughout; TrajectoryPlanning
-                # (the unmodified atlas-as-base version) has no such
-                # attribute, and its own volumes[0] IS the label data, same
-                # as before.
-                if hasattr(self.LoadMRI.TrajPlanning, 'mri_label_vol'):
-                    value = self.LoadMRI.TrajPlanning.mri_label_vol[int(z),int(y),int(x)]
-                else:
-                    value = self.LoadMRI.volumes[0].slices[0][int(z),int(y),int(x)]
-                region_name = self.LoadMRI.TrajPlanning.tp_labels[value][4]
-                self.LoadMRI.TrajPlanning.visualize_regionname(region_name,self.interactor_view_name,[int(z),int(y),int(x)])
+        if hasattr(self.LoadMRI,'TrajPlanning') and hasattr(self.LoadMRI.TrajPlanning, 'tp_labels'):
+            # the region name under the pointer -- see gui_utils/hover_region.py:
+            # coalesced to one update per frame, no picking render pass, and
+            # nothing redrawn while the pointer stays in the same voxel
+            from gui_utils import hover_region
+            hover_region.queue(self.LoadMRI, self.interactor_view_name,
+                               interactor.GetRenderWindow(), x, y)
 
         if not self.zooming:
             super().OnMouseMove()

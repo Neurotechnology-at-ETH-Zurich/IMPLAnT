@@ -98,14 +98,21 @@ class ImageLayer:
         self.img_vtks[view_name][image_index] = img_vtk
 
 
-    def update_vtk(self,slice_indices):
+    def update_vtk(self,slice_indices,views=None):
+        """Refresh this layer's slices at slice_indices. views: which of
+        'axial'/'coronal'/'sagittal' to refresh (3D data) -- None for all.
+        LoadMRI.update_slices passes only the views whose own slice index
+        changed (a wheel step on one view moves one index), see there."""
         z,y,x = slice_indices
         for image_index, vol in self.volume.items():
             flip = np.fliplr if self.flip else (lambda a: a)
             if not self.is_4d:
-                self.update_slide_img(flip(vol[:, y, :]), "coronal",image_index)
-                self.update_slide_img(flip(vol[:, :, x]), "sagittal",image_index)
-                self.update_slide_img(flip(vol[z, :, :]), "axial",image_index)
+                if views is None or 'coronal' in views:
+                    self.update_slide_img(flip(vol[:, y, :]), "coronal",image_index)
+                if views is None or 'sagittal' in views:
+                    self.update_slide_img(flip(vol[:, :, x]), "sagittal",image_index)
+                if views is None or 'axial' in views:
+                    self.update_slide_img(flip(vol[z, :, :]), "axial",image_index)
             else:
                 self.update_slide_img(flip(vol[z, :, :]), self.view_names[0],image_index)
 

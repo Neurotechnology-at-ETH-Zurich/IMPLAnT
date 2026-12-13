@@ -214,9 +214,12 @@ class Cursor:
                     line_h.Modified()
                     line_v.Modified()
 
+        # the one render of a cursor step (update_slices is told not to);
+        # hidden views skipped, same as LoadMRI.render()
         for image_index,vtk_widget_image in lm.vtk_widgets.items():
             for view_name, vtk_widget in vtk_widget_image.items():
-                vtk_widget.GetRenderWindow().Render()
+                if vtk_widget.isVisible():
+                    vtk_widget.GetRenderWindow().Render()
 
     def set_line_points(self, view_name:str, line_h: vtk.vtkLineSource, line_v: vtk.vtkLineSource,data_index,height = 1.1)-> tuple[vtk.vtkLineSource, vtk.vtkLineSource]:
         """
@@ -375,10 +378,10 @@ class Cursor:
 
         # Refresh all
         if not lm.volumes[0].is_4d:
-            lm.update_slices(data_index,view_name)
+            lm.update_slices(data_index,view_name,render=False)  # update_cursor_lines renders
         else:
             #for i in 0,1,2:
-            lm.update_slices(data_index,view_name)
+            lm.update_slices(data_index,view_name,render=False)  # update_cursor_lines renders
 
         self.update_cursor_display(data_index)
         if view_name not in self.cursor_lines:
@@ -413,9 +416,9 @@ class Cursor:
                 lm.slice_indices[data_index][2] = np.clip(lm.slice_indices[data_index][2] + delta, 0, lm.volumes[data_index].slices[0].shape[2]-1)
         # Refresh all
         if not lm.volumes[0].is_4d:
-            lm.update_slices(data_index,view_name)
+            lm.update_slices(data_index,view_name,render=False)  # update_cursor_lines renders
         else:
-            lm.update_slices(data_index,view_name)
+            lm.update_slices(data_index,view_name,render=False)  # update_cursor_lines renders
 
         self.update_cursor_display(data_index)
         self.update_cursor_lines(data_index)
@@ -433,9 +436,9 @@ class Cursor:
 
         # Refresh all
         if not self.LoadMRI.volumes[0].is_4d:
-            self.LoadMRI.update_slices(data_index,view_name)
+            self.LoadMRI.update_slices(data_index,view_name,render=False)  # update_cursor_lines renders
         else:
-            self.LoadMRI.update_slices(data_index,view_name)
+            self.LoadMRI.update_slices(data_index,view_name,render=False)  # update_cursor_lines renders
         self.update_cursor_display(data_index)
         self.update_cursor_lines(data_index)
 

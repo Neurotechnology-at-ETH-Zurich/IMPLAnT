@@ -372,6 +372,8 @@ class Rendering:
     def show_brainregion(self,checked):
         self.show_label = checked
         if not checked:
+            from gui_utils import hover_region
+            hover_region.clear()
             #Delete previous text
             for vn in 'axial','coronal','sagittal':
                 if vn in self.text_actor:

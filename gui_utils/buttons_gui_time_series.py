@@ -532,11 +532,28 @@ class ButtonsGUI_TimeSeries:
         if not region_names:
             return
 
+        # polled every 250 ms: only worth scanning again once something was
+        # painted since the last scan (Paintbrush.mouse_moves sets the flag)
+        paintbrush = self.MW.Paintbrush
+        if not getattr(paintbrush, 'painted_since_check', True):
+            return
+        paintbrush.painted_since_check = False
+
         num_regions = len(region_names)
-        label_volumes = getattr(self.MW.Paintbrush, "label_volume", {})
+        label_volumes = getattr(paintbrush, "label_volume", {})
+
+        def has_all_regions(vol):
+            # one pass over the volume, not one full comparison per region
+            flat = np.asarray(vol).ravel()
+            if np.issubdtype(flat.dtype, np.integer) or np.all(flat >= 0):
+                counts = np.bincount(flat.astype(np.int64, copy=False).clip(0),
+                                     minlength=num_regions + 1)
+                return bool(np.all(counts[1:num_regions + 1] > 0))
+            present = np.unique(flat)
+            return all(r in present for r in range(1, num_regions + 1))
+
         all_painted = all(
-            idx in label_volumes
-            and all(np.any(label_volumes[idx] == region_idx) for region_idx in range(1, num_regions + 1))
+            idx in label_volumes and has_all_regions(label_volumes[idx])
             for idx in range(len(self.LoadMRI.vtk_widgets[0]))
         )
         self.ui.pushButton_anatOK.setEnabled(all_painted)

@@ -754,3 +754,69 @@ def test_layer_strip_drives_the_layer_table(mw):
     assert not coronal['eye'].isEnabled()
     for name in ('zoom_in_data3d0', 'go_right_data3d2'):
         assert getattr(ui, name).width() <= 26
+
+
+def test_slice_step_rebuilds_only_the_views_whose_index_moved():
+    from types import SimpleNamespace
+    from core.load_MRI_file import LoadMRI
+    calls = []
+    layer = SimpleNamespace(update_vtk=lambda idx, views=None: calls.append(views))
+    renders = []
+    lm = SimpleNamespace(slice_indices={0: [5, 6, 7]}, threshold_on=False,
+                         Layers={0: {0: layer}}, MW=SimpleNamespace(),
+                         render=lambda: renders.append(1))
+    LoadMRI.update_slices(lm, 0, 'axial')
+    assert calls[-1] is None                       # first call: everything
+    lm.slice_indices[0] = [8, 6, 7]                # a wheel step on axial
+    LoadMRI.update_slices(lm, 0, 'axial', render=False)
+    assert calls[-1] == {'axial'} and len(renders) == 1
+    lm.slice_indices[0] = [8, 9, 3]                # a click in axial
+    LoadMRI.update_slices(lm, 0, 'axial')
+    assert calls[-1] == {'coronal', 'sagittal'}
+    LoadMRI.update_slices(lm, 0, 'axial')          # same indices: a refresh
+    assert calls[-1] is None
+
+
+def test_hover_voxel_matches_the_old_picker():
+    """gui_utils/hover_region.py finds the voxel from the camera instead of
+    a vtkPropPicker pick: same voxel, at any zoom/pan."""
+    import numpy as np
+    import vtk
+    from types import SimpleNamespace
+    from vtk.util import numpy_support
+    from gui_utils import hover_region
+
+    shape, spacing = (40, 60, 50), (0.5, 0.25, 0.2)     # z, y, x
+    sl = np.random.rand(shape[0], shape[2]).astype(np.float32)   # coronal: z x x
+    img = vtk.vtkImageData()
+    img.SetDimensions(shape[2], shape[0], 1)
+    img.SetSpacing(spacing[2], spacing[0], 1)
+    img.GetPointData().SetScalars(numpy_support.numpy_to_vtk(sl.ravel(), deep=True))
+    actor = vtk.vtkImageActor()
+    actor.SetInputData(img)
+    ren = vtk.vtkRenderer()
+    ren.AddActor(actor)
+    rw = vtk.vtkRenderWindow()
+    rw.SetOffScreenRendering(1)
+    rw.SetSize(300, 240)
+    rw.AddRenderer(ren)
+    lm = SimpleNamespace(slice_indices={0: [10, 20, 30]},
+                         volumes={0: SimpleNamespace(spacing=spacing,
+                                                     slices={0: np.zeros(shape)})})
+    compared = []
+    for parallel, zoom in ((True, 1.0), (True, 2.5), (False, 1.7)):
+        ren.ResetCamera()
+        cam = ren.GetActiveCamera()
+        cam.SetParallelProjection(parallel)
+        cam.Zoom(zoom)
+        rw.Render()
+        for x, y in ((150, 120), (100, 90), (210, 160)):
+            picker = vtk.vtkPropPicker()
+            if not picker.Pick(x, y, 0, ren):
+                continue
+            px, py, _ = picker.GetPickPosition()
+            old = (int(max(0, min(py / spacing[0], shape[0] - 1))), 20,
+                   int(max(0, min(shape[2] - 1 - px / spacing[2], shape[2] - 1))))
+            assert hover_region._voxel(lm, "coronal", ren, x, y) == old
+            compared.append(old)
+    assert len(compared) >= 6

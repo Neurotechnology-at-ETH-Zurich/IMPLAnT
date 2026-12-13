@@ -27,9 +27,12 @@ class IntensityTable(QObject):
         super().__init__(parent)
         self.initialize_class(MW,data_index,table,vol)
         self.data_index = data_index
-        # app-wide, not just the table viewport: the slider should close on a
-        # click anywhere else in the GUI, or on a resize, not just inside the table
-        QtWidgets.QApplication.instance().installEventFilter(self)
+        # the app-wide event filter that closes the opacity slider (a click
+        # anywhere else in the GUI, or a resize) is installed only while the
+        # slider is open -- see _watch_clicks. Installed here for good, one
+        # per table ever created (a new one per image load), it ran in
+        # Python on every event of the whole app, more of them each load.
+        self._watching = False
 
 
     def initialize_class(self, MW,data_index,table,vol):
@@ -532,10 +535,21 @@ class IntensityTable(QObject):
             slider.setValue(self.opacity_values[row][0])
             slider.move(rect.left()-(rect.right()-rect.left())+20, rect.center().y())
             slider.show()
+            self._watch_clicks(True)
             slider.valueChanged.connect(lambda value, slider=slider, box=self.MW.LoadMRI.cursor_ui[f"opacity{row}"], li=self.opacity_index[row]: (
                 self.opacity_values[row].__setitem__(0, value),
                 self.MW.Layers[self.data_index][li].set_opacity(value,slider,box)
             ))
+
+    def _watch_clicks(self, on):
+        app = QtWidgets.QApplication.instance()
+        if app is None or on == self._watching:
+            return
+        if on:
+            app.installEventFilter(self)
+        else:
+            app.removeEventFilter(self)
+        self._watching = on
 
     def eventFilter(self, obj, event):
         # installed on QApplication (app-wide), so this keeps getting called
@@ -545,10 +559,12 @@ class IntensityTable(QObject):
         if not hasattr(self, "overlay_slider") or not shiboken6.isValid(self.overlay_slider):
             return False
         if not self.overlay_slider.isVisible():
+            self._watch_clicks(False)  # closed some other way
             return False
 
         if event.type() == QEvent.Resize and obj is self.MW:
             self.overlay_slider.hide()
+            self._watch_clicks(False)
         elif event.type() == QEvent.MouseButtonPress:
             if not shiboken6.isValid(self.table):
                 return False
@@ -563,5 +579,6 @@ class IntensityTable(QObject):
             viewport = self.table.viewport()
             if obj is not self.overlay_slider and obj is not viewport and not viewport.isAncestorOf(obj):
                 self.overlay_slider.hide()
+                self._watch_clicks(False)
 
         return False

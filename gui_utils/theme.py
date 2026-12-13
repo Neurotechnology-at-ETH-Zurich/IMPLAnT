@@ -239,7 +239,12 @@ class ButtonWidthFix(QObject):
     _EXTRA = 28     # padding (2 x 10px) + border
 
     def eventFilter(self, obj, event):
-        if event.type() == QEvent.Show and isinstance(obj, QPushButton) and obj.text():
+        # runs for every event of the app: cheapest test first. PySide can
+        # also hand this a non-QEvent (seen: a QWidgetItem) -- ignore that
+        # instead of raising "'QWidgetItem' object has no attribute 'type'"
+        if not isinstance(obj, QPushButton) or not isinstance(event, QEvent):
+            return False
+        if event.type() == QEvent.Show and obj.text():
             fm = obj.fontMetrics()
             text = obj.text().replace('&&', '&')
             needed = max(fm.horizontalAdvance(line) for line in text.split('\n')) + self._EXTRA

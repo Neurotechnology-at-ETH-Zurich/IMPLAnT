@@ -113,6 +113,9 @@ class Paintbrush:
         Uses current brush size and color.
         """
         self.mouse_pos = paintbrush_pos
+        # tells the SAMRI "all regions painted?" check (ButtonsGUI_TimeSeries.
+        # _update_anat_ok_enabled) that a rescan is worth it
+        self.painted_since_check = True
 
         # Create square / circle
         self.get_paint_settings(filled,view_name,paintbrush_pos,data_index)

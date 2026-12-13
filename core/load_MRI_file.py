@@ -148,23 +148,38 @@ class LoadMRI(QObject):
 
 
 
-    def update_slices(self,data_index,data_view):
+    def update_slices(self,data_index,data_view,render=True):
         """
         Refresh all slice views (axial, coronal, sagittal) based on current slice indices.
         Handles threshold overlays and distance measurement visibility.
+
+        Only the views whose own slice index moved since the last call are
+        re-extracted (axial <- z, coronal <- y, sagittal <- x): a wheel step
+        on one view used to rebuild all three, for every layer. A call with
+        no index change (a refresh after the data itself changed) still
+        rebuilds all three. render=False: the caller renders right after
+        (the cursor's update_cursor_lines does), instead of twice.
         """
         z, y, x = self.slice_indices[data_index].copy() if hasattr(self, 'slice_indices') else [0, 0, 0]
+        last = getattr(self, '_last_slice_update', {})
+        self._last_slice_update = last
+        prev = last.get(data_index)
+        views = None
+        if prev is not None and tuple(prev) != (z, y, x):
+            views = {v for v, a, b in (('axial', prev[0], z), ('coronal', prev[1], y),
+                                       ('sagittal', prev[2], x)) if a != b}
+        last[data_index] = (z, y, x)
 
         if self.threshold_on == True:
             layer = self.Layers[0][self.SegmentationGUI.layer_index]
-            layer.update_vtk([z,y,x])
+            layer.update_vtk([z,y,x], views)
         else:
             # only the data set that moved: [z,y,x] is slice_indices[data_index],
             # so applying it to every data set's layers would drag the other 4D
             # views along when one of them is scrolled. Each layer updates all of
             # its own image panels (timestamps) itself, see ImageLayer.update_vtk.
             for layer in self.Layers[data_index].values():
-                layer.update_vtk([z,y,x])
+                layer.update_vtk([z,y,x], views)
 
         #measurement
         if hasattr(self.MW,'Measurement'):
@@ -208,7 +223,8 @@ class LoadMRI(QObject):
             self.mrid_tags.add_legend(slice_img,False,data_index)
 
 
-        self.render()
+        if render:
+            self.render()
 
 
     def add_axes(self, renderer: vtk.vtkRenderer, img_vtk: vtk.vtkImageData, view_name:str):
