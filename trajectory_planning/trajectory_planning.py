@@ -1,6 +1,7 @@
 # This Python file uses the following encoding: utf-8
 from vtkmodules.vtkFiltersSources import vtkRegularPolygonSource
 from vtkmodules.vtkRenderingCore import vtkActor,vtkPolyDataMapper
+from gui_utils import step_popup
 import numpy as np
 from scipy import ndimage
 import vtk
@@ -588,11 +589,8 @@ class TrajectoryPlanning(CoordTransform, Rendering, TpRegistration, ElecGeometry
     def show_step_popup(self, title, steps):
         title = self.ref_text(title)
         steps = [self.ref_text(s) for s in steps]
-        msg_box = QMessageBox(self.MW)
-        msg_box.setWindowTitle(title)
-        msg_box.setText("\n".join(f"{i+1}. {s}" for i, s in enumerate(steps)))
-        msg_box.addButton("OK", QMessageBox.ActionRole)
-        msg_box.exec()
+        # modeless: loading carries on behind it (gui_utils/step_popup.py)
+        step_popup.show(self.MW, title, steps)
 
     def show_current_step_popup(self):
         """pushButton_questionmark: show whichever step's instructions are

@@ -820,3 +820,35 @@ def test_hover_voxel_matches_the_old_picker():
             assert hover_region._voxel(lm, "coronal", ren, x, y) == old
             compared.append(old)
     assert len(compared) >= 6
+
+
+def test_view_layout_picks_arrangement_by_image_shape():
+    """gui_utils/view_layout.py: a portrait axial slice (rat: 20 x 40 mm)
+    gets the full-height column; cubic data keeps the 2 x 2 grid; either
+    way the chosen layout is at least as good as equal cells."""
+    from gui_utils.view_layout import best_layout, best_layout_for, cells
+    rat = {'axial': (20, 40), 'sagittal': (40, 20), 'coronal': (20, 20)}
+    scale, mode, a, b, d = best_layout(1200, 700, rat)
+    assert mode == 'tall'
+    equal = best_layout_for('grid', 1200, 700, rat, {}, {}, True)
+    assert scale > equal[0] * 1.2
+    cube = {'axial': (20, 20), 'sagittal': (20, 20), 'coronal': (20, 20)}
+    assert best_layout(1200, 700, cube)[1] == 'grid'
+    # a view too narrow for its controls can't be chosen
+    tight = {v: (600, 0) for v in rat}
+    s, m, a, b, d = best_layout(1200, 700, rat, minimum=tight)
+    for v, (w, h) in cells(m, 1200, 700, a, b, d).items():
+        if v != '3d':
+            assert w >= 600
+
+
+def test_view_layout_installs_and_keeps_controls_column(mw):
+    grid = mw.ui.gridLayout_143
+    vl = mw.ui.view_layout
+    # controls moved out of the view columns
+    area = mw.ui.scrollArea_viewControls
+    assert grid.getItemPosition(grid.indexOf(area))[1] == 3
+    vl._place('tall', 0.3, 0.5, 0.5)
+    assert grid.getItemPosition(grid.indexOf(vl.views['axial'])) == (0, 0, 3, 1)
+    vl._place('grid', 0.5, 0.5, None)
+    assert grid.getItemPosition(grid.indexOf(vl.views['3d'])) == (2, 1, 1, 2)

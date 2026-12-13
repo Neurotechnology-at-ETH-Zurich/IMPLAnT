@@ -375,6 +375,9 @@ class MainWindow(QMainWindow):
         from gui_utils import layer_strip
         embed.install(self)
         layer_strip.install(self)
+        # arrange the four views by the images' shapes (gui_utils/view_layout.py)
+        from gui_utils import view_layout
+        view_layout.install(self)
         self._update_3d_tp_height_cap(self.ui.stackedWidget_3d_tp.currentIndex())
 
     # ------------------------------------------------------------------
@@ -1515,11 +1518,8 @@ class MainWindow(QMainWindow):
                 "Once fetching finishes, you'll be able to select a session to bias-correct "
                 "or register.",
             ]
-        msg_box = QMessageBox(self)
-        msg_box.setWindowTitle(title)
-        msg_box.setText("\n".join(f"{i+1}. {s}" for i, s in enumerate(steps)))
-        msg_box.addButton("OK", QMessageBox.ActionRole)
-        msg_box.exec()
+        from gui_utils import step_popup
+        step_popup.show(self, title, steps)
 
     def _start_trajectory_planning_work(self, data, transformPath):
         """Shows the overlay, runs the (potentially first-time-only, real)
@@ -1596,6 +1596,9 @@ class MainWindow(QMainWindow):
             self._finish_trajectory_work(data, transformPath, resampled_path)
         finally:
             self._loading_trajectory = False
+        # the 3D cell appears with trajectory planning: re-arrange the views
+        from gui_utils import view_layout
+        view_layout.refresh(self)
         self.process_nav.refresh()
 
     def _finish_trajectory_work(self, data, transformPath, resampled_path):

@@ -58,9 +58,10 @@ class TrajectoryPlanningMri(RenderingMri, TpRegistrationMri, ElecGeometryMri, Sh
         # as active_atlas_id/use_atlas_space above, and it matters even more
         # here: in atlas-space-only mode, TrajectoryPlanning.__init__ queues
         # a QTimer.singleShot(0, self._auto_fill_bregma_lambda_atlas_space)
-        # and then itself opens a modal "Step 1" popup (show_step_popup ->
-        # QMessageBox.exec()) before returning. That popup's nested Qt event
-        # loop fires the 0ms timer immediately, which drives
+        # and then opens the "Step 1" popup. That popup used to be modal
+        # (QMessageBox.exec()); its nested Qt event loop fired the 0ms timer
+        # immediately. It is modeless now (gui_utils/step_popup.py), but
+        # other modal dialogs can still do the same. The timer drives
         # _auto_fill_bregma_lambda_atlas_space -> get_shank_line ->
         # do_get_shank_line -> VisualisationMri.load_atlas all the way
         # through to completion while TrajectoryPlanning.__init__ (and thus

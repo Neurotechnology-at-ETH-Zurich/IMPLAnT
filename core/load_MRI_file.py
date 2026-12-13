@@ -562,4 +562,7 @@ def restart_gui(mw, file_name, full_restart=True, label_file=False, data_view='c
     #the widgets have a size only after the rebuilt UI has been laid out, so build the minimaps now
     QApplication.processEvents()
     mw.on_gui_resize()
+    # a new volume can change which view arrangement fits best
+    from gui_utils import view_layout
+    view_layout.refresh(mw)
     mw._notify_session_loaded('mri')

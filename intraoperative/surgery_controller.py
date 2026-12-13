@@ -1,5 +1,6 @@
 # This Python file uses the following encoding: utf-8
 from PySide6.QtWidgets import QMessageBox
+from gui_utils import step_popup
 from intraoperative.reprojection import refresh_surgery_summary
 from intraoperative.mri_preview import SurgeryMRIPreview
 from intraoperative.buttons_gui_surgery import ButtonsGUI_Surgery
@@ -141,9 +142,8 @@ class SurgeryController:
         convention as pushButton_questionmark/_samri -> show_step_
         instructions in main_window.py), and shown once automatically the
         first time a plan is loaded."""
-        msg_box = QMessageBox(self.MW)
-        msg_box.setWindowTitle("Intraoperative Tab")
-        msg_box.setText("\n".join(f"{i + 1}. {s}" for i, s in enumerate([
+        # modeless, so a plan loads without waiting for OK (gui_utils/step_popup.py)
+        step_popup.show(self.MW, "Intraoperative Tab", [
             "Type Bregma and Lambda as measured on the manipulator, in mm "
             "from your null point (not clicked on the MRI) -- ML/RL and AP, "
             "signed, negative values allowed.",
@@ -153,9 +153,7 @@ class SurgeryController:
             "The 3D view shows the ORIGINAL planned positions only, for "
             "visual reference -- it does not update with the correction "
             "above (see the \"Original Positions\" label on it).",
-        ])))
-        msg_box.addButton("OK", QMessageBox.ActionRole)
-        msg_box.exec()
+        ])
 
     def on_bregma_lambda_changed(self):
         """Wired to all 4 measured-mm spinboxes' valueChanged (see

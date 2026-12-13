@@ -19,7 +19,7 @@ import os
 
 from PySide6.QtCore import QObject, QEvent, QSize, QTimer, Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QHBoxLayout,
+from PySide6.QtWidgets import (QGridLayout, QComboBox, QDoubleSpinBox, QHBoxLayout,
                                QToolButton, QWidget)
 
 _ICONS = os.path.join(os.path.dirname(os.path.dirname(__file__)), "Icons", "mri")
@@ -111,7 +111,41 @@ class LayerStrips(QObject):
         for x in (combo, eye, spin):
             h.addWidget(x)
         row_layout.addWidget(w)
-        return {'widget': w, 'combo': combo, 'eye': eye, 'spin': spin}
+        return {'widget': w, 'combo': combo, 'eye': eye, 'spin': spin,
+                'row_layout': row_layout, 'wrapped': False}
+
+    # -- wrapping (gui_utils/view_layout.py) ----------------------------
+
+    def _view_grid(self, strip):
+        """The view's own grid layout that holds its button row."""
+        row_layout = strip['row_layout']
+        parent = row_layout.parentWidget()
+        grid = parent.layout() if parent is not None else None
+        return grid if isinstance(grid, QGridLayout) else None
+
+    def strip_width(self, index):
+        s = self.strips[index]
+        return s['widget'].sizeHint().width() + max(s['row_layout'].spacing(), 0)
+
+    def set_wrapped(self, index, wrapped):
+        """wrapped: the layer picker/eye/opacity go on their own line under
+        the view's buttons (a narrow view), else at the end of that row."""
+        s = self.strips[index]
+        if s['wrapped'] == wrapped:
+            return
+        grid = self._view_grid(s)
+        if grid is None:
+            return
+        w = s['widget']
+        if wrapped:
+            s['row_layout'].removeWidget(w)
+            row = grid.rowCount()
+            s['grid_row'] = row
+            grid.addWidget(w, row, 0, 1, grid.columnCount(), Qt.AlignRight)
+        else:
+            grid.removeWidget(w)
+            s['row_layout'].addWidget(w)
+        s['wrapped'] = wrapped
 
     # -- table rows ---------------------------------------------------------
 
