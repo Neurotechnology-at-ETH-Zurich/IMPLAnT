@@ -1340,7 +1340,8 @@ class FileOutput(QtWidgets.QDialog):
                        fill="black", font=font_body)
             y += 22
             if "dxf_file" in entry:
-                draw.text((50, y), f"DXF file: {entry['dxf_file']}", fill="black", font=font_body)
+                layer = f" (layer {entry['dxf_layer']})" if entry.get("dxf_layer") else ""
+                draw.text((50, y), f"DXF file: {entry['dxf_file']}{layer}", fill="black", font=font_body)
                 y += 22
             y += 20
         return canvas
@@ -1481,6 +1482,8 @@ class FileOutput(QtWidgets.QDialog):
             dfx_data = tp.dfx_shank_data.get(shank_num)
             if dfx_data is not None and dfx_data.get("dxf_file"):
                 shank_entry["dxf_file"] = os.path.basename(dfx_data["dxf_file"])
+                if dfx_data.get("dxf_layer") is not None:
+                    shank_entry["dxf_layer"] = dfx_data["dxf_layer"]
 
             shanks[f"shank_{shank_num + 1}"] = shank_entry
 

@@ -18,6 +18,7 @@ from PySide6 import QtCore
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
 from electrode2geometry.python.geometry_core import bend_dxf_probe_geometry
+from trajectory_planning import dxf_layer_picker
 from trajectory_planning.dfx_geometry import ensure_dfx_plot
 from trajectory_planning.shank import NEON_COLORS, _make_color_icon
 
@@ -38,6 +39,7 @@ class Dfx4DGeometry:
         self.current_tag = self.roi_names[0]
 
         self.dfx_plot = ensure_dfx_plot(self.ui.widget_dfx)
+        dxf_layer_picker.install(self.ui)
 
         combo = self.ui.comboBox_geometry_shanks
         combo.blockSignals(True)
@@ -48,6 +50,7 @@ class Dfx4DGeometry:
 
         for signal, slot in (
             (self.ui.pushButton_dfx.clicked, self.browse_dfx_file),
+            (self.ui.comboBox_dxf_layer.currentIndexChanged, self.on_dxf_layer_changed),
             (self.ui.pushButton_dfx_run.clicked, self.run_dfx_bending),
             (self.ui.pushButton_plot_probe.clicked, self.commit_tag_geometry),
             (self.ui.comboBox_geometry_shanks.currentIndexChanged, self.select_tag),
@@ -89,6 +92,15 @@ class Dfx4DGeometry:
         self.dfx_file = path
         self.ui.pushButton_dfx.setText(os.path.basename(path))
         self.ui.pushButton_dfx.setToolTip(path)
+        self.dfx_result = None
+        try:
+            dxf_layer_picker.fill(self.ui, path)
+        except Exception as exc:  # noqa: BLE001
+            QMessageBox.critical(self.ui.pushButton_dfx.window(), "Can't read the DXF", str(exc))
+
+    def on_dxf_layer_changed(self, _index=None):
+        # The previous layer's bend run must not be committed for this one.
+        self.dfx_result = None
 
     def run_dfx_bending(self):
         if not self.dfx_file:
@@ -98,6 +110,7 @@ class Dfx4DGeometry:
         try:
             result = bend_dxf_probe_geometry(
                 self.dfx_file,
+                layer=dxf_layer_picker.selected(self.ui),
                 um_per_dxf_unit=self.ui.spinBox_um_per_unit.value(),
                 artificial_extension=self.ui.spinBox_artificial_extension.value(),
                 first_bend_distance=self.ui.spinBox_first_bend_distance.value(),

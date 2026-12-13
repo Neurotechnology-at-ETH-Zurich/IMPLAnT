@@ -46,3 +46,27 @@ def mw(qapp):
     """
     import main_window as main_window_module
     return main_window_module.MainWindow()
+
+
+@pytest.fixture(autouse=True)
+def _isolated_claude_link(monkeypatch, tmp_path):
+    """Keep tests off the user's real Claude-link state: the "Allow Claude
+    to Control IMPLAnT" setting lives in QSettings and the connection file
+    in ~/.implant. Without this, a developer who has the link switched on
+    would get a real server (and connection file) from every test window."""
+    from claude_link import protocol, server
+    settings = {}
+
+    class _Settings:
+        def value(self, key, default=None, type=None):
+            return settings.get(key, default)
+
+        def setValue(self, key, value):
+            settings[key] = value
+
+    monkeypatch.setattr(protocol, 'CONNECTION_FILE', str(tmp_path / 'claude_link.json'))
+    monkeypatch.setattr(server, '_settings', lambda: _Settings())
+    yield
+    link = server._server   # only one a test created; get_server() would make one
+    if link is not None and link.running:
+        link.stop()
