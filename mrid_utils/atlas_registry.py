@@ -170,9 +170,66 @@ ATLASES = {
         # still works regardless of which hemisphere a channel falls in.
         "ca1_region_name": "CA1Py",
     },
+    "macaque_nmt": {
+        "display_name": "NMT v2.1 rhesus macaque (CHARM + SARM)",
+        "species": "macaque",
+        "source": "nmt",  # mrid_utils/atlas_fetch_nmt.py
+        "subfolder": "macaque_nmt",
+        # NIMH Macaque Template v2.1, symmetric, 0.25 mm; labels = level 6
+        # (finest) of ARM, i.e. CHARM cortex + SARM subcortex. Cite:
+        #   Jung B. et al. (2021) A comprehensive macaque fMRI pipeline and
+        #     hierarchical atlas. NeuroImage 235:117997 (NMT v2, CHARM)
+        #   Hartig R. et al. (2021) The Subcortical Atlas of the Rhesus
+        #     Macaque (SARM) for neuroimaging. NeuroImage 235:117996
+        "files": {
+            "atlas_volume": "NMT_v2.1_sym_ARM6.nii.gz",
+            "atlas_labels": "NMT_v2.1_sym_ARM6.label",
+            "atlas_template": "NMT_v2.1_sym_SS.nii.gz",
+            "atlas_mask": "NMT_v2.1_sym_brainmask.nii.gz",
+            # the 0.5 mm version on the same physical grid, for SAMRI
+            # registration (same role as DSURQE's 200 um pair)
+            "registration_template": "NMT_v2.1_sym_05mm_SS.nii.gz",
+            "registration_mask": "NMT_v2.1_sym_05mm_brainmask.nii.gz",
+        },
+        "has_dwi": False,
+        "label_format": "itk_snap",
+        # Primate stereotaxy measures from EAR-BAR ZERO (EBZ: the midline
+        # point on the interaural line), in the Horsley-Clarke plane -- not
+        # from bregma. NMT v2 is built in exactly that frame: its NIfTI
+        # origin IS EBZ (README), with the volume already level in the
+        # Horsley-Clarke plane. The two reference points every planning
+        # step uses (stored under the bregma/lambda keys the code reads)
+        # are therefore:
+        #   origin ("bregma_coords"): EBZ. The affine maps physical (0,0,0)
+        #     to voxel (127.5, 111, 32); the midline falls between voxels
+        #     127 and 128, so 128 (x = +0.125 mm).
+        #   second point ("lambda_coords"): 10 mm (40 voxels) straight
+        #     POSTERIOR of EBZ, same height -- not an anatomical landmark,
+        #     just what makes "origin -> second point" the true posterior
+        #     axis of the Horsley-Clarke frame (the code takes the AP axis
+        #     as bregma->lambda, i.e. pointing posterior).
+        # So reported coordinates are standard EBZ coordinates.
+        "bregma_coords": [128, 111, 32],
+        "lambda_coords": [128, 71, 32],
+        "reference_names": ("EBZ", "AP ref"),
+        # ARM has no CA1 on its own: atlas_fetch_nmt.py names all of its
+        # CA1-3 ids (anterior + posterior, both sides) this one name.
+        "ca1_region_name": "CA1-3 (hippocampus)",
+    },
 }
 
 DEFAULT_ATLAS = "whs_sd_rat"
+
+
+def reference_names(entry):
+    """Display names of an atlas's two reference points (stored under the
+    bregma_coords/lambda_coords keys): ('Bregma', 'Lambda') for rodents,
+    e.g. ('EBZ', 'AP ref') for the macaque atlas."""
+    return tuple(entry.get('reference_names', ("Bregma", "Lambda")))
+
+
+def is_primate(entry):
+    return entry.get('species') in ('macaque', 'marmoset')
 
 
 def get_active_atlas_id(paths):

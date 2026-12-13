@@ -26,7 +26,7 @@ import os
 from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QLabel, QMessageBox, QVBoxLayout
 
 from paths_config import _paths
-from mrid_utils import atlas_fetch, atlas_fetch_brainglobe, atlas_fetch_dsurqe
+from mrid_utils import atlas_fetch, atlas_fetch_brainglobe, atlas_fetch_dsurqe, atlas_fetch_nmt
 from mrid_utils.atlas_registry import ATLASES, get_active_atlas_id
 
 
@@ -79,6 +79,8 @@ def ensure_atlas_files_available(atlas_id, parent_widget):
         return atlas_fetch_brainglobe.ensure_brainglobe_atlas_available(parent_widget, atlas_id)
     elif entry['source'] == 'dsurqe':
         return atlas_fetch_dsurqe.ensure_dsurqe_atlas_available(parent_widget)
+    elif entry['source'] == 'nmt':
+        return atlas_fetch_nmt.ensure_nmt_atlas_available(parent_widget)
     else:
         raise ValueError(f"Unknown atlas source: {entry['source']!r}")
 

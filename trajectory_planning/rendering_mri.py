@@ -104,16 +104,16 @@ class RenderingMri(Rendering):
         }
         self.atlas_ref_label = {
             'bregma': {
-                vn: self._draw_atlas_point_label(vn, self.atlas_bregma_coords, "B", (1, 1, 0))
+                vn: self._draw_atlas_point_label(vn, self.atlas_bregma_coords, self.ref_names()[0][0], (1, 1, 0))
                 for vn in ('sagittal', 'coronal')
             },
             'lambda': {
-                vn: self._draw_atlas_point_label(vn, self.atlas_lambda_coords, "L", (1, 1, 0))
+                vn: self._draw_atlas_point_label(vn, self.atlas_lambda_coords, self.ref_names()[1][0], (1, 1, 0))
                 for vn in ('sagittal', 'coronal')
             },
         }
         for vn in ('sagittal', 'coronal'):
-            self._draw_legend_text(vn, "— Atlas Bregma-Lambda", (1, 1, 0), 0.90)  # under the view title
+            self._draw_legend_text(vn, self.ref_text("— Atlas Bregma-Lambda"), (1, 1, 0), 0.90)  # under the view title
 
         self.atlas_bl_line_actor = self._draw_dotted_line(
             'sagittal',

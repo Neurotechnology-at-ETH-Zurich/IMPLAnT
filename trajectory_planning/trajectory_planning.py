@@ -540,13 +540,15 @@ class TrajectoryPlanning(CoordTransform, Rendering, TpRegistration, ElecGeometry
         from trajectory_planning.trajectory_from_coords import TrajectoryFromCoordsDialog
         if self.coords_bregma is None or self.coords_lambda is None:
             QtWidgets.QMessageBox.information(
-                self.MW, "Bregma/lambda needed",
-                "Set bregma and lambda first -- coordinates are relative to them.")
+                self.MW, self.ref_text("Bregma/lambda needed"),
+                self.ref_text("Set bregma and lambda first -- coordinates are relative to them."))
             return
         # one dialog per shank selection: its title/target is the current shank
         if self._traj_from_coords_dlg is not None:
             self._traj_from_coords_dlg.close()
         self._traj_from_coords_dlg = TrajectoryFromCoordsDialog(self, self.MW)
+        from gui_utils import reference_labels
+        reference_labels.relabel(self._traj_from_coords_dlg, self.ref_names())
         self._traj_from_coords_dlg.show()
 
     def open_3d_window(self):
@@ -571,7 +573,21 @@ class TrajectoryPlanning(CoordTransform, Rendering, TpRegistration, ElecGeometry
         self.tp3d_window.raise_()
         self.tp3d_window.activateWindow()
 
+    def ref_names(self):
+        """Display names of the chosen atlas's two reference points:
+        ('Bregma', 'Lambda'), or e.g. ('EBZ', 'AP ref') for the macaque
+        atlas (mrid_utils/atlas_registry.py)."""
+        from mrid_utils.atlas_registry import ATLASES, DEFAULT_ATLAS, reference_names
+        return reference_names(ATLASES[getattr(self, 'active_atlas_id', DEFAULT_ATLAS)])
+
+    def ref_text(self, text):
+        """text with Bregma/Lambda replaced by this atlas's own names."""
+        from gui_utils.reference_labels import substitute
+        return substitute(text, self.ref_names())
+
     def show_step_popup(self, title, steps):
+        title = self.ref_text(title)
+        steps = [self.ref_text(s) for s in steps]
         msg_box = QMessageBox(self.MW)
         msg_box.setWindowTitle(title)
         msg_box.setText("\n".join(f"{i+1}. {s}" for i, s in enumerate(steps)))

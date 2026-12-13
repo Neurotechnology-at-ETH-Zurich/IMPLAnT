@@ -40,6 +40,11 @@ class TrajectoryPlanningMri(RenderingMri, TpRegistrationMri, ElecGeometryMri, Sh
         # run as early as do_get_shank_line, which happens well before any
         # method defined directly on this class would get a chance to set it.
         self.active_atlas_id = file_names[3] if len(file_names) > 3 else DEFAULT_ATLAS
+        # the atlas's own names for its two reference points in the UI
+        # (EBZ/AP ref for the macaque atlas; Bregma/Lambda restores) -- see
+        # gui_utils/reference_labels.py
+        from gui_utils import reference_labels
+        reference_labels.relabel(reference_labels.trajectory_page(ui), self.ref_names())
 
         # Atlas-space-only planning: no subject MRI, no SAMRI registration
         # -- the atlas is its own "subject". Set before super().__init__()

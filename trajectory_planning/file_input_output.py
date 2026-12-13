@@ -1272,14 +1272,19 @@ class FileOutput(QtWidgets.QDialog):
         canvas.paste(right, (left.width, 0))
         return canvas
 
+    def _ref_text(self, text):
+        from gui_utils.reference_labels import substitute, DEFAULT_NAMES
+        names = getattr(self, '_reference_names', None) or DEFAULT_NAMES
+        return substitute(text, names)
+
     def _shank_caption(self, entry):
         point = entry["insertion_point"]
-        return [
+        return [self._ref_text(t) for t in [
             f"Insertion point:  AP {point['AP_mm']}    RL {point['RL_mm']}"
             f"    Depth: {entry['insertion_depth_mm']} mm",
             f"Roll (bregma-lambda plane): {entry['roll_deg']} deg    "
             f"Pitch (horizontal plane): {entry['pitch_deg']} deg",
-        ]
+        ]]
 
     def _overlay_caption(self, canvas, lines):
         """Burn the caption into the screenshot itself: a semi-transparent
@@ -1308,13 +1313,14 @@ class FileOutput(QtWidgets.QDialog):
         y = 30
         draw.text((30, y), "Trajectory Planning Summary", fill="black", font=font_title)
         y += 40
-        draw.text((30, y), f"Bregma-Lambda distance: {summary['bregma_lambda_distance_mm']:.3f} mm",
+        self._reference_names = summary.get("reference_names")
+        draw.text((30, y), self._ref_text(f"Bregma-Lambda distance: {summary['bregma_lambda_distance_mm']:.3f} mm"),
                    fill="black", font=font_body)
         y += 26
         bregma_mm = summary["raw"]["bregma_mm"]
         lambda_mm = summary["raw"]["lambda_mm"]
-        draw.text((30, y), f"Bregma (mm): {bregma_mm[0]:.3f}, {bregma_mm[1]:.3f}, {bregma_mm[2]:.3f}"
-                            f"    Lambda (mm): {lambda_mm[0]:.3f}, {lambda_mm[1]:.3f}, {lambda_mm[2]:.3f}",
+        draw.text((30, y), self._ref_text(f"Bregma (mm): {bregma_mm[0]:.3f}, {bregma_mm[1]:.3f}, {bregma_mm[2]:.3f}"
+                            f"    Lambda (mm): {lambda_mm[0]:.3f}, {lambda_mm[1]:.3f}, {lambda_mm[2]:.3f}"),
                    fill="black", font=font_body)
         y += 40
         for name, entry in summary["shanks"].items():
@@ -1325,8 +1331,8 @@ class FileOutput(QtWidgets.QDialog):
                                 f"RL {point['RL_mm']}",
                        fill="black", font=font_body)
             y += 22
-            draw.text((50, y), f"Roll (bregma-lambda plane): {entry['roll_deg']} deg    "
-                                f"Pitch (horizontal plane): {entry['pitch_deg']} deg",
+            draw.text((50, y), self._ref_text(f"Roll (bregma-lambda plane): {entry['roll_deg']} deg    "
+                                f"Pitch (horizontal plane): {entry['pitch_deg']} deg"),
                        fill="black", font=font_body)
             y += 22
             draw.text((50, y), f"Depth (deepest point to insertion point): "
@@ -1478,10 +1484,14 @@ class FileOutput(QtWidgets.QDialog):
 
             shanks[f"shank_{shank_num + 1}"] = shank_entry
 
+        self._reference_names = list(tp.ref_names())  # for the report captions
         return {
             "mri_file": os.path.basename(self.mri_file_path),
             "individual_id": individual_id,
             "bregma_lambda_distance_mm": bl_dist,
+            # display names of the two reference points (EBZ/AP ref for
+            # the macaque atlas) -- the keys stay bregma/lambda
+            "reference_names": list(tp.ref_names()),
             "shanks": shanks,
             "raw": {
                 "coords_bregma": [float(x) for x in tp.coords_bregma],

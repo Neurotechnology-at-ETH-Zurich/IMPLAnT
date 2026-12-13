@@ -338,6 +338,24 @@ class _FitOnResizeView(QGraphicsView):
         self.fitInView(self.item, Qt.KeepAspectRatio)
 
 
+def _warn_if_not_bregma_plan(parent, data):
+    """A plan made on a primate atlas measures from ear-bar zero, not
+    bregma (its "reference_names", see trajectory_planning/
+    file_input_output.py). This tab's correction is built on bregma/lambda
+    measured on the skull, so it doesn't apply to such a plan yet."""
+    names = data.get("reference_names")
+    if not names or tuple(names) == ("Bregma", "Lambda"):
+        return
+    from PySide6.QtWidgets import QMessageBox
+    QMessageBox.warning(
+        parent, "Plan isn't bregma-based",
+        f"This plan's coordinates are measured from {names[0]} (a primate "
+        "atlas), not bregma.\n\nThe intraoperative correction here uses "
+        "bregma and lambda measured on the skull, so its markers and "
+        "null-point correction don't apply to this plan yet. Use the "
+        f"plan's {names[0]} coordinates directly with your stereotaxic frame.")
+
+
 class ButtonsGUI_Surgery:
     """No zoom/pan/fit buttons any more -- widget_axialView is just the
     photo, always kept fit-to-window by _FitOnResizeView's own resizeEvent
@@ -384,6 +402,7 @@ class ButtonsGUI_Surgery:
         self._plan_data = data
         if data is not None:
             self._shank_markers = _add_shank_markers(self.scene, data)
+            _warn_if_not_bregma_plan(self.MW, data)
 
     def clear(self):
         for marker in self._shank_markers:

@@ -210,8 +210,10 @@ class TrajectoryFromCoordsDialog(QtWidgets.QDialog):
             if suffix:
                 s.setSuffix(suffix)
             return s
-        self.ap = spin(-30, 30, 0, suffix=" mm")
-        self.ml = spin(-30, 30, 0, suffix=" mm")
+        # +-100 mm: a macaque target can sit ~55 mm anterior of ear-bar
+        # zero (the macaque atlas's origin); rodent targets are within +-15
+        self.ap = spin(-100, 100, 0, suffix=" mm")
+        self.ml = spin(-100, 100, 0, suffix=" mm")
         self.roll = spin(-180, 180, 0, 1, " °")
         self.pitch = spin(-180, 180, 90, 1, " °")
         self.length = spin(0.1, 50, 5, suffix=" mm")
