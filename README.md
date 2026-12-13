@@ -284,6 +284,10 @@ On the day of surgery, real bregma/lambda measurements taken on the animal rarel
 4. Use *Export Plots...* to save any combination of the raw/LFP trace, spike raster, spectrogram, current source density, and channel spectrogram views as image files to a folder of your choice.
 5. Further preprocessing and analysis features are planned for future releases.
 
+### Controlling IMPLAnT from Claude (optional)
+
+Claude Desktop or Claude Code can see and drive a running IMPLAnT window through an MCP server that comes with IMPLAnT: it can report what's on screen, reopen recent sessions, start trajectory planning on an atlas, move the cursor and take screenshots. Turn it on with *File → Allow Claude to Control IMPLAnT*, then register `claude_link/mcp_stdio.py` with your Claude app. See [`docs/claude_link.md`](docs/claude_link.md) for setup and the tool list.
+
 ## Contributing
 
 Want to add your own tool/tab, or work on the codebase generally? See [CONTRIBUTING.md](CONTRIBUTING.md) — `MainWindow` has a small, documented extension API for adding a new tab, menu entry, or session-lifecycle hook without touching its internals or `form.ui` by hand.

@@ -378,6 +378,9 @@ class MainWindow(QMainWindow):
         # arrange the four views by the images' shapes (gui_utils/view_layout.py)
         from gui_utils import view_layout
         view_layout.install(self)
+        # File > Allow Claude to Control IMPLAnT (claude_link/server.py)
+        from claude_link import server as claude_link_server
+        claude_link_server.install(self)
         self._update_3d_tp_height_cap(self.ui.stackedWidget_3d_tp.currentIndex())
 
     # ------------------------------------------------------------------

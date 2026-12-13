@@ -158,6 +158,13 @@ class HomePage:
         scroll.setWidget(ui.label_overview)
         ui.verticalLayout_overview.addWidget(scroll)
         ui.groupBox_overview.setMinimumHeight(150)
+        # "Control IMPLAnT from Claude": on/off + setup instructions
+        # (claude_link/home_box.py), between the top row and the overview
+        from claude_link import home_box
+        claude_box = home_box.build(mw)
+        claude_box.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
+        ui.verticalLayout_home.insertWidget(
+            ui.verticalLayout_home.indexOf(ui.groupBox_overview), claude_box)
         ui.verticalLayout_home.setStretchFactor(ui.groupBox_overview, 1)
 
         # Fetch controls: original widget names, original logic.
