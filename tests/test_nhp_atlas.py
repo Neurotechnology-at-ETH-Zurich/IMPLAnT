@@ -112,3 +112,76 @@ def test_converted_files_match_ear_bar_zero():
     assert set(np.unique(vol)) <= set(labels)
     ca = [i for i, v in labels.items() if v[4] == entry['ca1_region_name']]
     assert len(ca) == 4 and np.isin(vol, ca).any()
+
+
+# -- marmoset (MBM v3) -------------------------------------------------------
+
+def test_marmoset_registry_entry():
+    from mrid_utils.atlas_registry import ATLASES, is_primate, reference_names
+    e = ATLASES['marmoset_mbm']
+    assert e['source'] == 'mbm' and is_primate(e)
+    assert reference_names(e) == ("EBZ", "AP ref")
+    # second point straight posterior of the origin, same height
+    b, l = e['bregma_coords'], e['lambda_coords']
+    assert b[0] == l[0] and b[2] == l[2] and l[1] < b[1]
+    assert e['ca1_region_name'] == "CA1 subfield of hippocampus (CA1)"
+
+
+def test_marmoset_switch_dispatches_to_mbm(monkeypatch):
+    from mrid_utils import atlas_switch, atlas_fetch_mbm
+    calls = []
+    monkeypatch.setattr(atlas_fetch_mbm, 'ensure_mbm_atlas_available',
+                        lambda parent: calls.append(parent) or True)
+    assert atlas_switch.ensure_atlas_files_available('marmoset_mbm', None)
+    assert calls == [None]
+
+
+def test_marmoset_label_names_and_tissue_fill():
+    import numpy as np
+    from mrid_utils.atlas_fetch_mbm import cortex_names, combine_labels, TISSUE_LABELS
+    table = ("  0  background   150 150 150 0\n"
+             "  1  A1/A2   7 8 64 0\n"
+             " 49  dummylabel49  1 2 3 0\n"
+             "126  V1  10 20 30 0\n")
+    long = "1  A1/A2              areas 1 and 2 of cortex\n"
+    names = cortex_names(table, long)
+    assert names == {1: ("areas 1 and 2 of cortex (A1/A2)", (7, 8, 64)),
+                     126: ("V1", (10, 20, 30))}
+    cortex = np.array([1, 0, 0, 0])
+    tissue = np.array([1, 2, 3, 2])
+    mask = np.array([True, True, True, False])
+    out = combine_labels(cortex, tissue, mask)
+    assert out.tolist() == [1, TISSUE_LABELS[2][0], TISSUE_LABELS[3][0], 0]
+
+
+
+def test_marmoset_sam_names_and_priority():
+    import numpy as np
+    from mrid_utils.atlas_fetch_mbm import (sam_names, combine_labels,
+                                            SAM_ID_OFFSET, TISSUE_LABELS)
+    from mrid_utils.atlas_registry import ATLASES
+    names = sam_names("1   pu  putamen\n71  CA1 CA1 subfield of hippocampus\n")
+    assert names[1 + SAM_ID_OFFSET][0] == "putamen (pu)"
+    assert names[71 + SAM_ID_OFFSET][0] == ATLASES['marmoset_mbm']['ca1_region_name']
+    # cortex area wins over SAM, SAM over tissue class, nothing outside the mask
+    cortex = np.array([5, 0, 0, 0])
+    sam = np.array([1, 71, 0, 0])
+    tissue = np.array([1, 2, 3, 2])
+    mask = np.array([True, True, True, False])
+    out = combine_labels(cortex, tissue, mask, sam)
+    assert out.tolist() == [5, 71 + SAM_ID_OFFSET, TISSUE_LABELS[3][0], 0]
+
+
+def test_marmoset_converted_files_match_ebz():
+    import os
+    import nibabel as nib
+    import numpy as np
+    from paths_config import _paths
+    from mrid_utils.atlas_registry import ATLASES
+    e = ATLASES['marmoset_mbm']
+    d = os.path.join(_paths['atlas_folder'], e['subfolder'])
+    tpl = os.path.join(d, e['files']['atlas_template'])
+    if not os.path.exists(tpl):
+        pytest.skip("MBM atlas not fetched")
+    world = nib.load(tpl).affine @ np.r_[e['bregma_coords'], 1]
+    assert np.allclose(world[:3], 0, atol=0.11)   # EBZ within half a voxel

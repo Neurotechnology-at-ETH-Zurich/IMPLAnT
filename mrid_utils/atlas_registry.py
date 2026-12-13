@@ -216,6 +216,47 @@ ATLASES = {
         # CA1-3 ids (anterior + posterior, both sides) this one name.
         "ca1_region_name": "CA1-3 (hippocampus)",
     },
+    "marmoset_mbm": {
+        "display_name": "MBM v3 common marmoset (Paxinos cortex + SAM subcortex)",
+        "species": "marmoset",
+        "source": "mbm",  # mrid_utils/atlas_fetch_mbm.py
+        "subfolder": "marmoset_mbm",
+        # Marmoset Brain Mapping v3 population template, 0.2 mm. Labels:
+        # the 116 Paxinos cortical areas + the 249 SAM subcortical regions
+        # (registered onto MBM by atlas_fetch_mbm.py); the rest of the
+        # brain by tissue class. Cite:
+        #   Liu C. et al. (2021) Marmoset Brain Mapping V3: Population
+        #     multi-modal standard volumetric and surface-based templates.
+        #     NeuroImage 226:117620 (CC BY-NC-ND 4.0)
+        #   Liu C. et al. (2018) A digital 3D atlas of the marmoset brain
+        #     based on multi-modal MRI. NeuroImage 169:106-116
+        #   Paxinos labels: Marmoset Brain Architecture Project, CC BY-SA 4.0
+        #   Saleem K.S. et al. (2024) The Subcortical Atlas of the Marmoset
+        #     ("SAM") monkey based on high-resolution MRI and histology.
+        #     Cerebral Cortex
+        "files": {
+            "atlas_volume": "MBMv3_paxinos_SAM_tissue.nii.gz",
+            "atlas_labels": "MBMv3_paxinos_SAM_tissue.label",
+            "atlas_template": "MBMv3_T2w_brain.nii.gz",
+            "atlas_mask": "MBMv3_mask_brain.nii.gz",
+            # 0.2 mm is already small (147 x 200 x 135): the same template
+            # and mask serve for SAMRI registration
+            "registration_template": "MBMv3_T2w_brain_reg.nii.gz",
+            "registration_mask": "MBMv3_mask_brain_reg.nii.gz",
+        },
+        "has_dwi": False,
+        "label_format": "itk_snap",
+        # Same frame as macaque_nmt: ear-bar zero. Liu et al. 2021 put the
+        # template origin at the midline, at the centre of the ear bars, in
+        # the plane through the ear bars and eye bars (z = 0) -- the NIfTI
+        # origin, voxel (73, 72, 18). Second point: 10 mm (50 voxels)
+        # straight posterior at the same height.
+        "bregma_coords": [73, 72, 18],
+        "lambda_coords": [73, 22, 18],
+        "reference_names": ("EBZ", "AP ref"),
+        # SAM's CA1 (id 71), as atlas_fetch_mbm.sam_names names it
+        "ca1_region_name": "CA1 subfield of hippocampus (CA1)",
+    },
 }
 
 DEFAULT_ATLAS = "whs_sd_rat"

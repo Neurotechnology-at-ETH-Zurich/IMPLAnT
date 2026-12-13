@@ -167,6 +167,8 @@ def update(lm, view_name, rw, x, y):
         value = lm.volumes[0].slices[0][z, yy, xx]
     entry = tp.tp_labels.get(value) if hasattr(tp.tp_labels, 'get') else tp.tp_labels[value]
     region_name = entry[4] if entry is not None else ""
+    if int(value) == 0:
+        region_name = ""   # background ("Clear Label" in ITK-SNAP files)
 
     actor = _label_for(rw, renderer)
     # one label at a time: hide the ones in the other views
@@ -177,6 +179,6 @@ def update(lm, view_name, rw, x, y):
     if actor.GetInput() != str(region_name):
         actor.SetInput(f"{region_name}")
     actor.SetPosition(*_text_point(lm, view_name, vox))
-    actor.VisibilityOn()
+    actor.SetVisibility(bool(region_name))
     _last[key] = (id(rw), vox)
     rw.Render()

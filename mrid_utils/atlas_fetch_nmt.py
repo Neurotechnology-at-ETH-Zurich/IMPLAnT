@@ -25,18 +25,15 @@ using it; see atlas_registry.py.
 Checksum-pinned to the archive inspected above.
 """
 import colorsys
-import hashlib
 import os
 import tarfile
 import tempfile
 
 import nibabel as nib
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QMessageBox, QProgressDialog
-
-import requests
+from PySide6.QtWidgets import QApplication
 
 from paths_config import _paths
+from mrid_utils import atlas_download
 from mrid_utils.atlas_registry import ATLASES
 
 ATLAS_ID = "macaque_nmt"
@@ -53,8 +50,6 @@ _NIFTI_MEMBERS = {
     'registration_mask': 'NMT_v2.1_sym_05mm/NMT_v2.1_sym_05mm_brainmask.nii.gz',
 }
 _LABELS_KEY_MEMBER = 'tables_ARM/ARM_key_6.txt'
-
-_DOWNLOAD_CHUNK_BYTES = 1024 * 1024  # 1MB
 
 # ARM's hemisphere prefixes: Cortex Left/Right, Subcortex Left/Right
 _HEMISPHERE_PREFIXES = ('CL_', 'CR_', 'SL_', 'SR_')
@@ -144,63 +139,7 @@ def ensure_nmt_atlas_available(parent_widget):
     """True once every file of ATLASES['macaque_nmt'] is present -- already,
     or after downloading (300 MB) and converting it now. False on failure or
     cancel (callers keep whichever atlas was active)."""
-    if _converted_files_present():
-        return True
-
-    tmp_path = None
-    dlg = None
-    try:
-        response = requests.get(NMT_BUNDLE_URL, stream=True, timeout=30)
-        response.raise_for_status()
-        total_bytes = int(response.headers.get('Content-Length', 0))
-
-        dlg = QProgressDialog("Downloading NMT v2.1 macaque atlas (~300MB)…",
-                              "Cancel", 0, 100, parent_widget)
-        dlg.setWindowTitle("Downloading Atlas Files")
-        dlg.setWindowModality(Qt.WindowModal)
-        dlg.setMinimumDuration(0)
-        dlg.setValue(0)
-
-        fd, tmp_path = tempfile.mkstemp(suffix='.tgz')
-        received = 0
-        sha = hashlib.sha256()
-        with os.fdopen(fd, 'wb') as f:
-            for chunk in response.iter_content(chunk_size=_DOWNLOAD_CHUNK_BYTES):
-                if not chunk:
-                    continue
-                f.write(chunk)
-                sha.update(chunk)
-                received += len(chunk)
-                if total_bytes:
-                    dlg.setValue(int(received / total_bytes * 100))
-                QApplication.processEvents()
-                if dlg.wasCanceled():
-                    raise KeyboardInterrupt("Atlas download cancelled")
-        dlg.setValue(100)
-        if sha.hexdigest() != NMT_BUNDLE_SHA256:
-            raise ValueError(
-                "The downloaded NMT archive doesn't match the expected checksum "
-                f"(got {sha.hexdigest()}). AFNI may have published a new version.")
-
-        _convert(tmp_path, dlg)
-
-    except KeyboardInterrupt:
-        return False
-    except Exception as exc:
-        QMessageBox.critical(
-            parent_widget, "Atlas download failed",
-            f"Could not download/convert the NMT macaque atlas:\n{exc}")
-        return False
-    finally:
-        if dlg is not None:
-            dlg.close()
-        if tmp_path is not None and os.path.exists(tmp_path):
-            os.remove(tmp_path)
-
-    if not _converted_files_present():
-        QMessageBox.critical(
-            parent_widget, "Atlas download failed",
-            "The NMT archive was downloaded and extracted, but the expected "
-            f"files still aren't all present under {_target_dir()}.")
-        return False
-    return True
+    return atlas_download.fetch_and_convert(
+        parent_widget, url=NMT_BUNDLE_URL, sha256=NMT_BUNDLE_SHA256,
+        what="NMT v2.1 macaque atlas", size_text="300MB", convert=_convert,
+        files_present=_converted_files_present, target_dir=_target_dir())
