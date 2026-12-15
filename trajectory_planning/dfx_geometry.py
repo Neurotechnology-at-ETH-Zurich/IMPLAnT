@@ -6,7 +6,7 @@ import pyqtgraph as pg
 from PySide6 import QtCore
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QVBoxLayout
 
-from trajectory_planning import dxf_layer_picker
+from trajectory_planning import dxf_contact_picker
 from electrode2geometry.python.geometry_core import (
     bend_dxf_probe_geometry, read_electrode_centroids, parse_neuroscope_xml,
     write_kilosort_json, parse_channel_text)
@@ -57,7 +57,7 @@ class DfxGeometry:
         self.dfx_shank_data = {}  # shank_number -> {"geometry", "channels", "dxf_file", "result"}
 
         self.dfx_plot = ensure_dfx_plot(self.ui.widget_dfx)
-        dxf_layer_picker.install(self.ui)
+        dxf_contact_picker.install(self.ui)
 
         self.ui.stackedWidget_dfx.setCurrentIndex(0)
 
@@ -85,6 +85,7 @@ class DfxGeometry:
             (self.ui.pushButton_dfx_ok.clicked, (self.hide_dfx_panel,)),
             (self.ui.pushButton_dfx.clicked, (self.browse_dfx_file,)),
             (self.ui.comboBox_dxf_layer.currentIndexChanged, (self.on_dxf_layer_changed,)),
+            (self.ui.dxf_selection.changed, (self.on_dxf_region_changed,)),
             (self.ui.pushButton_xml.clicked, (self.browse_dfx_xml,)),
             (self.ui.pushButton_dfx_run.clicked, (self.run_dfx_bending,)),
             (self.ui.pushButton_plot_probe.clicked, (self.add_dfx_shank,)),
@@ -172,15 +173,19 @@ class DfxGeometry:
         self.ui.pushButton_dfx.setToolTip(path)
         self.dfx_result = None
         try:
-            dxf_layer_picker.fill(self.ui, path)
+            dxf_contact_picker.fill(self.ui, path)
         except Exception as exc:  # noqa: BLE001
             QMessageBox.critical(self.MW, "Can't read the DXF", str(exc))
             return
         self._count_dxf_contacts()
 
     def on_dxf_layer_changed(self, _index=None):
-        # A bend run from the previous layer is no longer this drawing's
-        # contacts: "Plot Probe" must not commit it.
+        dxf_contact_picker.show_drawing(self.ui)
+        self.on_dxf_region_changed()
+
+    def on_dxf_region_changed(self):
+        # A bend run from the previous layer/region is no longer this
+        # drawing's contacts: "Plot Probe" must not commit it.
         self.dfx_result = None
         self._count_dxf_contacts()
 
@@ -193,7 +198,8 @@ class DfxGeometry:
         try:
             centroids = read_electrode_centroids(
                 self.dfx_file, um_per_dxf_unit=self.ui.spinBox_um_per_unit.value(),
-                layer=dxf_layer_picker.selected(self.ui))
+                layer=dxf_contact_picker.selected(self.ui),
+                region=dxf_contact_picker.region(self.ui))
         except Exception:  # noqa: BLE001
             return
         self.dfx_n_contacts = centroids.shape[0]
@@ -237,7 +243,10 @@ class DfxGeometry:
         try:
             result = bend_dxf_probe_geometry(
                 self.dfx_file,
-                layer=dxf_layer_picker.selected(self.ui),
+                layer=dxf_contact_picker.selected(self.ui),
+                region=dxf_contact_picker.region(self.ui),
+                fiber_layer=dxf_contact_picker.fiber_layer(self.ui),
+                fiber_reach_um=dxf_contact_picker.fiber_reach_um(self.ui),
                 um_per_dxf_unit=self.ui.spinBox_um_per_unit.value(),
                 artificial_extension=self.ui.spinBox_artificial_extension.value(),
                 first_bend_distance=self.ui.spinBox_first_bend_distance.value(),
@@ -369,7 +378,10 @@ class DfxGeometry:
 
         self.dfx_shank_data[self.shank_number] = {
             "geometry": geometry.copy(), "channels": channels,
-            "dxf_file": self.dfx_file, "dxf_layer": dxf_layer_picker.selected(self.ui),
+            "dxf_file": self.dfx_file, "dxf_layer": dxf_contact_picker.selected(self.ui),
+            "dxf_region": dxf_contact_picker.region(self.ui),
+            "dxf_fiber_layer": dxf_contact_picker.fiber_layer(self.ui),
+            "dxf_fiber_reach_um": dxf_contact_picker.fiber_reach_um(self.ui),
             "result": self.dfx_result}
         self.draw_dfx_probe_overview()
 

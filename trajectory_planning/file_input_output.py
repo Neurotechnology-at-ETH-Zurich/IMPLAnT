@@ -1484,6 +1484,11 @@ class FileOutput(QtWidgets.QDialog):
                 shank_entry["dxf_file"] = os.path.basename(dfx_data["dxf_file"])
                 if dfx_data.get("dxf_layer") is not None:
                     shank_entry["dxf_layer"] = dfx_data["dxf_layer"]
+                if dfx_data.get("dxf_region") is not None:
+                    shank_entry["dxf_region"] = [round(v, 3) for v in dfx_data["dxf_region"]]
+                if dfx_data.get("dxf_fiber_layer") is not None:
+                    shank_entry["dxf_fiber_layer"] = dfx_data["dxf_fiber_layer"]
+                    shank_entry["dxf_fiber_reach_um"] = dfx_data.get("dxf_fiber_reach_um")
 
             shanks[f"shank_{shank_num + 1}"] = shank_entry
 
