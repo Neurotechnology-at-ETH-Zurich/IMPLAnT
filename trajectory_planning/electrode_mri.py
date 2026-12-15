@@ -525,6 +525,12 @@ class ElecGeometryMri(ElecGeometry):
         if hasattr(self, 'channel_regions'):
             self.channel_regions.set_shown(False)
             self.channel_regions.button.setEnabled(False)
+        if hasattr(self, 'measure_tool'):   # clicks pick the insertion point here
+            self.measure_tool.set_on(False)
+            self.measure_tool.button.setEnabled(False)
+        if hasattr(self, 'custom_slice'):
+            self.custom_slice.set_drawing(False)
+            self.custom_slice.set_draw_enabled(False)
 
         # Hide Brain Regions/Forbidden Regions overlays as soon as picking
         # mode starts, not just after the user's first click (previously
@@ -557,6 +563,10 @@ class ElecGeometryMri(ElecGeometry):
             w.setEnabled(True)
         if hasattr(self, 'channel_regions'):
             self.channel_regions.button.setEnabled(True)
+        if hasattr(self, 'measure_tool'):
+            self.measure_tool.button.setEnabled(True)
+        if hasattr(self, 'custom_slice'):
+            self.custom_slice.set_draw_enabled(True)
         self.select_shank(self.shank_number)
         self.ui.stackedWidget_trajectoryplanning.setCurrentIndex(1)
 

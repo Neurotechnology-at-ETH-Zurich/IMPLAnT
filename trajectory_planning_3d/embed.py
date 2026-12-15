@@ -98,6 +98,11 @@ def try_embed(mw):
 
 def _show_for_step(mw, win):
     ui = mw.ui
+    if getattr(ui, 'view4_mode', '3d') == 'slice':
+        # the cell shows the custom slice (trajectory_planning/custom_slice.py)
+        win.ui.frame_33.setVisible(False)
+        ui.label_view3dPlaceholder.setVisible(False)
+        return
     picking = ui.stackedWidget_trajectoryplanning.currentIndex() == _PICKING_STEP
     win.ui.frame_33.setVisible(not picking)  # the tool strip sits inside it
     if not picking:

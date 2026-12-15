@@ -31,6 +31,15 @@ class Measurement:
         self.color_index=0
         self.colors=[(1,0,0),(0,1,0),(0,0,1),(1,1,0),(1,0,1)]
         self.current_view_name = None
+        # optional callback, called after a line is completed or one of its
+        # ends/label is dragged (trajectory_planning/custom_slice.py)
+        self.on_change = None
+        # look (Structural Tools keeps the defaults; the planner's Measure
+        # Distance uses a thicker line and a bigger label)
+        self.line_width = 1.0
+        self.font_size = 10
+        self.point_size = 8
+        self.label_background = False
 
     def teardown(self):
         """
@@ -108,6 +117,12 @@ class Measurement:
             end_voxel[0] * self.LoadMRI.volumes[0].spacing[0]
         ])
 
+        # Both points lie in the same 2D view, whose out-of-plane axis is
+        # world z -- but each click's z is wherever the pick landed (the
+        # image at z=0 or an overlay drawn above it, ~1 mm up), and that
+        # depth difference was counted in the length. Measure in the plane.
+        end_point[2] = start_point[2]
+
         #Create Line
         line = vtk.vtkLineSource()
         line.SetPoint1(start_point)
@@ -118,6 +133,7 @@ class Measurement:
         actor = vtk.vtkActor()
         actor.SetMapper(mapper)
         actor.GetProperty().SetColor(*color)
+        actor.GetProperty().SetLineWidth(self.line_width)
         measurement_renderer.AddActor(actor)
 
         # Compute distance and midpoint
@@ -175,7 +191,7 @@ class Measurement:
             actor_p = vtk.vtkActor()
             actor_p.SetMapper(mapper)
             actor_p.GetProperty().SetColor(*color)  # red points
-            actor_p.GetProperty().SetPointSize(8)
+            actor_p.GetProperty().SetPointSize(self.point_size)
             measurement_renderer.AddActor(actor_p)
             points_array = [points, polydata,actor_p]
             self.measurement_lines.append((view_name, actor, line_slice_index, text_actor,line,dashed_lines,points_array))
@@ -184,6 +200,8 @@ class Measurement:
             self.temp_text_actor = None
             self.start_voxel = None
             self.end_voxel = None
+            if self.on_change is not None:
+                self.on_change()
 
         # Store references for later
         self.LoadMRI.vtk_widgets[0][view_name].GetRenderWindow().Render()
@@ -201,8 +219,11 @@ class Measurement:
         text_actor.SetInput(f"{distance:.3f} mm")
         text_actor.SetPosition(midpoint)
         text_actor.GetTextProperty().SetColor(*color)
-        text_actor.GetTextProperty().SetFontSize(10)
+        text_actor.GetTextProperty().SetFontSize(self.font_size)
         text_actor.GetTextProperty().BoldOn()
+        if self.label_background:      # readable on the atlas colours
+            text_actor.GetTextProperty().SetBackgroundColor(0, 0, 0)
+            text_actor.GetTextProperty().SetBackgroundOpacity(0.6)
         return text_actor
 
 
@@ -224,6 +245,8 @@ class Measurement:
         #length
         #tableWidget_meaurement
         # self.measurement_table
+        if self.measurement_table is None:   # trajectory planning: labels in the views only
+            return
 
         if view_name == 'axial':
             coordinate = f"z={str(self.LoadMRI.slice_indices[0][0]+1)}"
@@ -251,6 +274,28 @@ class Measurement:
         self.measurement_table.setItem(row, 3, QTableWidgetItem(str(distance)))
 
 
+
+    def remove_line(self, index):
+        """Remove measurement `index` from its view (and the table, if any)."""
+        view_name, actor, _, text_actor, _, dashed_lines, points = self.measurement_lines.pop(index)
+        renderer = self.measurement_renderer[view_name]
+        for a in (actor, dashed_lines[1], dashed_lines[3], text_actor, points[2]):
+            renderer.RemoveActor(a)
+        if self.measurement_table is not None and index < self.measurement_table.rowCount():
+            self.measurement_table.removeRow(index)
+        renderer.GetRenderWindow().Render()
+
+    def clear_all(self):
+        """Remove every measurement (and one in progress) from the views."""
+        while self.measurement_lines:
+            self.remove_line(len(self.measurement_lines) - 1)
+        for renderer in self.measurement_renderer.values():
+            for a in (self.temp_line_actor, self.temp_text_actor):
+                if a is not None:
+                    renderer.RemoveActor(a)
+            renderer.GetRenderWindow().Render()
+        self.temp_line_actor = self.temp_text_actor = None
+        self.start_voxel = self.end_voxel = None
 
     def delete_measurement(self):
         rows = self.measurement_table.selectionModel().selectedRows()

@@ -315,6 +315,13 @@ class TpRegistrationMri(TpRegistration):
 
         self.init_page30_mirror()
 
+        # Everything the 3D view needs (reference points, label overlay,
+        # Vis3D) exists only from here on; the step change and the
+        # 'trajectory' session callback that also try this both come
+        # earlier, so without this the 3D cell kept its placeholder.
+        from trajectory_planning_3d import embed
+        embed.try_embed(self.MW)
+
     def warp_red_areas(self, transform_path):
         """The painted forbidden-region mask is already in MRI space (it
         was painted directly onto the displayed MRI, which never stops

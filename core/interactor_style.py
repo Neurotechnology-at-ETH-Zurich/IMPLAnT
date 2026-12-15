@@ -158,9 +158,12 @@ class CustomInteractorStyle(vtk.vtkInteractorStyleImage):
         else:
             self.dragging = False
 
+        moved_measurement = self.changing_measurement_localisation or self.changing_meas_point
         self.changing_measurement_localisation = False
         self.changing_meas_point = False
         self.dragging_misalignment_line = False
+        if moved_measurement and getattr(self.measurement, 'on_change', None) is not None:
+            self.measurement.on_change()
 
     def on_mouse_move(self, obj, event):
         """

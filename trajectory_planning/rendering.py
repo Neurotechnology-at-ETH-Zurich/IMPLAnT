@@ -67,6 +67,9 @@ class Rendering:
         # onto that MRI-space renderer, at nonsensical positions.
         # pick_insertion_point_from_click/_draw_mri_shank_markers already
         # keep that page's own markers/guide line up to date.
+        custom = getattr(self, 'custom_slice', None)
+        if custom is not None:
+            custom.update_line_visibility(self.LoadMRI.slice_indices[0])
         if getattr(self.LoadMRI, 'picking_insertion_point', False):
             return
         for view_name in 'axial','sagittal','coronal':
