@@ -78,11 +78,14 @@ class TpRegistration:
         if dlg.exec() != QDialog.DialogCode.Accepted:
             return
         n_shanks, mode, xml_path, xml_groups, xml_nchannels = dlg.get_values()
+        npx_settings = dlg.neuropixels_settings()
         self.shank_geometry_mode = mode
         # stackedWidget_geometry: page_25 (index 0) holds the user-defined /
         # "Shank Geometry" entry point, page_26 (index 1) the pre-defined
         # equal-spacing channel/separation inputs.
-        self.ui.stackedWidget_geometry.setCurrentIndex(0 if mode == "custom" else 1)
+        # A Neuropixels probe's geometry is shown on the user-defined page
+        # (its Shank Geometry panel shows the assembled probe).
+        self.ui.stackedWidget_geometry.setCurrentIndex(0 if mode in ("custom", "neuropixels") else 1)
 
         # Carry a Neuroscope XML loaded in the setup dialog straight into
         # the same state browse_dfx_xml (dfx_geometry.py) would have set,
@@ -99,6 +102,8 @@ class TpRegistration:
             self.ui.pushButton_xml.setToolTip(xml_path)
         while self.ui.comboBox_Shanks.count() < n_shanks:
             self.add_shank()
+        if npx_settings is not None:
+            self.set_neuropixels_geometry(*npx_settings)
         self.ui.comboBox_Shanks.setCurrentIndex(0)
         self.select_shank(0)  # setCurrentIndex above is a no-op (no signal fires) when it's already 0
 

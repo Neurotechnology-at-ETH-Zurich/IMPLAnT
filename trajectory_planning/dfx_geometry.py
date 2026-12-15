@@ -6,7 +6,7 @@ import pyqtgraph as pg
 from PySide6 import QtCore
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QVBoxLayout
 
-from trajectory_planning import dxf_contact_picker
+from trajectory_planning import dxf_contact_picker, neuropixels
 from electrode2geometry.python.geometry_core import (
     bend_dxf_probe_geometry, read_electrode_centroids, parse_neuroscope_xml,
     write_kilosort_json, parse_channel_text)
@@ -333,6 +333,27 @@ class DfxGeometry:
             self.dfx_n_contacts = None
             self.dfx_plot.clear()
 
+    def set_neuropixels_geometry(self, part_number, sites_per_shank=None, first_site=0):
+        """Commit a Neuropixels probe's geometry (trajectory_planning/
+        neuropixels) for every shank at once, the way "Plot Probe" commits a
+        DXF bending run for one: channels numbered shank by shank, the
+        deepest point of each shank being its tip."""
+        shanks = neuropixels.shank_geometries(part_number, sites_per_shank, first_site)
+        self.dfx_shank_data = {}
+        offset = 0
+        for idx, shank in enumerate(shanks):
+            geometry = shank["geometry"]
+            channels = np.arange(offset, offset + len(geometry))
+            offset += len(geometry)
+            self.dfx_shank_data[idx] = {
+                "geometry": geometry.copy(), "channels": channels,
+                "dxf_file": None, "neuropixels": part_number,
+                "neuropixels_sites": (len(geometry), int(first_site)),
+                "outline": shank["outline"],
+                "result": {"Bent_Stop": geometry.copy()}}
+        self.dfx_result = None
+        self.draw_dfx_probe_overview()
+
     def _resolve_channels(self, n):
         """Channel-ID array for `n` contacts from the checkbox/text box, or
         None (after warning) if a manually entered list doesn't match."""
@@ -448,11 +469,18 @@ class DfxGeometry:
             [self.dfx_shank_data[s]["geometry"][:, 0] for s in shank_order])
         x_spread = float(np.max(all_x) - np.min(all_x)) if all_x.size else 0.0
         offset_step = max(x_spread, 1.0) * 1.5
+        # A Neuropixels probe's shanks already sit at their real spacing.
+        if all(self.dfx_shank_data[s].get("neuropixels") for s in shank_order):
+            offset_step = 0.0
 
         for plot_idx, shank_idx in enumerate(shank_order):
             geometry = self.dfx_shank_data[shank_idx]["geometry"]
             color = NEON_COLORS[self.shank_colors.get(shank_idx, 0)][1]
             x_offset = plot_idx * offset_step
+            outline = self.dfx_shank_data[shank_idx].get("outline")
+            if outline is not None:
+                self.dfx_plot.plot(outline[:, 0] + x_offset, outline[:, 1],
+                                   pen=pg.mkPen(color, width=1))
             self.dfx_plot.plot(geometry[:, 0] + x_offset, geometry[:, 1], pen=None,
                                symbol="o", symbolBrush=color, symbolSize=8,
                                name=f"Shank {shank_idx + 1}")

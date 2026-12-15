@@ -1339,6 +1339,12 @@ class FileOutput(QtWidgets.QDialog):
                                 f"{entry['insertion_depth_mm']} mm",
                        fill="black", font=font_body)
             y += 22
+            if "neuropixels" in entry:
+                sites = entry["neuropixels_sites"]
+                draw.text((50, y), f"Probe: Neuropixels {entry['neuropixels']} "
+                                    f"({sites['count']} sites from site {sites['first']})",
+                          fill="black", font=font_body)
+                y += 22
             if "dxf_file" in entry:
                 layer = f" (layer {entry['dxf_layer']})" if entry.get("dxf_layer") else ""
                 draw.text((50, y), f"DXF file: {entry['dxf_file']}{layer}", fill="black", font=font_body)
@@ -1480,6 +1486,10 @@ class FileOutput(QtWidgets.QDialog):
             }
 
             dfx_data = tp.dfx_shank_data.get(shank_num)
+            if dfx_data is not None and dfx_data.get("neuropixels"):
+                n_sites, first_site = dfx_data["neuropixels_sites"]
+                shank_entry["neuropixels"] = dfx_data["neuropixels"]
+                shank_entry["neuropixels_sites"] = {"count": n_sites, "first": first_site}
             if dfx_data is not None and dfx_data.get("dxf_file"):
                 shank_entry["dxf_file"] = os.path.basename(dfx_data["dxf_file"])
                 if dfx_data.get("dxf_layer") is not None:

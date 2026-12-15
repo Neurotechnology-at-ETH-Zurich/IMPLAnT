@@ -209,7 +209,7 @@ class TpRegistrationMri(TpRegistration):
         # Custom (DXF) geometry needs each shank's geometry defined first --
         # that popup is deferred to add_dfx_shank() instead, once every
         # shank has geometry plotted.
-        if self.shank_geometry_mode != "custom":
+        if self.shank_geometry_mode != "custom":     # uniform and Neuropixels: geometry is set
             self.show_insertion_step_popup()
 
         self.ui.stackedWidget_3d_tp.setCurrentIndex(1)
