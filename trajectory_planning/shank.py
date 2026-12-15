@@ -159,7 +159,8 @@ class ShankRendering:
             opacity = 1.0 if is_active else 0.4
             for view_name, actors in self.line_actor[shank_idx].items():
                 for a in actors:
-                    a.GetProperty().SetColor(*color)
+                    if not getattr(a, 'keep_color', False):   # black electrode-free part
+                        a.GetProperty().SetColor(*color)
                     a.GetProperty().SetOpacity(opacity * a.GetProperty().GetOpacity())
                 self.label_actor[shank_idx][view_name].GetCaptionTextProperty().SetColor(*color)
                 self.LoadMRI.vtk_widgets[0][view_name].GetRenderWindow().Render()
@@ -269,7 +270,8 @@ class ShankRendering:
         vtk_color = NEON_COLORS[color_idx][2]
         for view_name, actors in self.line_actor[self.shank_number].items():
             for a in actors:
-                a.GetProperty().SetColor(*vtk_color)
+                if not getattr(a, 'keep_color', False):   # black electrode-free part
+                    a.GetProperty().SetColor(*vtk_color)
             self.label_actor[self.shank_number][view_name].GetCaptionTextProperty().SetColor(*vtk_color)
         self.update_shank_icon(self.shank_number)
         self.render()

@@ -250,6 +250,7 @@ class ElecGeometry:
                 actor.GetProperty().SetOpacity(0.9)
                 self.LoadMRI.renderers[0][view_name].AddActor(actor)
                 self._mri_marker_actor[kind][view_name] = actor
+                self._track_marker(self.LoadMRI.renderers[0][view_name], ('mri', kind), polygon_source)
 
     def _refresh_next_shank_button(self):
         """pushButton_nextShank is dual-purpose: it cycles through shanks

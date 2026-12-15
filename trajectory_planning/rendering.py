@@ -5,7 +5,41 @@ from vtkmodules.vtkFiltersSources import vtkRegularPolygonSource
 from vtkmodules.vtkRenderingCore import vtkActor, vtkPolyDataMapper
 from core.image_layer import ImageLayer
 
+# Point markers (bregma, lambda, insertion and deepest point) keep this
+# radius on screen whatever the zoom: zoomed out they're a big, easy-to-find
+# dot, zoomed in they shrink relative to the anatomy instead of covering it.
+MARKER_RADIUS_PX = 7
+
+
+def _resize_markers(renderer, sources):
+    height = renderer.GetSize()[1]
+    if not height or not sources:
+        return
+    camera = renderer.GetActiveCamera()
+    if camera.GetParallelProjection():
+        world_per_px = 2 * camera.GetParallelScale() / height
+    else:
+        world_per_px = 2 * camera.GetDistance() * np.tan(np.radians(camera.GetViewAngle() / 2)) / height
+    radius = MARKER_RADIUS_PX * world_per_px
+    for source in sources.values():
+        if abs(source.GetRadius() - radius) > 1e-9 * max(radius, 1):
+            source.SetRadius(radius)
+
+
 class Rendering:
+    def _track_marker(self, renderer, key, source):
+        """Keep `source` (a vtkRegularPolygonSource marker drawn in
+        `renderer`) at MARKER_RADIUS_PX on screen: resized just before every
+        render of that renderer, so zooming adapts it. `key` names the marker
+        (a redraw under the same key replaces the old source)."""
+        markers = self.__dict__.setdefault('_adaptive_markers', {})
+        sources = markers.get(id(renderer))
+        if sources is None:
+            sources = markers[id(renderer)] = {}
+            renderer.AddObserver('StartEvent', lambda r, _e, s=sources: _resize_markers(r, s))
+        sources[key] = source
+        _resize_markers(renderer, {key: source})
+
     def render(self):
         for _,vtk_widget_image in self.LoadMRI.vtk_widgets.items():
             for view_name, widget in vtk_widget_image.items():
@@ -118,6 +152,9 @@ class Rendering:
             polygonSource.SetNumberOfSides(100)
             polygonSource.SetRadius(radius)
             polygonSource.SetCenter(center)
+            if label in ('bregma', 'lambda', 'insert', 'deep'):
+                key = label if label in ('bregma', 'lambda') else (label, self.shank_number)
+                self._track_marker(renderer, key, polygonSource)
 
             mapper = vtkPolyDataMapper()
             mapper.SetInputConnection(polygonSource.GetOutputPort())

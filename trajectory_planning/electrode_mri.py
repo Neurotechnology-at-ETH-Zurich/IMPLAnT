@@ -522,6 +522,9 @@ class ElecGeometryMri(ElecGeometry):
                   self.ui.pushButton_coronalView, self.ui.pushButton_sagittalView,
                   self.ui.pushButton_axialView):
             w.setEnabled(False)
+        if hasattr(self, 'channel_regions'):
+            self.channel_regions.set_shown(False)
+            self.channel_regions.button.setEnabled(False)
 
         # Hide Brain Regions/Forbidden Regions overlays as soon as picking
         # mode starts, not just after the user's first click (previously
@@ -552,6 +555,8 @@ class ElecGeometryMri(ElecGeometry):
                   self.ui.pushButton_coronalView, self.ui.pushButton_sagittalView,
                   self.ui.pushButton_axialView):
             w.setEnabled(True)
+        if hasattr(self, 'channel_regions'):
+            self.channel_regions.button.setEnabled(True)
         self.select_shank(self.shank_number)
         self.ui.stackedWidget_trajectoryplanning.setCurrentIndex(1)
 

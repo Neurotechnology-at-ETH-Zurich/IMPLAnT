@@ -30,6 +30,7 @@ from trajectory_planning.electrode import ElecGeometry
 from trajectory_planning.shank import ShankRendering, NEON_COLORS, _make_color_icon
 from trajectory_planning.dfx_geometry import DfxGeometry
 from trajectory_planning.shank_sidebar import ShankSidebarWidget
+from trajectory_planning.channel_regions import ChannelRegionsToggle
 from trajectory_planning_3d.window import TrajectoryPlanning3DWindow
 
 ## EVERYTHING IS WRITTEN WRT XYZ (not zyx)
@@ -253,6 +254,7 @@ class TrajectoryPlanning(CoordTransform, Rendering, TpRegistration, ElecGeometry
         sidebar_layout.setContentsMargins(0, 0, 0, 0)
         sidebar_layout.addWidget(self.shank_sidebar)
         self.shank_sidebar.refresh()
+        self.channel_regions = ChannelRegionsToggle(self)
         self.ui.pushButton_saveassvg.clicked.connect(self.save_all_svg)
 
         self.init_dfx_geometry()

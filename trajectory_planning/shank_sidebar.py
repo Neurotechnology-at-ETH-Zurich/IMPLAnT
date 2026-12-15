@@ -28,6 +28,11 @@ class ShankSidebarWidget(QWidget):
 
     def refresh(self):
         self.update()
+        # the 'Show Anatomical Regions' table lists the same shank's
+        # channels, so it refreshes whenever this column does
+        regions = getattr(self.tp, 'channel_regions', None)
+        if regions is not None:
+            regions.refresh()
 
     @staticmethod
     def _high_contrast_color(rgb):
@@ -87,6 +92,59 @@ class ShankSidebarWidget(QWidget):
         # separately, with the right spacing) was already correct.
         spacing = np.array(self.tp.movingImg_resampled.GetSpacing())
         return np.linalg.norm((np.asarray(points) - top_arr) * spacing, axis=1)
+
+    def band_layout(self, shank_idx):
+        """Region bands for shank_idx as drawn in the column: {'regions',
+        'cuts' (band edges, depth from the shallow end, mm), 'depth_min',
+        'depth_max', 'contact_depths' (mm, per channel_points entry, or
+        None)}. Shared with the 'Show Anatomical Regions' view."""
+        points = self.tp.channel_points.get(shank_idx)
+        regions = self.tp.compute_shank_regions(shank_idx, points)
+
+        # Trim a leading/trailing "Clear Label" (atlas value 0, background)
+        # band unless an actual electrode contact sits inside it -- the fine
+        # line sample can poke slightly outside the labeled brain volume at
+        # either end even when no contact is really there.
+        while regions and regions[0]['val'] == 0 and regions[0]['count'] == 0:
+            regions = regions[1:]
+        while regions and regions[-1]['val'] == 0 and regions[-1]['count'] == 0:
+            regions = regions[:-1]
+
+        contact_depths_mm = self._contact_depths(shank_idx, points)
+        out = {'regions': regions, 'cuts': None, 'depth_min': None,
+               'depth_max': None, 'contact_depths': contact_depths_mm}
+        if not regions:
+            return out
+        # Anchor the column on the actual recording span (first contact to
+        # deepest contact) rather than the insertion point/shank-end
+        # reference compute_shank_regions samples from -- there's usually
+        # inert shank material between the insertion point and the first
+        # active contact that isn't useful to show as if it were part of the
+        # recorded depth range. Falls back to the full sampled line if there
+        # are no contacts yet (e.g. shank just added).
+        if contact_depths_mm is not None and len(contact_depths_mm):
+            depth_min = float(contact_depths_mm.min())
+            depth_max = float(contact_depths_mm.max())
+            # A region entirely before the first contact or entirely after
+            # the last one has no overlap with [depth_min, depth_max]; left
+            # in, its band would collapse to 1px while still carrying its
+            # full-span label. Drop it (its contacts, if any, are already
+            # re-homed onto a surviving region by compute_shank_regions).
+            visible_regions = [r for r in regions if r['d_end'] > depth_min and r['d_start'] < depth_max]
+            if visible_regions:
+                regions = visible_regions
+        else:
+            depth_min = regions[0]['d_start']
+            depth_max = regions[-1]['d_end']
+        # Boundaries between adjacent bands sit at the midpoint between the
+        # two neighbouring regions' edges, so bands share an edge with no
+        # gap left uncovered.
+        cuts = [depth_min]
+        for k in range(len(regions) - 1):
+            cuts.append((regions[k]['d_end'] + regions[k + 1]['d_start']) / 2)
+        cuts.append(depth_max)
+        out.update(regions=regions, cuts=cuts, depth_min=depth_min, depth_max=depth_max)
+        return out
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -150,19 +208,9 @@ class ShankSidebarWidget(QWidget):
         painter.drawText(QRectF(x, label_top, col_width, self.LABEL_HEIGHT),
                           Qt.AlignCenter, str(shank_idx + 1))
 
-        points = self.tp.channel_points.get(shank_idx)
-        regions = self.tp.compute_shank_regions(shank_idx, points)
-
-        # Trim a leading/trailing "Clear Label" (atlas value 0, background)
-        # band unless an actual electrode contact sits inside it -- the fine
-        # line sample can poke slightly outside the labeled brain volume at
-        # either end even when no contact is really there.
-        while regions and regions[0]['val'] == 0 and regions[0]['count'] == 0:
-            regions = regions[1:]
-        while regions and regions[-1]['val'] == 0 and regions[-1]['count'] == 0:
-            regions = regions[:-1]
-
-        contact_depths_mm = self._contact_depths(shank_idx, points)
+        layout = self.band_layout(shank_idx)
+        regions = layout['regions']
+        contact_depths_mm = layout['contact_depths']
 
         # Never let column content (bands, dashed markers, dots) paint above
         # `top` -- that's the legend/label header's territory ("# Ch",
@@ -176,47 +224,11 @@ class ShankSidebarWidget(QWidget):
             painter.setBrush(QColor(45, 45, 45))
             painter.drawRoundedRect(rect, 3, 3)
         else:
-            # Anchor the column on the actual recording span (first contact
-            # to deepest contact) rather than the insertion point/shank-end
-            # reference compute_shank_regions samples from -- there's usually
-            # inert shank material between the insertion point and the first
-            # active contact that isn't useful to show as if it were part of
-            # the recorded depth range. Falls back to the full sampled line
-            # if there are no contacts yet (e.g. shank just added).
-            if contact_depths_mm is not None and len(contact_depths_mm):
-                depth_min = float(contact_depths_mm.min())
-                depth_max = float(contact_depths_mm.max())
-                # A region entirely before the first contact or entirely
-                # after the last one (e.g. inert shank material, or a real
-                # anatomical region with zero contacts right at the
-                # insertion end) has no overlap with [depth_min, depth_max]
-                # at all -- left in, its outer cut (pinned to depth_min/
-                # depth_max, not to its own d_start/d_end) would land past
-                # its neighbour's cut, collapsing its band to the 1px floor
-                # below while still carrying its full-span, vertically
-                # "centered" text -- which reads as that text sitting
-                # anomalously high, jammed right under the header. Drop it
-                # from the drawn column entirely instead (its contacts, if
-                # any, are already re-homed onto a surviving region by
-                # compute_shank_regions' own carry-forward logic).
-                visible_regions = [r for r in regions if r['d_end'] > depth_min and r['d_start'] < depth_max]
-                if visible_regions:
-                    regions = visible_regions
-            else:
-                depth_min = regions[0]['d_start']
-                depth_max = regions[-1]['d_end']
+            depth_min, depth_max, cuts = layout['depth_min'], layout['depth_max'], layout['cuts']
             depth_span = max(depth_max - depth_min, 1e-9)
 
             def y_for_depth(d):
                 return top + (d - depth_min) / depth_span * column_height
-
-            # Boundaries between adjacent bands sit at the midpoint between
-            # the two neighbouring regions' edges, so bands share an edge
-            # with no gap left uncovered.
-            cuts = [depth_min]
-            for k in range(len(regions) - 1):
-                cuts.append((regions[k]['d_end'] + regions[k + 1]['d_start']) / 2)
-            cuts.append(depth_max)
 
             count_font = QFont()
             count_font.setPointSize(13)

@@ -490,6 +490,33 @@ class RenderingMri(Rendering):
         dim_actor.GetProperty().SetLineWidth(3)
         actors = [dim_actor]
 
+        # Electrode-free part of the shank: from the last channel (point_b,
+        # atlas_shank_end) up to the insertion point, in black, so the whole
+        # trajectory reads as one line. keep_color stops select_shank/
+        # change_shank_color from repainting it in the shank's colour.
+        insert = self.coords_insert_point.get(self.shank_number)
+        if insert is not None:
+            ins = np.array(insert, dtype=float)
+            if view_name in ("axial", "coronal"):
+                ins[0] = shape[0] - 1 - ins[0]
+            else:
+                ins[1] = shape[1] - 1 - ins[1]
+            if np.linalg.norm((ins - a) * spacing) > np.linalg.norm((b - a) * spacing) + 1e-6:
+                p_end = np.clip(b, 0, shape - 1) * spacing
+                p_ins = np.clip(ins, 0, shape - 1) * spacing
+                free_line = vtk.vtkLineSource()
+                free_line.SetPoint1(p_end[xi], p_end[yi], height - 0.05)
+                free_line.SetPoint2(p_ins[xi], p_ins[yi], height - 0.05)
+                free_mapper = vtk.vtkPolyDataMapper()
+                free_mapper.SetInputConnection(free_line.GetOutputPort())
+                free_actor = vtk.vtkActor()
+                free_actor.SetMapper(free_mapper)
+                free_actor.GetProperty().SetColor(0, 0, 0)
+                free_actor.GetProperty().SetOpacity(0.85)
+                free_actor.GetProperty().SetLineWidth(3)
+                free_actor.keep_color = True
+                actors.append(free_actor)
+
         denom = b[axis] - a[axis]
         if abs(denom) < 1e-6:
             if abs(a[axis] - slice_idx) <= 0.5:
