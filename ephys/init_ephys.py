@@ -25,6 +25,10 @@ from ephys_utils import theta_detection
 from gui_utils.busy_overlay import BusyOverlay
 from gui_utils.busy_worker import BusyWorker, show_worker_error, run_off_thread, stop_worker
 from subject_db import app as subject_db_app
+from core.manual_localization_output import read_marker
+from mrid_utils.atlas_registry import ATLASES, get_active_atlas_id
+from mrid_utils.atlas_switch import switch_active_atlas
+from paths_config import _paths
 from gui_utils.subprocess_worker import run_json_subprocess
 import pyqtgraph as pg
 from PySide6.QtWidgets import QApplication
@@ -84,6 +88,10 @@ class InitEphys:
         self.MW.ui.pushButton_anatRegion.clicked.connect(self.changeRegion)
 
         self.MW.ui.pushButton_AddVideo.clicked.connect(self.add_video)
+
+        # channel maps of a manual localization hold voxels of the atlas it was
+        # made on, which needn't be the one the app is showing
+        self._use_localization_atlas()
 
         # No MRI-based electrode localization for this session yet -- ask the
         # user to manually tag each shank's brain region (or skip, tagging
@@ -493,6 +501,25 @@ class InitEphys:
 
         overlay.close()
 
+    # (atlas shown before, atlas switched to) by _use_localization_atlas
+    _atlas_switch = None
+
+    def _use_localization_atlas(self):
+        """Show a manual localization in the atlas it was made on. The next
+        recording without one gets the earlier atlas back, unless the user
+        has picked another in the meantime."""
+        marker = read_marker(self.session_path)
+        active = get_active_atlas_id(_paths)
+        before, switched = InitEphys._atlas_switch or (None, None)
+        if marker is not None:
+            wanted = marker.get('atlas_id')
+            if wanted in ATLASES and wanted != active and switch_active_atlas(wanted, self.MW):
+                InitEphys._atlas_switch = (before if switched == active else active, wanted)
+            return
+        InitEphys._atlas_switch = None
+        if before is not None and switched == active:
+            switch_active_atlas(before, self.MW)
+
     def setup_shank_regions(self):
         """Ephys Analysis > Set Up Shank Regions...: (re)run manual per-channel
         region tagging (ephys/manual_region_setup.py) for this session,
@@ -502,6 +529,13 @@ class InitEphys:
         coordinates behind it, which this never touches."""
         analysed = os.path.join(self.session_path, "analysed")
         tags = self.mrid_info.mrid_tags
+        if read_marker(self.session_path) is not None:
+            QtWidgets.QMessageBox.information(
+                self.MW, "Not available",
+                "This session's electrodes were localized by hand in Post-op Electrode "
+                "Localization, so its channels have real atlas coordinates. Change them there "
+                "(Place Electrodes Manually).")
+            return
         is_manual = all(
             not os.path.exists(os.path.join(analysed, tag, "gaussian_centers_3D.npy"))
             for tag in tags

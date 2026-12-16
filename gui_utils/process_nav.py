@@ -48,6 +48,9 @@ PROCESSES = (
      'ephys', theme.PINK),
 )
 
+_MANUAL_TIP = ("Place each shank by hand, as in Trajectory Planning, on the registered MRI "
+               "or on the atlas.")
+
 _BAR_STYLE = f"""
 QToolBar#processNavBar {{
     spacing: 10px;
@@ -148,7 +151,7 @@ class ProcessNavBar(QToolBar):
         # Highlight follows loads that finish later (BusyOverlay work,
         # dialogs). These callbacks live on mw, not mw.ui, so registering
         # once here is enough even across restart_gui rebuilds.
-        for kind in ('mri', 'trajectory', 'samri', 'ephys', 'surgery'):
+        for kind in ('mri', 'trajectory', 'manual_localization', 'samri', 'ephys', 'surgery'):
             mw.register_session_loaded_callback(kind, self._on_session_loaded)
 
     def _on_session_loaded(self, *_):
@@ -179,7 +182,9 @@ class ProcessNavBar(QToolBar):
         if getattr(self.mw, '_loading_trajectory', False):
             return True  # MainWindow.finish_trajectory_work, mid-load
         load_mri = getattr(self.mw, 'LoadMRI', None)
-        return load_mri is not None and getattr(load_mri, 'TrajPlanning', None) is not None
+        planner = getattr(load_mri, 'TrajPlanning', None) if load_mri is not None else None
+        # manual electrode localization is a planner too, but belongs to tab 3
+        return planner is not None and getattr(planner, 'session_kind', None) != 'manual_localization'
 
     def is_loaded(self, key):
         mw = self.mw
@@ -228,6 +233,12 @@ class ProcessNavBar(QToolBar):
         for key, btn in self.buttons.items():
             btn.setChecked(key == current)
         self.home_button.setChecked(self.on_home())
+        button = getattr(self.mw.ui, 'sessionBtn_manual_viewer', None)
+        if button is not None:
+            # the viewer page is shared with trajectory planning, and a planner
+            # (a manual localization too) fills the header with its own tools
+            planner = getattr(getattr(self.mw, 'LoadMRI', None), 'TrajPlanning', None)
+            button.setVisible(current == 'localization' and planner is None)
 
     # -- navigation -------------------------------------------------------
 
@@ -334,8 +345,10 @@ class ProcessNavBar(QToolBar):
         kind = self._kind(key)
         if choice == 'new':
             self.mw._open_new_session(kind)
+        elif choice == 'manual':
+            self.mw._open_new_session('manual_localization')
         elif choice == 'recent':
-            self.mw.load_previous_session([kind])
+            self.mw.load_previous_session(self._recent_kinds(key))
         self.refresh()
 
     # -- session popup ----------------------------------------------------
@@ -343,6 +356,10 @@ class ProcessNavBar(QToolBar):
     @staticmethod
     def _kind(key):
         return next(k for p, _l, _t, k, _c in PROCESSES if p == key)
+
+    @classmethod
+    def _recent_kinds(cls, key):
+        return [cls._kind(key)] + (['manual_localization'] if key == 'localization' else [])
 
     @staticmethod
     def _label(key):
@@ -357,7 +374,7 @@ class ProcessNavBar(QToolBar):
 
     def ask_session(self, key):
         """The popup shown after landing on a process page. Returns 'new',
-        'recent', or None -- closing the window (or Esc, or "Continue Current
+        'manual' (localization by hand), 'recent', or None -- closing the window (or Esc, or "Continue Current
         Session" when one's open) just stays on the page as it is."""
         label = self._label(key)
         loaded = self.is_loaded(key)
@@ -405,6 +422,9 @@ class ProcessNavBar(QToolBar):
         if loaded:
             stay = add("Continue Current Session", None)
         add("Open Recent Session…", 'recent')
+        if key == 'localization':
+            manual = add("Place Electrodes Manually…", 'manual')
+            manual.setToolTip(_MANUAL_TIP)
         new = add("Start New Session", 'new')
         (stay if loaded else new).setDefault(True)
         layout.addLayout(row)
@@ -463,6 +483,16 @@ class ProcessNavBar(QToolBar):
             btn.setCursor(Qt.PointingHandCursor)
             btn.clicked.connect(lambda _c=False, k=key, w=what: self._page_session(k, w))
             h.addWidget(btn)
+        if key in (None, 'localization'):
+            btn = QPushButton("Place Electrodes Manually…", bar)
+            btn.setObjectName(f"sessionBtn_manual_{key or 'viewer'}")
+            btn.setToolTip(_MANUAL_TIP)
+            btn.setMinimumHeight(30)
+            btn.setCursor(Qt.PointingHandCursor)
+            btn.clicked.connect(lambda _c=False: self._page_session('localization', 'manual'))
+            h.addWidget(btn)
+            if key is None:
+                self.mw.ui.sessionBtn_manual_viewer = btn
         bar.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         return bar
 
@@ -495,8 +525,8 @@ class ProcessNavBar(QToolBar):
 
     def _page_session(self, key, what):
         key = key or self._viewer_process()
-        kind = self._kind(key)
-        if what == 'new':
+        kind = 'manual_localization' if what == 'manual' else self._kind(key)
+        if what in ('new', 'manual'):
             others = [self._label(o) for o, *_ in PROCESSES if o != key and self.is_loaded(o)]
             if others:
                 answer = QMessageBox.question(
@@ -508,6 +538,6 @@ class ProcessNavBar(QToolBar):
                     return
             self.mw._open_new_session(kind)
         else:
-            self.mw.load_previous_session([kind])
+            self.mw.load_previous_session(self._recent_kinds(key))
         self.refresh()
 

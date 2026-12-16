@@ -24,7 +24,7 @@ drive the IMPLAnT window the user has open, live.
 """
 
 _PAGES = ['home', 'samri', 'trajectory', 'localization', 'ephys']
-_KINDS = ['trajectory', 'mri', 'samri', 'ephys', 'surgery', 'overlay']
+_KINDS = ['trajectory', 'mri', 'manual_localization', 'samri', 'ephys', 'surgery', 'overlay']
 
 TOOLS = [
     {

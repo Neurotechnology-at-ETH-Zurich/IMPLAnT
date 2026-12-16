@@ -340,7 +340,7 @@ class Visualisation3D:
         colors = np.array([self.cmap.colors[int(v)] for v in nifti_vals])
         vol_small.cell_data['colors'] = (colors[:, :3] * 255).astype(np.uint8)
         self.mesh_atlas = vol_small
-        self.mesh_atlas = self.mesh_atlas.threshold(value=[1, 502], scalars='NIFTI')
+        self.mesh_atlas = self.mesh_atlas.threshold(value=0.5, scalars='NIFTI')
         self.mesh_atlas.set_active_scalars('NIFTI')
         ## load excel new
         self.update_electrode_points(os.path.join(self.filepath_atlas),mrid)
@@ -559,28 +559,28 @@ class Visualisation3D:
                 volomue_thresholded = self.mesh_atlas.threshold([target_idx - 0.5, target_idx + 0.5], scalars='NIFTI', invert=True)
                 nifti_vals = np.round(volomue_thresholded.cell_data['NIFTI']).astype(int)
                 if nifti_vals.size == 0:
-                    print(f"[visualisation3D] WARNING: target_idx={target_idx} matches every cell in "
-                          f"mesh_atlas (inverted threshold returned 0 cells) -- skipping background mesh.")
-                    colors = np.empty((0, 3))
+                    # every channel is in this one region: nothing else to draw
+                    # (pyvista refuses the empty color array)
+                    self.plotter.remove_actor('atlas')
                 else:
                     colors = np.array([self.cmap.colors[int(v)] for v in nifti_vals])
-                volomue_thresholded.cell_data['colors']= (colors[:, :3]*255).astype(np.uint8)
-                surface = volomue_thresholded.extract_surface(algorithm='dataset_surface')
-                smoothed_vol = surface.smooth_taubin(n_iter=50, pass_band=0.1)
+                    volomue_thresholded.cell_data['colors']= (colors[:, :3]*255).astype(np.uint8)
+                    surface = volomue_thresholded.extract_surface(algorithm='dataset_surface')
+                    smoothed_vol = surface.smooth_taubin(n_iter=50, pass_band=0.1)
 
-                self.plotter.add_mesh(
-                    smoothed_vol,
-                    scalars='colors',
-                    rgb=True,
-                    show_scalar_bar=False,
-                    name='atlas',
-                    style='surface',
-                    pickable=False,
-                    opacity=self.opacityRegions,
-                    reset_camera=False,
-                    render=False,
-                    culling='front',
-                )
+                    self.plotter.add_mesh(
+                        smoothed_vol,
+                        scalars='colors',
+                        rgb=True,
+                        show_scalar_bar=False,
+                        name='atlas',
+                        style='surface',
+                        pickable=False,
+                        opacity=self.opacityRegions,
+                        reset_camera=False,
+                        render=False,
+                        culling='front',
+                    )
 
                 ##REGION MESH
                 region_mesh = self.mesh_atlas.threshold([target_idx - 0.5, target_idx + 0.5], scalars='NIFTI', invert=False)
@@ -643,7 +643,7 @@ class Visualisation3D:
         colors = np.array([self.cmap.colors[int(v)] for v in nifti_vals])
         vol_small.cell_data['colors'] = (colors[:, :3] * 255).astype(np.uint8)
         self.mesh_atlas = vol_small
-        self.mesh_atlas = self.mesh_atlas.threshold(value=[1, 502], scalars='NIFTI')
+        self.mesh_atlas = self.mesh_atlas.threshold(value=0.5, scalars='NIFTI')
         self.mesh_atlas.set_active_scalars('NIFTI')
 
     def _load_atlas_compute(self, filepath):
@@ -723,7 +723,7 @@ class Visualisation3D:
         self.unique_vals = np.unique(vol_small.active_scalars)
         vol_small.cell_data['colors'] = np.zeros((vol_small.n_cells, 3), dtype=np.uint8)
         self.mesh_atlas = vol_small
-        self.mesh_atlas = self.mesh_atlas.threshold(value=[1, 502], scalars='NIFTI')
+        self.mesh_atlas = self.mesh_atlas.threshold(value=0.5, scalars='NIFTI')
         self.mesh_atlas.set_active_scalars('NIFTI')
 
     def desaturate(self,rgb, factor):
@@ -775,7 +775,7 @@ class Visualisation3D:
             nifti_vals = np.round(self.mesh_atlas.cell_data['NIFTI']).astype(int)
             colors = np.array([self.cmap.colors[int(v)] for v in nifti_vals])
             self.mesh_atlas.cell_data['colors'] = (colors[:, :3] * 255).astype(np.uint8)
-            self.mesh_atlas = self.mesh_atlas.threshold(value=[1, 502], scalars='NIFTI')
+            self.mesh_atlas = self.mesh_atlas.threshold(value=0.5, scalars='NIFTI')
 
 
     def update_electrode_points(self,filepath,mrid):
@@ -1466,5 +1466,6 @@ class Visualisation3D:
         run_off_thread(lambda: self._create_atlas_region_file_impl(mrid, force))
 
     def _create_atlas_region_file_impl(self,mrid,force=False):
-        payload = {'session_path': self.session_path, 'mrid': mrid, 'force': force}
+        payload = {'session_path': self.session_path, 'mrid': mrid, 'force': force,
+                   'atlas_volume': os.path.join(_paths['atlas_folder'], _paths['atlas_volume'])}
         run_json_subprocess('ephys/atlas_region_worker.py', '--atlas-region-worker', payload)

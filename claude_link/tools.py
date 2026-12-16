@@ -247,6 +247,7 @@ def _recent_entry(mw, kind, index):
 
 
 _PROCESS_OF_KIND = {'trajectory': 'trajectory', 'mri': 'localization', 'overlay': 'localization',
+                    'manual_localization': 'localization',
                     'samri': 'samri', 'ephys': 'ephys'}
 
 

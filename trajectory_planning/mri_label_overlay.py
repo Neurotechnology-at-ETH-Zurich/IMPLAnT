@@ -39,6 +39,15 @@ def _index_to_physical_affine(img):
     return origin, A
 
 
+def _inverse_3x3(A):
+    """Inverse by cofactors, not np.linalg.inv: this runs on worker threads
+    (run_off_thread, BusyWorker), whose stack on macOS is too small for
+    numpy's LAPACK -- the process dies with a bus error."""
+    a, b, c = A
+    cofactors = np.stack([np.cross(b, c), np.cross(c, a), np.cross(a, b)], axis=1)
+    return cofactors / np.dot(a, np.cross(b, c))
+
+
 def _indices_to_physical(img, indices):
     """indices: (N,3) xyz voxel indices -> (N,3) xyz physical points (mm)."""
     origin, A = _index_to_physical_affine(img)
@@ -48,7 +57,7 @@ def _indices_to_physical(img, indices):
 def _physical_to_indices(img, points):
     """points: (N,3) xyz physical points (mm) -> (N,3) float xyz voxel indices."""
     origin, A = _index_to_physical_affine(img)
-    return (points - origin) @ np.linalg.inv(A).T
+    return (points - origin) @ _inverse_3x3(A).T
 
 
 def reconcile_raw_to_display_indices(moving_img, moving_img_resampled, raw_indices):

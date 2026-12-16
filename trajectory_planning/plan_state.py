@@ -109,11 +109,14 @@ def describe(state):
 
 # ------------------------------------------------------------------- save --
 def _session_id(tp):
+    """The work session tp's plan is kept under: the trajectory session of its
+    MRI, or the session a planner names itself (manual_localization.py), so a
+    localization never overwrites the plan it may have started from."""
     db = subject_db_app.get_db()
-    path = getattr(tp.MW, 'data_pre_resampled', None)
+    path = getattr(tp, 'session_key', None) or getattr(tp.MW, 'data_pre_resampled', None)
     if db is None or not path:
         return None
-    return db.session_id_for('trajectory', str(path))
+    return db.session_id_for(getattr(tp, 'session_kind', 'trajectory'), str(path))
 
 
 def save_now(tp):
@@ -259,16 +262,17 @@ def restore(tp, state):
 
 
 # ------------------------------------------------------- session loading --
-def ask(mw, state, updated_at, rescaled):
+def ask(mw, state, updated_at, rescaled, what="plan"):
     """Yes/No: continue the saved plan? (tests replace this)"""
-    text = (f"A trajectory plan for {state.get('mri_file') or 'this MRI'} was saved "
+    name = "trajectory plan" if what == "plan" else what
+    text = (f"A {name} for {state.get('mri_file') or 'this MRI'} was saved "
             f"{updated_at.replace('T', ' ')}: {describe(state)}.\n\nContinue it?")
     if rescaled:
         text += ("\n\nIt was made on a different voxel grid; its points will be "
                  "converted to this one.")
-    box = QMessageBox(QMessageBox.Question, "Continue Trajectory Plan", text, parent=mw)
-    yes = box.addButton("Continue Plan", QMessageBox.AcceptRole)
-    box.addButton("Start New Plan", QMessageBox.RejectRole)
+    box = QMessageBox(QMessageBox.Question, f"Continue {name.title()}", text, parent=mw)
+    yes = box.addButton(f"Continue {what.title()}", QMessageBox.AcceptRole)
+    box.addButton(f"Start New {what.title()}", QMessageBox.RejectRole)
     box.exec()
     return box.clickedButton() is yes
 

@@ -52,6 +52,7 @@ FILE_ROLES = {
 SESSION_KINDS = {
     'mri': "MRI", 'ephys': "Ephys", 'samri': "Atlas Registration",
     'trajectory': "Trajectory Planning", 'overlay': "Overlay Image", 'surgery': "Surgery",
+    'manual_localization': "Manual Localization",
 }
 
 _SCHEMA = """

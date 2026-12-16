@@ -546,7 +546,7 @@ class MainWindow(QMainWindow):
     _SESSION_KIND_LABELS = {
         'mri': 'MRI', 'ephys': 'Ephys', 'samri': 'Atlas Registration',
         'trajectory': 'Trajectory Planning', 'overlay': 'Overlay Image',
-        'surgery': 'Surgery',
+        'surgery': 'Surgery', 'manual_localization': 'Manual Localization',
     }
     _SESSION_HISTORY_LIMIT = 10
 
@@ -607,6 +607,7 @@ class MainWindow(QMainWindow):
          'ephys': self.open_ephys_data,
          'samri': self.initialize_samri,
          'trajectory': self.initialize_trajectory_planning,
+         'manual_localization': self.initialize_manual_localization,
          'overlay': self.add_another_file,
          'surgery': self.initialize_surgery}[kind]()
 
@@ -784,6 +785,18 @@ class MainWindow(QMainWindow):
                 return
             data = (path, entry.get('another') or [], entry.get('spacing', 0.05), traj_atlas_id, use_atlas_space)
             self._start_trajectory_planning_work(data, transform_path)
+
+        elif kind == 'manual_localization':
+            for what, path in (("Session folder", entry.get('path')), ("Image", entry.get('mri')),
+                               ("Registration transform", entry.get('transform_path'))):
+                if what == "Registration transform" and entry.get('use_atlas_space'):
+                    continue
+                if not path or not os.path.exists(path):
+                    QMessageBox.warning(self, "File not found", f"{what} no longer exists:\n{path}")
+                    return
+            if not atlas_switch.ensure_atlas_files_available(entry.get('atlas_id', DEFAULT_ATLAS), self):
+                return
+            self._start_manual_localization(entry)
 
         elif kind == 'surgery':
             path = entry.get('path')
@@ -1519,6 +1532,25 @@ class MainWindow(QMainWindow):
                 transform_path=transformPath, atlas_id=data[3], use_atlas_space=use_atlas_space)
             self._start_trajectory_planning_work(data, transformPath)
 
+    def initialize_manual_localization(self):
+        """Post-op Electrode Localization by hand: the trajectory planner's
+        shank placement on the registered MRI or on the atlas, saved as the
+        channel map (trajectory_planning/manual_localization.py)."""
+        from trajectory_planning import manual_localization
+        dlg = manual_localization.SetupDialog(self)
+        if dlg.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+            return
+        entry = dlg.entry()
+        self._save_session_state('manual_localization', **entry)
+        self._start_manual_localization(entry, dlg.plan())
+
+    def _start_manual_localization(self, entry, plan=None):
+        data = (entry['mri'], [], entry.get('spacing'), entry.get('atlas_id', DEFAULT_ATLAS),
+                entry.get('use_atlas_space', False))
+        self._start_trajectory_planning_work(
+            data, entry.get('transform_path'),
+            localization={'session_dir': entry['path'], 'plan': plan})
+
     def show_step_instructions(self):
         """
         pushButton_questionmark: re-show the current workflow's step-by-step
@@ -1561,14 +1593,17 @@ class MainWindow(QMainWindow):
         from gui_utils import step_popup
         step_popup.show(self, title, steps)
 
-    def _start_trajectory_planning_work(self, data, transformPath):
+    def _start_trajectory_planning_work(self, data, transformPath, localization=None):
         """Shows the overlay, runs the (potentially first-time-only, real)
         resampling step off the GUI thread, then runs the rest of
         finish_trajectory_work (VTK/GUI rebuild) once that's done. Shared by
         initialize_trajectory_planning and the "trajectory" branch of
         load_previous_session -- both used to just do
-        overlay.run(self.finish_trajectory_work, data, transformPath)."""
-        overlay = BusyOverlay(self, message="Initializing trajectory planning, please wait…")
+        overlay.run(self.finish_trajectory_work, data, transformPath).
+        localization: set for a manual electrode localization, which uses the
+        same planner -- the ManualLocalization constructor's own arguments."""
+        what = "electrode localization" if localization else "trajectory planning"
+        overlay = BusyOverlay(self, message=f"Initializing {what}, please wait…")
         overlay.setGeometry(self.rect())
         overlay.raise_()
         overlay.show()
@@ -1588,6 +1623,9 @@ class MainWindow(QMainWindow):
 
         def work():
             result['resampled_path'] = self._resample_for_trajectory_planning(data)
+            if localization and not data[4]:
+                # the registration's voxel table refers to the 25 um copy
+                self._resample_for_trajectory_planning((data[0], [], 0.025))
 
         def on_done():
             # keep the overlay up through the VTK/GUI rebuild too -- that part
@@ -1595,18 +1633,19 @@ class MainWindow(QMainWindow):
             # initialize_file, restart_gui, building TrajectoryPlanningMri),
             # so closing it before this would leave that whole stretch with
             # no overlay at all, same mistake as prewarm_tabs
-            self.finish_trajectory_work(data, transformPath, result['resampled_path'])
+            self.finish_trajectory_work(data, transformPath, result['resampled_path'], localization)
             keepalive.stop()
             overlay.close()
 
         def on_failed(tb):
             keepalive.stop()
             overlay.close()
-            show_worker_error(self, "Trajectory planning setup failed", tb)
+            show_worker_error(self, f"{what.capitalize()} setup failed", tb)
 
         self._traj_resample_worker = BusyWorker(work, self)
         subject_db_app.track(
-            self, self._traj_resample_worker, 'trajectory_setup',
+            self, self._traj_resample_worker,
+            'manual_localization_setup' if localization else 'trajectory_setup',
             params={'mri': data[0], 'another': data[1], 'spacing_mm': data[2],
                     'atlas_id': data[3], 'atlas_space': data[4], 'transform': transformPath},
             outputs=lambda: [(result.get('resampled_path'), 'mri_derived')]
@@ -1633,13 +1672,13 @@ class MainWindow(QMainWindow):
         result = _run_trajectory_worker_subprocess(payload)
         return result['resampled_path']
 
-    def finish_trajectory_work(self, data, transformPath, resampled_path):
+    def finish_trajectory_work(self, data, transformPath, resampled_path, localization=None):
         # the atlas loads as a plain MRI first (its 'mri' loaded callbacks
         # fire before TrajPlanning exists), which made the process bar and
         # the peer window briefly take it for a localisation session
-        self._loading_trajectory = True
+        self._loading_trajectory = not localization
         try:
-            self._finish_trajectory_work(data, transformPath, resampled_path)
+            self._finish_trajectory_work(data, transformPath, resampled_path, localization)
         finally:
             self._loading_trajectory = False
         # the 3D cell appears with trajectory planning: re-arrange the views
@@ -1647,7 +1686,7 @@ class MainWindow(QMainWindow):
         view_layout.refresh(self)
         self.process_nav.refresh()
 
-    def _finish_trajectory_work(self, data, transformPath, resampled_path):
+    def _finish_trajectory_work(self, data, transformPath, resampled_path, localization=None):
         self.data_pre_resampled = data[0]
         if not hasattr(self,'LoadMRI'):
             self.FileLoader = FileLoader(self)
@@ -1665,7 +1704,12 @@ class MainWindow(QMainWindow):
         data = list(data)
         data[0] = resampled_path
 
-        self.register_module('LoadMRI.TrajPlanning', TrajectoryPlanningMri(self,self.ui,data,transformPath))
+        if localization:
+            from trajectory_planning.manual_localization import ManualLocalization
+            planner = ManualLocalization(self, self.ui, data, transformPath, **localization)
+        else:
+            planner = TrajectoryPlanningMri(self,self.ui,data,transformPath)
+        self.register_module('LoadMRI.TrajPlanning', planner)
 
         self.ui.stackedWidget_3d.setVisible(True)
         self.ui.stackedWidget_3d.setCurrentIndex(0)
@@ -1675,7 +1719,7 @@ class MainWindow(QMainWindow):
         layout.setColumnStretch(1, 2)
         layout.setColumnStretch(2, 2)
         layout.setColumnStretch(3, 1)
-        self._notify_session_loaded('trajectory')
+        self._notify_session_loaded('manual_localization' if localization else 'trajectory')
 
     def open_new_window(self):
         subprocess.Popen([sys.executable] + sys.argv)

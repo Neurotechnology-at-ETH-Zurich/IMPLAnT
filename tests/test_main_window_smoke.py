@@ -572,7 +572,8 @@ def test_trajectory_and_localization_pages_are_separate(mw):
         assert nav.current_process() == 'localization'
         assert nav.buttons['localization'].isChecked() and not nav.buttons['trajectory'].isChecked()
         names = {b.objectName() for b in placeholder.findChildren(QPushButton) if b.isVisibleTo(placeholder)}
-        assert names == {'sessionBtn_recent_localization', 'sessionBtn_new_localization'}
+        assert names == {'sessionBtn_recent_localization', 'sessionBtn_new_localization',
+                         'sessionBtn_manual_localization'}
         # and back: the trajectory session is still there
         nav.buttons['trajectory'].click()
         assert mw.ui.tabWidget.currentWidget() is viewer

@@ -50,7 +50,9 @@ def _do_create_atlas_region_file(payload):
         if np.array_equal(old_labels[old_labels != 0], channel_labels[channel_labels != 0]):
             return {'skipped': True}
 
-    atlas_image = sitk.ReadImage(os.path.join(_paths['atlas_folder'], _paths['atlas_volume']))
+    # the app's atlas: this process's own _paths always starts on the default one
+    atlas_image = sitk.ReadImage(payload.get('atlas_volume') or
+                                 os.path.join(_paths['atlas_folder'], _paths['atlas_volume']))
     volume = sitk.GetArrayFromImage(atlas_image)
     volume[~np.isin(volume, channel_labels)] = 0
     label_image = sitk.GetImageFromArray(volume)

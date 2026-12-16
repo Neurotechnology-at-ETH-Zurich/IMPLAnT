@@ -237,10 +237,6 @@ def map_channels_to_atlas(ch_coord, fitted_mrid_points,moving_coordinates, fixed
             "Atlas y": atlasCoord[1],
             "Atlas z": atlasCoord[2],
         })
-        df = pd.DataFrame(rows)
-        excel_path = os.path.join(savepath, "channel_atlas_coordinates.xlsx")
-        df.to_excel(excel_path, index=False)
-
 
         if dwi is not None:
             currPixVal = dwi[x, y, z]
@@ -253,6 +249,9 @@ def map_channels_to_atlas(ch_coord, fitted_mrid_points,moving_coordinates, fixed
                     pyr_coord = atlasCoord
                     #chMap.append(idx)
 
+
+    df = pd.DataFrame(rows)
+    df.to_excel(os.path.join(savepath, "channel_atlas_coordinates.xlsx"), index=False)
 
     atlasCoordinates_pkl = []
     for idx, coord in enumerate(fitted_mrid_points):
