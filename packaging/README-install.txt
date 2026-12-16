@@ -16,7 +16,7 @@ Linux (x86-64, glibc 2.35 or newer, e.g. Ubuntu 22.04+)
   tar xzf IMPLAnT-*-linux-x86_64.tar.gz && cd IMPLAnT-*-linux-x86_64
   ./install.sh                 (for you)    or    sudo ./install.sh --system
   Needs the usual desktop OpenGL/X11 libraries (on Ubuntu:
-  sudo apt install libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0).
+  sudo apt install libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 libpulse0).
 
 Where IMPLAnT keeps your files
   Settings, logs, recent sessions and downloaded atlases:
