@@ -20,19 +20,29 @@ from gui_utils import theme
 BRIDGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mcp_stdio.py')
 
 
+def bridge_command():
+    """(command, args) that start the bridge. From source: this Python runs
+    mcp_stdio.py (it needs only the standard library). A packaged build has
+    no Python: it ships the bridge as its own program, implant-mcp, next to
+    the IMPLAnT executable (MRID_GUI.spec)."""
+    if getattr(sys, 'frozen', False):
+        name = 'implant-mcp.exe' if os.name == 'nt' else 'implant-mcp'
+        return os.path.join(os.path.dirname(sys.executable), name), []
+    return sys.executable, [BRIDGE]
+
+
 def python_path():
-    """A Python to run the bridge with: this one when IMPLAnT runs from
-    source (the bridge needs only the standard library); a frozen build's
-    executable is IMPLAnT itself, not Python."""
-    return 'python3' if getattr(sys, 'frozen', False) else sys.executable
+    return bridge_command()[0]
 
 
 def claude_code_command():
-    return f'claude mcp add --scope user implant -- "{python_path()}" "{BRIDGE}"'
+    command, args = bridge_command()
+    return 'claude mcp add --scope user implant -- ' + ' '.join(f'"{p}"' for p in [command, *args])
 
 
 def desktop_config_snippet():
-    return json.dumps({'mcpServers': {'implant': {'command': python_path(), 'args': [BRIDGE]}}}, indent=2)
+    command, args = bridge_command()
+    return json.dumps({'mcpServers': {'implant': {'command': command, 'args': args}}}, indent=2)
 
 
 def desktop_config_path():

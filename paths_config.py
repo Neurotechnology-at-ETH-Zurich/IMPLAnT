@@ -14,7 +14,44 @@ import sys
 _base_dir = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
 _exe_dir = os.path.dirname(sys.executable) if getattr(sys, 'frozen', False) else _base_dir
 
-_config_path = os.path.join(_exe_dir, 'paths_config.json')
+
+def _user_data_dir():
+    """The per-user folder an installed app keeps its own files in."""
+    if sys.platform == 'darwin':
+        return os.path.expanduser('~/Library/Application Support/IMPLAnT')
+    if os.name == 'nt':
+        return os.path.join(os.environ.get('LOCALAPPDATA') or os.path.expanduser('~/AppData/Local'),
+                            'IMPLAnT')
+    return os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'),
+                        'IMPLAnT')
+
+
+def _pick_data_dir():
+    """Where IMPLAnT writes its own files (paths_config.json,
+    last_session.json, logs/, registration_params.json, downloaded atlases).
+
+    From source: the repo, as always. A packaged build: a per-user folder,
+    since next to the executable is inside the read-only .app on macOS,
+    Program Files on Windows, or a root-owned folder on Linux. A build that
+    already has a paths_config.json next to its executable (an unpacked,
+    portable copy set up the old way) keeps using that folder.
+    IMPLANT_DATA_DIR overrides both."""
+    override = os.environ.get('IMPLANT_DATA_DIR')
+    if override:
+        folder = override
+    elif not getattr(sys, 'frozen', False):
+        return _base_dir
+    elif os.path.exists(os.path.join(_exe_dir, 'paths_config.json')):
+        return _exe_dir
+    else:
+        folder = _user_data_dir()
+    os.makedirs(folder, exist_ok=True)
+    return folder
+
+
+_data_dir = _pick_data_dir()
+
+_config_path = os.path.join(_data_dir, 'paths_config.json')
 if not os.path.exists(_config_path):
     _config_path = os.path.join(_base_dir, 'paths_config.example.json')
 with open(_config_path) as _f:
@@ -50,7 +87,7 @@ del _default_atlas_entry, _key, _filename
 # _resolve_ants_bin already uses for ants_bin, so a build's atlas files
 # just need to land in <exe_dir>/atlas/ instead of editing the JSON.
 if not os.path.isabs(_paths['atlas_folder']):
-    _paths['atlas_folder'] = os.path.join(_exe_dir, _paths['atlas_folder'])
+    _paths['atlas_folder'] = os.path.join(_data_dir, _paths['atlas_folder'])
 
 # Unlike atlas_folder (a user manually places files next to the executable,
 # so _exe_dir is correct there), ffprobe is bundled BY PyInstaller itself
@@ -62,7 +99,7 @@ if not os.path.isabs(_paths['atlas_folder']):
 if not os.path.isabs(_paths['ffprobe_bin']):
     _paths['ffprobe_bin'] = os.path.join(_base_dir, _paths['ffprobe_bin'])
 
-_user_config_path = os.path.join(_exe_dir, 'paths_config.json')
+_user_config_path = os.path.join(_data_dir, 'paths_config.json')
 
 
 def get_ffprobe_path():

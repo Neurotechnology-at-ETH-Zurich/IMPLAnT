@@ -25,8 +25,8 @@ warnings.filterwarnings(
     category=DeprecationWarning,
 )
 import json as _json
-from paths_config import _base_dir, _exe_dir, get_raw_base
-_session_state_path = os.path.join(_exe_dir, 'last_session.json')
+from paths_config import _base_dir, _data_dir, get_raw_base
+_session_state_path = os.path.join(_data_dir, 'last_session.json')
 from PySide6.QtWidgets import QApplication, QMainWindow
 from ui_form import Ui_MainWindow
 from utils.zoom import zoom_notifier
@@ -1925,7 +1925,7 @@ class MainWindow(QMainWindow):
         text = self.ui.plainTextEdit_SAMRI.toPlainText()
         if not text.strip():
             return
-        logs_dir = os.path.join(_exe_dir, 'logs')
+        logs_dir = os.path.join(_data_dir, 'logs')
         os.makedirs(logs_dir, exist_ok=True)
         animal_id = getattr(self.Samri, 'animal_id', 'unknown')
         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')

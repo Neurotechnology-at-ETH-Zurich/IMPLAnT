@@ -154,8 +154,26 @@ datas += _samri_datas + _rippl_ai_datas + [
     ('segmentation', 'segmentation'),
     ('ui_form.py', '.'),
     ('form.ui', '.'),
+    ('form_tp_3d.ui', '.'),
+    ('resources.rcc', '.'),
     ('mrid_library.pkl', '.'),
 ]
+
+# Non-Python files (.ui layouts, .qml/.frag shaders, probe tables, ...) the
+# app loads from its packages at run time. Python modules themselves are
+# found by PyInstaller's import analysis; listing whole package folders as
+# datas (above) was the old way and misses packages added since.
+_APP_PACKAGES = ('core', 'ephys', 'ephys_utils', 'file_handling', 'gui_utils', 'mrid_utils',
+                 'trajectory_planning', 'trajectory_planning_3d', 'intraoperative',
+                 'claude_link', 'subject_db', 'utils', 'segmentation', 'electrode2geometry')
+_SKIP_DIRS = {'__pycache__', '.git', 'tests', 'docs', 'examples', 'test_data'}
+for _pkg in _APP_PACKAGES:
+    for _root, _dirs, _files in os.walk(_pkg):
+        _dirs[:] = [d for d in _dirs if d not in _SKIP_DIRS]
+        for _fname in _files:
+            if _fname.endswith(('.py', '.pyc', '.pyo', '.pyh')) or _fname.startswith('.'):
+                continue
+            datas.append((os.path.join(_root, _fname), _root))
 
 # Defense in depth against multiple collect_all() calls independently
 # walking overlapping parts of the same package and queuing the exact same
@@ -223,6 +241,23 @@ a = Analysis(
 )
 pyz = PYZ(a.pure)
 
+# The Claude bridge (claude_link/mcp_stdio.py) as its own small console
+# program next to IMPLAnT: Claude Desktop / Claude Code start it over stdio,
+# and a packaged IMPLAnT has no Python to run the .py with (see
+# claude_link/home_box.py's bridge_command). Standard library only.
+mcp_a = Analysis(['claude_link/mcp_stdio.py'], pathex=['.'], binaries=[], datas=[],
+                 hiddenimports=[], hookspath=[], runtime_hooks=[],
+                 excludes=['tensorflow', 'PySide6', 'vtk', 'vtkmodules', 'numpy', 'scipy',
+                           'matplotlib', 'pandas', 'SimpleITK', 'nipype'],
+                 noarchive=False, optimize=0)
+mcp_pyz = PYZ(mcp_a.pure)
+mcp_exe = EXE(mcp_pyz, mcp_a.scripts, [], exclude_binaries=True, name='implant-mcp',
+              debug=False, strip=False, upx=False, console=True,
+              argv_emulation=False, target_arch=None, codesign_identity=None,
+              entitlements_file=None)
+
+_VERSION = os.environ.get('IMPLANT_VERSION', '0.0.0')
+
 # onedir, not onefile: --ripple-worker re-invokes this same exe as a
 # subprocess for every single ripple-detection call (see ephys/init_ephys.py)
 # -- a onefile build re-unpacks its ENTIRE bundle (tensorflow included) to a
@@ -262,6 +297,9 @@ coll = COLLECT(
     exe,
     a.binaries,
     a.datas,
+    mcp_exe,
+    mcp_a.binaries,
+    mcp_a.datas,
     strip=False,
     upx=_USE_UPX,
     upx_exclude=_ANTS_TOOLS,
@@ -282,5 +320,13 @@ if sys.platform == 'darwin':
         coll,
         name='IMPLAnT.app',
         icon='Icons/Github/IMPLAnT_quad.png',
-        bundle_identifier=None,
+        bundle_identifier='io.github.neurotechnology-at-eth-zurich.implant',
+        version=_VERSION,
+        info_plist={
+            'CFBundleName': 'IMPLAnT',
+            'CFBundleDisplayName': 'IMPLAnT',
+            'CFBundleShortVersionString': _VERSION,
+            'NSHighResolutionCapable': True,
+            'LSMinimumSystemVersion': '12.0',
+        },
     )

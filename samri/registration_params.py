@@ -22,9 +22,9 @@ import copy
 import json
 import os
 
-from paths_config import _exe_dir
+from paths_config import _data_dir
 
-CONFIG_PATH = os.path.join(_exe_dir, 'registration_params.json')
+CONFIG_PATH = os.path.join(_data_dir, 'registration_params.json')
 CONFIG_VERSION = 1
 
 _PHASES_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)),

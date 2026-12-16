@@ -23,6 +23,14 @@ import sys
 
 
 def maybe_run_worker_and_exit():
+    # Packaged-build check (packaging/build.py, CI): load the heavy stacks
+    # and run the bundled ANTs once, then exit -- no window.
+    if len(sys.argv) > 1 and sys.argv[1] == '--self-test':
+        _worker_base_dir = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
+        sys.path.insert(0, _worker_base_dir)
+        import self_test
+        sys.exit(self_test.main())
+
     # ephys/init_ephys.py's _run_ripple_detection.
     if len(sys.argv) > 1 and sys.argv[1] == '--ripple-worker':
         _worker_base_dir = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
