@@ -66,6 +66,8 @@ class Dfx4DGeometry:
         # only reads geometry Y) -- hidden rather than removed, so
         # DfxGeometry.reclaim_dfx_widget can simply show them again.
         self.ui.pushButton_xml.setVisible(False)
+        if getattr(self.ui, 'widget_channel_options', None) is not None:
+            self.ui.widget_channel_options.setVisible(False)
         self.ui.textEdit_channels_xml.setVisible(False)
         self.ui.checkBox_defaultchannels.setVisible(False)
 

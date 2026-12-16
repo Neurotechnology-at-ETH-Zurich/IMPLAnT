@@ -3,14 +3,18 @@ import os
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6 import QtCore
+from PySide6 import QtCore, QtGui
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QVBoxLayout
 
-from trajectory_planning import dxf_contact_picker, neuropixels
+from trajectory_planning import channel_picker, dxf_contact_picker, neuropixels
 from electrode2geometry.python.geometry_core import (
     bend_dxf_probe_geometry, read_electrode_centroids, parse_neuroscope_xml,
     write_kilosort_json, parse_channel_text)
 from trajectory_planning.shank import NEON_COLORS, _make_color_icon
+
+
+_LABEL_FONT = QtGui.QFont()
+_LABEL_FONT.setPointSize(8)
 
 
 def ensure_dfx_plot(widget_dfx):
@@ -58,6 +62,10 @@ class DfxGeometry:
 
         self.dfx_plot = ensure_dfx_plot(self.ui.widget_dfx)
         dxf_contact_picker.install(self.ui)
+        channel_picker.install(self.ui)
+        self._dfx_label_items = []
+        self._dfx_view = None          # 'preview' (a bend run) / 'overview' (committed shanks)
+        self._overview_points = []
 
         self.ui.stackedWidget_dfx.setCurrentIndex(0)
 
@@ -92,6 +100,11 @@ class DfxGeometry:
             (self.ui.pushButton_export.clicked, (self.export_dfx_json,)),
             (self.ui.checkBox_defaultchannels.toggled, (self.update_default_channels,)),
             (self.ui.comboBox_geometry_shanks.currentIndexChanged, (self.select_shank,)),
+            (self.ui.comboBox_xml_group.currentIndexChanged, (self.apply_xml_window,)),
+            (self.ui.spinBox_xml_start.valueChanged, (self.apply_xml_window,)),
+            (self.ui.checkBox_channels_bottom_up.toggled, (self.update_channel_labels,)),
+            (self.ui.checkBox_channel_labels.toggled, (self.update_channel_labels,)),
+            (self.ui.textEdit_channels_xml.textChanged, (self.update_channel_labels,)),
         )
         for signal, slots in connections:
             try:
@@ -113,6 +126,7 @@ class DfxGeometry:
         ROI tags instead)."""
         self._connect_dfx_signals()
         self.ui.pushButton_xml.setVisible(True)
+        self.ui.widget_channel_options.setVisible(True)
         self.ui.textEdit_channels_xml.setVisible(True)
         self.ui.checkBox_defaultchannels.setVisible(True)
 
@@ -203,7 +217,7 @@ class DfxGeometry:
         except Exception:  # noqa: BLE001
             return
         self.dfx_n_contacts = centroids.shape[0]
-        self._fill_default_channel_text(self.dfx_n_contacts)
+        self._refill_channels()
 
     def browse_dfx_xml(self):
         path, _ = QFileDialog.getOpenFileName(
@@ -225,11 +239,7 @@ class DfxGeometry:
         self.dfx_xml_groups = groups
         self.dfx_xml_nchannels = n_channels
         self.ui.pushButton_xml.setText(os.path.basename(path))
-
-        idx = min(self.shank_number, len(groups) - 1)
-        self.ui.textEdit_channels_xml.setPlainText(
-            " ".join(str(int(c)) for c in groups[idx]))
-        self.ui.checkBox_defaultchannels.setChecked(False)
+        self.fill_xml_picker()
 
     def run_dfx_bending(self):
         if not self.dfx_file:
@@ -261,7 +271,7 @@ class DfxGeometry:
 
         self.dfx_result = result
         self.dfx_n_contacts = result["Bent_Stop"].shape[0]
-        self._fill_default_channel_text(self.dfx_n_contacts)
+        self._refill_channels()
         self.draw_dfx_geometry(result)
 
     def _next_default_channel_offset(self):
@@ -278,6 +288,110 @@ class DfxGeometry:
     def _fill_default_channel_text(self, n):
         offset = self._next_default_channel_offset()
         self.ui.textEdit_channels_xml.setPlainText(" ".join(str(offset + i) for i in range(n)))
+
+    def _refill_channels(self):
+        """The contact count is (newly) known: redo the default numbering or
+        the XML window for it. A typed list is left alone."""
+        if self.ui.checkBox_defaultchannels.isChecked():
+            self._fill_default_channel_text(self.dfx_n_contacts)
+        elif self.dfx_xml_groups:
+            self.apply_xml_window()
+
+    # ------------------------------------------------- XML channel window --
+    def fill_xml_picker(self, group=None, start=1):
+        """List the loaded XML's groups in the picker and show this shank's
+        window: by default group N for shank N, from its first channel."""
+        ui = self.ui
+        sources = channel_picker.xml_sources(self.dfx_xml_groups)
+        channel_picker.show_xml_window(ui, bool(sources))
+        ui.comboBox_xml_group.blockSignals(True)
+        ui.spinBox_xml_start.blockSignals(True)
+        ui.comboBox_xml_group.clear()
+        for label, channels in sources:
+            ui.comboBox_xml_group.addItem(label)
+        if sources:
+            if group is None:
+                group = min(self.shank_number, len(self.dfx_xml_groups) - 1)
+            ui.comboBox_xml_group.setCurrentIndex(max(0, min(group, len(sources) - 1)))
+            ui.spinBox_xml_start.setMaximum(10 ** 6)
+            ui.spinBox_xml_start.setValue(start)
+        ui.comboBox_xml_group.blockSignals(False)
+        ui.spinBox_xml_start.blockSignals(False)
+        if sources:
+            self.apply_xml_window()
+
+    def apply_xml_window(self, *_):
+        sources = channel_picker.xml_sources(self.dfx_xml_groups)
+        i = self.ui.comboBox_xml_group.currentIndex()
+        if not sources or i < 0:
+            return
+        channels = sources[i][1]
+        n = self.dfx_n_contacts
+        spin = self.ui.spinBox_xml_start
+        spin.blockSignals(True)
+        spin.setMaximum(max(1, channels.size - (n or 1) + 1))
+        spin.blockSignals(False)
+        picked = channel_picker.window(channels, spin.value() - 1, n)
+        self.ui.checkBox_defaultchannels.blockSignals(True)
+        self.ui.checkBox_defaultchannels.setChecked(False)
+        self.ui.checkBox_defaultchannels.blockSignals(False)
+        self.ui.textEdit_channels_xml.setPlainText(" ".join(str(int(c)) for c in picked))
+
+    def _xml_selection(self):
+        if not self.dfx_xml_groups or self.ui.checkBox_defaultchannels.isChecked():
+            return None
+        return [self.ui.comboBox_xml_group.currentIndex(), self.ui.spinBox_xml_start.value()]
+
+    # ------------------------------------------------------ channel labels --
+    def _contact_xy(self, result):
+        """Contact positions that define reading order: where the contacts
+        end up (Bent_Stop, y up from the tip at 0). A bundle's bending
+        reshuffles the drawing's order, and depth is what the recording
+        (and a Neuroscope group's top-to-bottom listing) goes by."""
+        return np.asarray(result["Bent_Stop"])[:, :2]
+
+    def _pending_channels(self):
+        """Per-contact channel IDs the current text would give the current
+        bend run, or None if they don't fit (no popups: this runs live)."""
+        if self.dfx_result is None:
+            return None
+        try:
+            listed = parse_channel_text(self.ui.textEdit_channels_xml.toPlainText())
+        except Exception:  # noqa: BLE001
+            return None
+        n = self.dfx_result["Bent_Stop"].shape[0]
+        if listed.size != n:
+            return None
+        order = channel_picker.contact_order(
+            self._contact_xy(self.dfx_result), self.ui.checkBox_channels_bottom_up.isChecked())
+        return channel_picker.assign(listed, order)
+
+    def update_channel_labels(self, *_):
+        for item in self._dfx_label_items:
+            if item.scene() is not None:
+                self.dfx_plot.removeItem(item)
+        self._dfx_label_items = []
+        if not self.ui.checkBox_channel_labels.isChecked():
+            return
+        if self._dfx_view == 'preview' and self.dfx_result is not None:
+            channels = self._pending_channels()
+            if channels is None:
+                return
+            pts = self.dfx_result["Bent_Stop"]
+            groups = [(pts[:, 0], pts[:, 1], channels, (0, 220, 0))]
+        elif self._dfx_view == 'overview':
+            groups = self._overview_points
+        else:
+            return
+        if sum(len(g[2]) for g in groups) > channel_picker.MAX_LABELS:
+            return
+        for xs, ys, channels, color in groups:
+            for x, y, c in zip(xs, ys, channels):
+                item = pg.TextItem(str(int(c)), color=color, anchor=(-0.25, 0.5))
+                item.setFont(_LABEL_FONT)
+                item.setPos(float(x), float(y))
+                self.dfx_plot.addItem(item)
+                self._dfx_label_items.append(item)
 
     def update_default_channels(self):
         """Re-fill with the continuous default range when the checkbox is
@@ -303,16 +417,22 @@ class DfxGeometry:
             # shank's own channel group from it is already known, so show
             # that instead of an empty box / the previous shank's leftover
             # default-sequential text.
-            if self.dfx_xml_groups and self.shank_number < len(self.dfx_xml_groups):
-                channels = self.dfx_xml_groups[self.shank_number]
-                self.ui.textEdit_channels_xml.setPlainText(
-                    " ".join(str(int(c)) for c in channels))
+            if self.dfx_xml_groups:
                 self.ui.checkBox_defaultchannels.setChecked(False)
+                self.fill_xml_picker()
             else:
                 self.ui.textEdit_channels_xml.clear()
                 self.ui.checkBox_defaultchannels.setChecked(True)
         else:
-            channels = data["channels"]
+            # as listed (assignment order), not per contact row
+            channels = np.asarray(data.get("channel_list", data["channels"]))
+            reverse = self.ui.checkBox_channels_bottom_up
+            reverse.blockSignals(True)
+            reverse.setChecked(data.get("channel_order") == "bottom_up")
+            reverse.blockSignals(False)
+            sel = data.get("xml_selection")
+            if self.dfx_xml_groups:       # show the window this shank was given
+                self.fill_xml_picker(*(int(v) for v in sel) if sel else ())
             self.ui.textEdit_channels_xml.setPlainText(
                 " ".join(str(int(c)) for c in channels))
             offset = self._next_default_channel_offset()
@@ -397,8 +517,14 @@ class DfxGeometry:
                 f"Channel(s) {sorted(overlap)} are already used by another shank.")
             return
 
+        bottom_up = self.ui.checkBox_channels_bottom_up.isChecked()
+        listed = np.asarray(channels)
+        order = channel_picker.contact_order(self._contact_xy(self.dfx_result), bottom_up)
+        channels = channel_picker.assign(listed, order)     # per geometry row
         self.dfx_shank_data[self.shank_number] = {
             "geometry": geometry.copy(), "channels": channels,
+            "channel_list": listed, "channel_order": "bottom_up" if bottom_up else "top_down",
+            "xml_selection": self._xml_selection(),
             "dxf_file": self.dfx_file, "dxf_layer": dxf_contact_picker.selected(self.ui),
             "dxf_region": dxf_contact_picker.region(self.ui),
             "dxf_fiber_layer": dxf_contact_picker.fiber_layer(self.ui),
@@ -455,6 +581,9 @@ class DfxGeometry:
                            pen=None, symbol="o", symbolBrush=(0, 220, 0),
                            symbolSize=6)
 
+        self._dfx_label_items = []
+        self._dfx_view = 'preview'
+        self.update_channel_labels()
         self._fit_and_limit_view()
 
     def draw_dfx_probe_overview(self):
@@ -464,6 +593,7 @@ class DfxGeometry:
         geometry is untouched) so overlapping/bundled shanks can still be
         told apart and compared side-by-side."""
         self.dfx_plot.clear()
+        self._overview_points = []
         shank_order = sorted(self.dfx_shank_data)
         all_x = np.concatenate(
             [self.dfx_shank_data[s]["geometry"][:, 0] for s in shank_order])
@@ -484,7 +614,12 @@ class DfxGeometry:
             self.dfx_plot.plot(geometry[:, 0] + x_offset, geometry[:, 1], pen=None,
                                symbol="o", symbolBrush=color, symbolSize=8,
                                name=f"Shank {shank_idx + 1}")
+            self._overview_points.append((geometry[:, 0] + x_offset, geometry[:, 1],
+                                          self.dfx_shank_data[shank_idx]["channels"], color))
 
+        self._dfx_label_items = []
+        self._dfx_view = 'overview'
+        self.update_channel_labels()
         self._fit_and_limit_view()
 
     def _fit_and_limit_view(self):
