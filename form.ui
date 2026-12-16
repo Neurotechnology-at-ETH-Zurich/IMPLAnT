@@ -1533,9 +1533,6 @@ background-color: #25272b;
                 <height>16777215</height>
                </size>
               </property>
-              <property name="toolTip">
-               <string>This dataset's coronal/sagittal/axial panels, each with its own timepoint, contrast, and cursor controls.</string>
-              </property>
               <layout class="QGridLayout" name="gridLayout_7" rowstretch="1" columnstretch="0">
 <property name="leftMargin"><number>0</number></property>
 <property name="topMargin"><number>0</number></property>
@@ -7026,9 +7023,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
             </item>
             <item row="2" column="1" colspan="4">
              <widget class="QGroupBox" name="groupBox_data1">
-              <property name="toolTip">
-               <string>This dataset's coronal/sagittal/axial panels, each with its own timepoint, contrast, and cursor controls.</string>
-              </property>
               <property name="title">
                <string>View</string>
               </property>

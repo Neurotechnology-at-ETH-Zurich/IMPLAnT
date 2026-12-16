@@ -285,6 +285,23 @@ class Measurement:
             self.measurement_table.removeRow(index)
         renderer.GetRenderWindow().Render()
 
+    def cancel_in_progress(self):
+        """Drop a half-drawn line (first point placed, second not yet).
+        True if there was one."""
+        if self.start_voxel is None:
+            return False
+        renderer = self.measurement_renderer.get(self.current_view_name)
+        if renderer is not None:
+            for a in (self.temp_line_actor, self.temp_text_actor):
+                if a is not None:
+                    renderer.RemoveActor(a)
+            renderer.GetRenderWindow().Render()
+        self.temp_line_actor = self.temp_text_actor = None
+        self.start_voxel = self.end_voxel = None
+        if hasattr(self, 'end_voxel_temp'):
+            del self.end_voxel_temp
+        return True
+
     def clear_all(self):
         """Remove every measurement (and one in progress) from the views."""
         while self.measurement_lines:

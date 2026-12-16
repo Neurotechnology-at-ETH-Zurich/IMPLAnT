@@ -392,7 +392,7 @@ class CustomSlice:
             tool = getattr(self.tp, 'measure_tool', None)
             if tool is not None and tool.button.isChecked():
                 tool.set_on(False)
-            measure_tool.attach(self.tp, self.lines[kind])
+            measure_tool.attach(self.tp, self.lines[kind], on_escape=lambda: self.set_drawing(False))
         elif self.drawing is not None:
             measure_tool.detach(self.tp)
         self.drawing = kind

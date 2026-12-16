@@ -172,6 +172,10 @@ def _to_tools_row(mw, win):
         widget.setFont(font)
 
     host = u.vtkWidget_vis3D
+    # the dock's 500 px minimum is wider than the grid cell: the view's
+    # right side, with this strip on it, was cut off
+    saved['host_min'] = host.minimumSize()
+    host.setMinimumSize(120, 120)
     strip = QWidget(host)
     strip.setObjectName('widget_view3dTools')
     strip.setAttribute(Qt.WA_NativeWindow)
@@ -200,6 +204,7 @@ def _to_tools_row(mw, win):
             btn.setText(_TOOL_TEXT[name])
         row.addWidget(btn)
     col.addLayout(row)
+    col.addLayout(_brain_opacity_row(win))
     for i in range(nav_box.count()):
         w = nav_box.itemAt(i).widget()
         if w is None:
@@ -234,6 +239,37 @@ def _to_tools_row(mw, win):
     place()
 
 
+def _brain_opacity_row(win):
+    """'Brain' slider: the brain surface from see-through to solid. It
+    lives in the strip, so release() deletes it with the strip."""
+    from PySide6.QtWidgets import QHBoxLayout, QSlider
+    row = QHBoxLayout()
+    row.setSpacing(4)
+    label = QLabel("Brain")
+    font = label.font(); font.setPointSize(_TOOL_FONT_PT); label.setFont(font)
+    value = QLabel()
+    value.setFont(font)
+    value.setFixedWidth(32)
+    slider = QSlider(Qt.Horizontal)
+    slider.setRange(0, 100)
+    slider.setFixedHeight(18)
+    slider.setToolTip("Brain surface opacity: drag right to make it solid")
+    slider.setValue(int(round(getattr(win, 'opacityBackground', 0.5) * 100)))
+    value.setText(f"{slider.value()}%")
+
+    def changed(v):
+        value.setText(f"{v}%")
+        if hasattr(win, 'set_brain_opacity'):
+            win.set_brain_opacity(v / 100)
+
+    slider.valueChanged.connect(changed)
+    row.addWidget(label)
+    row.addWidget(slider, 1)
+    row.addWidget(value)
+    win._brain_opacity_slider = slider
+    return row
+
+
 def _apply_tools_visible(win):
     win._update_axis_arm_ui()  # step buttons: only once an axis is armed
 
@@ -264,6 +300,8 @@ def _from_tools_row(win):
     layout.addWidget(u.frame_axisNav_vis3D, *pos)
     for name in _TOOLS:
         getattr(u, name).show()
+    if 'host_min' in saved:
+        u.vtkWidget_vis3D.setMinimumSize(saved['host_min'])
     bar = getattr(win, '_tools_bar', None)
     if bar is not None:
         bar.setParent(None)

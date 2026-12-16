@@ -206,6 +206,30 @@ class TrajectoryPlanning3DWindow(QDockWidget):
         self._camera_reset_pending = False
         self.reset_view()
 
+    def set_brain_opacity(self, opacity):
+        """Brain surface opacity, 0..1. Translucent, it keeps its MRI
+        intensity colouring and only its back half is drawn (front faces
+        culled) so the shanks inside stay visible. At 100% it becomes a
+        solid surface in one tissue colour: the intensity sampled on the
+        brain's edge is dark, so coloured by it a solid brain renders
+        nearly black."""
+        self.opacityBackground = float(opacity)
+        actor = self.background_actor
+        if actor is None:
+            return
+        prop = actor.GetProperty()
+        prop.SetOpacity(self.opacityBackground)
+        solid = self.opacityBackground >= 0.995
+        prop.SetFrontfaceCulling(not solid)
+        actor.GetMapper().SetScalarVisibility(not solid)
+        if solid:
+            prop.SetColor(0.86, 0.83, 0.80)
+            prop.SetAmbient(0.2); prop.SetDiffuse(0.8)
+            prop.SetSpecular(0.15); prop.SetSpecularPower(20)
+        else:
+            prop.SetAmbient(0.0); prop.SetDiffuse(1.0); prop.SetSpecular(0.0)
+        self._render_if_visible()
+
     def reset_view(self):
         """Home: frame the brain itself. Plain reset_camera() fits every
         actor, the bregma-lambda reference planes included, which left the
@@ -849,6 +873,7 @@ class TrajectoryPlanning3DWindow(QDockWidget):
             self.background_actor = self.plotter.add_mesh(
                 result['smoothed'], scalars='intensity', cmap='gray', clim=result['clim'],
                 show_scalar_bar=False, **mesh_kwargs)
+            self.set_brain_opacity(self.opacityBackground)   # the user's choice, if any
             # the background shell can change the scene's overall bounds
             # substantially -- reframe now that it has actually arrived,
             # instead of leaving whatever framing _maybe_reset_camera
