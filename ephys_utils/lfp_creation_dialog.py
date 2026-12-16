@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 from ephys.ephysrecording import EphysRecording
 from gui_utils.busy_overlay import BusyOverlay
 from gui_utils.busy_worker import BusyWorker, show_worker_error
+from subject_db import app as subject_db_app
 from gui_utils.subprocess_worker import run_json_subprocess
 
 _DS_FACTOR = 10          # downsample factor is always 10 (e.g. 20 kHz -> 2 kHz)
@@ -151,6 +152,7 @@ class LFPCreationDialog(QDialog):
         self._lfp_overlay.show()
 
         self._lfp_worker = BusyWorker(work, self.MW)
+        subject_db_app.track(self.MW, self._lfp_worker, 'lfp_creation')
         self._lfp_worker.progress.connect(self._on_lfp_progress, Qt.QueuedConnection)
         self._lfp_worker.done.connect(on_done)
         self._lfp_worker.failed.connect(on_failed)

@@ -24,6 +24,7 @@ from ephys_utils.theta_phase_reversal_widget import ThetaPhaseReversalWidget
 from ephys_utils import theta_detection
 from gui_utils.busy_overlay import BusyOverlay
 from gui_utils.busy_worker import BusyWorker, show_worker_error, run_off_thread, stop_worker
+from subject_db import app as subject_db_app
 from gui_utils.subprocess_worker import run_json_subprocess
 import pyqtgraph as pg
 from PySide6.QtWidgets import QApplication
@@ -874,6 +875,7 @@ class InitEphys:
         overlay.show()
 
         self._ripple_worker = BusyWorker(work, self.MW)
+        subject_db_app.track(self.MW, self._ripple_worker, 'ripple_detection')
         self._ripple_worker.done.connect(on_done)
         self._ripple_worker.failed.connect(on_failed)
         self._ripple_worker.start()
@@ -1219,6 +1221,7 @@ class InitEphys:
         overlay.show()
 
         self._theta_worker = BusyWorker(work, self.MW)
+        subject_db_app.track(self.MW, self._theta_worker, 'theta_detection')
         self._theta_worker.done.connect(on_done)
         self._theta_worker.failed.connect(on_failed)
         self._theta_worker.start()
@@ -1442,6 +1445,7 @@ class InitEphys:
         overlay.show()
 
         self._spike_sorting_worker = BusyWorker(work, self.MW)
+        subject_db_app.track(self.MW, self._spike_sorting_worker, 'spike_sorting_load')
         self._spike_sorting_worker.done.connect(on_done)
         self._spike_sorting_worker.failed.connect(on_failed)
         self._spike_sorting_worker.start()
@@ -1508,6 +1512,7 @@ class InitEphys:
         overlay.show()
 
         self._clustering_worker = BusyWorker(work, self.MW)
+        subject_db_app.track(self.MW, self._clustering_worker, 'hierarchical_clustering')
         self._clustering_worker.done.connect(on_done)
         self._clustering_worker.failed.connect(on_failed)
         self._clustering_worker.start()

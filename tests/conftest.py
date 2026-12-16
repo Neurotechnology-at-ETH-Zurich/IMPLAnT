@@ -70,3 +70,14 @@ def _isolated_claude_link(monkeypatch, tmp_path):
     link = server._server   # only one a test created; get_server() would make one
     if link is not None and link.running:
         link.stop()
+
+
+@pytest.fixture(autouse=True)
+def _isolated_subject_db(monkeypatch, tmp_path):
+    """Keep tests off the user's real subject database (~/.implant/
+    implant.db): every test gets its own empty one."""
+    from subject_db import app as subject_db_app
+    monkeypatch.setenv('IMPLANT_DB', str(tmp_path / 'implant-test.db'))
+    subject_db_app.reset()
+    yield
+    subject_db_app.reset()

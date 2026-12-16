@@ -11,6 +11,7 @@ from gui_utils.paintbrush_gui import PaintbrushGUI
 from gui_utils.segmentation_gui import SegmentationGUI
 from gui_utils.busy_overlay import BusyOverlay
 from gui_utils.busy_worker import BusyWorker, show_worker_error
+from subject_db import app as subject_db_app
 from gui_utils.subprocess_worker import run_json_subprocess
 from PySide6.QtGui import QColor
 # This Python file uses the following encoding: utf-8
@@ -450,6 +451,7 @@ class ButtonsGUI_Structural:
         overlay.show()
 
         self._resample100_worker = BusyWorker(work, self.MW)
+        subject_db_app.track(self.MW, self._resample100_worker, 'resample_100um')
         self._resample100_worker.done.connect(on_done)
         self._resample100_worker.failed.connect(on_failed)
         self._resample100_worker.start()
@@ -500,6 +502,7 @@ class ButtonsGUI_Structural:
         overlay.show()
 
         self._resample25_worker = BusyWorker(work, self.MW)
+        subject_db_app.track(self.MW, self._resample25_worker, 'resample_25um')
         self._resample25_worker.done.connect(on_done)
         self._resample25_worker.failed.connect(on_failed)
         self._resample25_worker.start()
@@ -614,6 +617,7 @@ class ButtonsGUI_Structural:
         overlay.show()
 
         self._reg_worker = BusyWorker(work, self.MW)
+        subject_db_app.track(self.MW, self._reg_worker, 'structural_registration')
         self._reg_worker.done.connect(on_done)
         self._reg_worker.failed.connect(overlay.close)
         self._reg_worker.failed.connect(self._on_registration_failed)

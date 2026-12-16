@@ -119,6 +119,7 @@ class ShankRendering:
 
         if self.tp3d_window is not None:
             self.tp3d_window.refresh_shanks()
+        from trajectory_planning import plan_state; plan_state.schedule_save(self)  # subject DB autosave
 
 
 
@@ -275,6 +276,7 @@ class ShankRendering:
             self.label_actor[self.shank_number][view_name].GetCaptionTextProperty().SetColor(*vtk_color)
         self.update_shank_icon(self.shank_number)
         self.render()
+        from trajectory_planning import plan_state; plan_state.schedule_save(self)  # subject DB autosave
         if hasattr(self, 'Vis3D'):
             self.Vis3D.refresh_clipped_views(self.shank_number)
         # both colour shanks from self.shank_colors at draw time, not

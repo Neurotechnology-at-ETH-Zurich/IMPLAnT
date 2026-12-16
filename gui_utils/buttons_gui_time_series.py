@@ -19,6 +19,7 @@ from ephys.visualisation3D import Visualisation3D
 import time
 from gui_utils.busy_overlay import BusyOverlay
 from gui_utils.busy_worker import BusyWorker, show_worker_error
+from subject_db import app as subject_db_app
 from gui_utils.subprocess_worker import run_json_subprocess
 from PySide6.QtGui import QKeySequence, QShortcut
 
@@ -764,6 +765,7 @@ class ButtonsGUI_TimeSeries:
             show_worker_error(self.MW, "Gaussian analysis failed", tb)
 
         self._gaussian_worker = BusyWorker(work, self.MW)
+        subject_db_app.track(self.MW, self._gaussian_worker, 'gaussian_analysis')
         self._gaussian_worker.done.connect(on_done)
         self._gaussian_worker.failed.connect(on_failed)
         self._gaussian_worker.start()

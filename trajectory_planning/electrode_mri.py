@@ -399,6 +399,7 @@ class ElecGeometryMri(ElecGeometry):
             self.shank_sidebar.refresh()
         if self.tp3d_window is not None:
             self.tp3d_window.refresh_shanks()
+        from trajectory_planning import plan_state; plan_state.schedule_save(self)  # subject DB autosave
 
     def check_shank_intersections(self):
         spacing = np.array(self.movingImg_resampled.GetSpacing())

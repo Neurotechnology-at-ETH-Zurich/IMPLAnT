@@ -125,6 +125,8 @@ class Rendering:
         self.render()
 
     def draw_point(self,point,color,label,radius=0.1):
+        if label in ('bregma', 'lambda') and hasattr(self, 'shank_constraint'):
+            from trajectory_planning import plan_state; plan_state.schedule_save(self)  # subject DB autosave
         spacing = self.LoadMRI.volumes[0].spacing
         shape = self.LoadMRI.volumes[0].slices[0].shape
         point = point[::-1]  # xyz -> zyx once before loop

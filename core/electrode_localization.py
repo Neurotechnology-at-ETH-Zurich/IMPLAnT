@@ -26,6 +26,7 @@ from gui_utils.intensity_table import IntensityTable
 from gui_utils.busy_overlay import BusyOverlay
 from trajectory_planning.mri_label_overlay import parse_itk_snap_label_file, build_discrete_label_lut
 from gui_utils.busy_worker import BusyWorker, show_worker_error
+from subject_db import app as subject_db_app
 
 
 def process_in_parallel(args):
@@ -263,6 +264,7 @@ class ElectrodeLoc:
                 show_worker_error(self.MW, "Electrode localisation failed", tb)
 
             self._localisation_worker = BusyWorker(work, self.MW)
+            subject_db_app.track(self.MW, self._localisation_worker, 'electrode_localization')
             self._localisation_worker.done.connect(on_worker_done)
             self._localisation_worker.failed.connect(on_worker_failed)
             self._localisation_worker.start()

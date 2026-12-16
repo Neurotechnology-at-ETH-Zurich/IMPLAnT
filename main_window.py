@@ -35,6 +35,7 @@ from PySide6.QtWidgets import QMessageBox
 from PySide6.QtWidgets import QFileDialog, QDockWidget
 import SimpleITK as sitk
 from gui_utils.busy_overlay import BusyOverlay
+from subject_db import app as subject_db_app
 from PySide6 import QtWidgets
 from ephys.init_ephys import InitEphys
 from ephys.ui_dock_ephys import Ui_Dock_ephys
@@ -330,6 +331,13 @@ class MainWindow(QMainWindow):
         # its own; trajectory planning and the ephys 3D view instead get
         # their own live in-view switchers (TpRegistration.reload_atlas_view,
         # Visualisation3D.reload_atlas_view in ephys/visualisation3D.py).
+        # the subject database (subject_db/): subjects, experiment types,
+        # where their data is, sessions to resume, operations run
+        self.ui.actionSubjects = self.register_menu_action(
+            self.ui.menuGUI, "Subjects & Sessions…",
+            triggered=self.show_subjects,
+            before=self.ui.actionLoad_Prev_Session,
+        )
         self.ui.actionAtlas = self.register_menu_action(
             self.ui.menuGUI, "Atlas…",
             triggered=self.show_atlas_selector,
@@ -374,6 +382,10 @@ class MainWindow(QMainWindow):
         from trajectory_planning_3d import embed
         from gui_utils import layer_strip
         embed.install(self)
+        # trajectory plans autosave to the subject database; reopening the
+        # MRI offers to continue the saved plan
+        from trajectory_planning import plan_state
+        plan_state.install(self)
         layer_strip.install(self)
         # arrange the four views by the images' shapes (gui_utils/view_layout.py)
         from gui_utils import view_layout
@@ -574,6 +586,8 @@ class MainWindow(QMainWindow):
         state[kind] = history[-self._SESSION_HISTORY_LIMIT:]
         with open(_session_state_path, 'w') as f:
             _json.dump(state, f, indent=2)
+        # the subject database keeps all of them, by subject (subject_db/)
+        subject_db_app.record_session(self, kind, entry)
 
     # kind -> the method that opens a brand-new file/session of that kind
     # (used by the per-tab pickers' "Load New File..." button)
@@ -595,6 +609,10 @@ class MainWindow(QMainWindow):
          'trajectory': self.initialize_trajectory_planning,
          'overlay': self.add_another_file,
          'surgery': self.initialize_surgery}[kind]()
+
+    def show_subjects(self):
+        from subject_db import subjects_dialog
+        subjects_dialog.show(self)
 
     def show_atlas_selector(self):
         atlas_switch.show_atlas_selector(self)
@@ -686,6 +704,7 @@ class MainWindow(QMainWindow):
         self._restore_session_entry(kind, entry)
 
     def _restore_session_entry(self, kind, entry):
+        subject_db_app.touch_session(self, kind, entry)
         # Same reasoning as _open_new_session above: close lingering tool
         # docks and free the previous workflow's heavy state whenever
         # restoring any kind of session except 'overlay'.
@@ -1133,6 +1152,11 @@ class MainWindow(QMainWindow):
         QApplication.processEvents()
 
         self.worker = BusyWorker(work_init, self)
+        subject_db_app.track(self, self.worker, 'samri_fetch',
+                             params={k: samri_input.get(k) for k in ('animal_id', 'raw_base_samri',
+                                                                     'bids_flag', 'exclude_existing')
+                                     if isinstance(samri_input, dict)},
+                             subject=samri_input.get('animal_id') if isinstance(samri_input, dict) else None)
         self.worker.done.connect(lambda: logging.info("Ready for Biascorrection or Registration"))
         self.worker.done.connect(self._on_bruker2bids_done)
         self.worker.done.connect(overlay.close)
@@ -1303,6 +1327,9 @@ class MainWindow(QMainWindow):
                     msg_box.exec()
 
             self.worker = BusyWorker(work_registration, self)
+            subject_db_app.track(
+                self, self.worker, 'atlas_registration', params=samri_input,
+                subject=self.Samri.animal_id)
             overlay = BusyOverlay(self, message="Registering, please wait…", cancellable=True)
             overlay.setGeometry(self.rect())
             overlay.raise_()
@@ -1348,6 +1375,8 @@ class MainWindow(QMainWindow):
                 msg_box.exec()
 
             self.worker = BusyWorker(work_bias, self)
+            subject_db_app.track(self, self.worker, 'bias_correction', params=samri_input,
+                                 subject=self.Samri.animal_id)
             self.worker.done.connect(overlay.close)
             self.worker.done.connect(self._on_biascorrection_done)
             self.worker.failed.connect(overlay.close)
@@ -1410,6 +1439,14 @@ class MainWindow(QMainWindow):
             f"/ses-{samri_input['working_session'][0]}/registration/output_Composite.h5"
         )
         success = os.path.exists(transform_path) and os.path.getsize(transform_path) > 0
+        if success:
+            # index the copy in DATA/sub-<id> (_copy_sub_to_data): that's the
+            # one trajectory planning and localisation read later
+            subject_db_app.add_file(
+                self, os.path.join(self.Samri.data_base, f'sub-{self.Samri.animal_id}',
+                                   f"ses-{samri_input['working_session'][0]}", 'registration',
+                                   'output_Composite.h5'),
+                'registration_transform', subject=self.Samri.animal_id)
 
         verify_overlay.close()
 
@@ -1568,6 +1605,12 @@ class MainWindow(QMainWindow):
             show_worker_error(self, "Trajectory planning setup failed", tb)
 
         self._traj_resample_worker = BusyWorker(work, self)
+        subject_db_app.track(
+            self, self._traj_resample_worker, 'trajectory_setup',
+            params={'mri': data[0], 'another': data[1], 'spacing_mm': data[2],
+                    'atlas_id': data[3], 'atlas_space': data[4], 'transform': transformPath},
+            outputs=lambda: [(result.get('resampled_path'), 'mri_derived')]
+            if result.get('resampled_path') != data[0] else [])
         self._traj_resample_worker.done.connect(on_done)
         self._traj_resample_worker.failed.connect(on_failed)
         self._traj_resample_worker.start()

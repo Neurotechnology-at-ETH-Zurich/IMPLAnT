@@ -50,6 +50,8 @@ class CoordTransform:
         prompt too (get_shank_line(None), the same call ask_paint_
         forbidden_areas' own "No, continue" button makes) -- there's no
         real skull surface in this mode to justify either manual step."""
+        if getattr(self, '_plan_restore_pending', False):
+            return  # plan_state is asking whether to continue a saved plan instead
         self.coords_bregma = list(self.movingidx_bregma)
         self.coords_lambda = list(self.movingidx_lambda)
         self.set_value(self.coords_bregma.copy(), self.ui.spinBox_tp_bregma_x, self.ui.spinBox_tp_bregma_y, self.ui.spinBox_tp_bregma_z)

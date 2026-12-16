@@ -346,6 +346,11 @@ class FileOutput(QtWidgets.QDialog):
             return
         pages[0].save(path, save_all=True, append_images=pages[1:])
         self._attach_reload_data(path, summary)
+        # the subject database keeps the plan itself (queryable: which
+        # shanks targeted what, per subject) next to the PDF it went into
+        from subject_db import app as subject_db_app
+        subject_db_app.start_operation(self.MW, 'trajectory_plan_saved', params=summary).done(
+            outputs=[(path, 'trajectory_plan')])
         self.accept()
 
     def _attach_reload_data(self, path, summary):

@@ -21,7 +21,7 @@ import glob
 import html
 import os
 
-from PySide6.QtWidgets import QFileDialog, QFrame, QLineEdit, QMessageBox, QPushButton, QScrollArea, QSizePolicy
+from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLineEdit, QMessageBox, QPushButton, QScrollArea, QSizePolicy
 
 import paths_config
 from gui_utils import theme
@@ -157,6 +157,18 @@ class HomePage:
         ui.verticalLayout_overview.removeWidget(ui.label_overview)
         scroll.setWidget(ui.label_overview)
         ui.verticalLayout_overview.addWidget(scroll)
+        # the subject database: every subject, its experiments, data,
+        # sessions to resume and what was run on it (subject_db/)
+        subjects_row = QHBoxLayout()
+        subjects_row.addStretch(1)
+        self.button_subjects = QPushButton("Subjects && Sessions…")
+        self.button_subjects.setObjectName('pushButton_subjects')
+        self.button_subjects.setMinimumHeight(40)
+        self.button_subjects.setToolTip("All subjects: experiment types, where their data is, "
+                                        "sessions to resume, and what IMPLAnT ran on them")
+        self.button_subjects.clicked.connect(mw.show_subjects)
+        subjects_row.addWidget(self.button_subjects)
+        ui.verticalLayout_overview.insertLayout(0, subjects_row)
         ui.groupBox_overview.setMinimumHeight(150)
         # "Control IMPLAnT from Claude": on/off + setup instructions
         # (claude_link/home_box.py), between the top row and the overview

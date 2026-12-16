@@ -677,6 +677,7 @@ class RenderingMri(Rendering):
 
         self.coronal_misalignment_deg = value
         self.update_misalignment_guide_line()
+        from trajectory_planning import plan_state; plan_state.schedule_save(self)  # subject DB autosave
         if hasattr(self, 'atlas_bregma_coords'):
             self.update_shank_angle_display()
         mode = self.shank_constraint.get(self.shank_number)
