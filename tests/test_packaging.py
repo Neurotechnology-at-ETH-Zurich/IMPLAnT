@@ -44,3 +44,12 @@ def test_installer_version_labels():
     import build
     assert build.numeric_version('1.2.3-4-gabc123-dirty') == '1.2.3'
     assert build.numeric_version('25c2ffa') == '0.0.0'
+
+
+def test_windowed_build_gets_std_streams(monkeypatch):
+    import worker_dispatch
+    monkeypatch.setattr(sys, 'stdout', None)
+    monkeypatch.setattr(sys, 'stderr', None)
+    worker_dispatch._ensure_std_streams()
+    assert sys.stdout is not None and sys.stderr is not None
+    sys.stderr.write('ignored')     # writable, goes to the null device

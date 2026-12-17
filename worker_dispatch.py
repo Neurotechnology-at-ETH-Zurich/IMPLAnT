@@ -22,7 +22,18 @@ import os
 import sys
 
 
+def _ensure_std_streams():
+    """A windowed (no console) Windows build starts with sys.stdout and
+    sys.stderr set to None; libraries that write or check them then fail
+    (nipype refuses to import: "sys.stderr is None", which breaks SAMRI).
+    Point the missing ones at the null device."""
+    for name in ('stdout', 'stderr'):
+        if getattr(sys, name) is None:
+            setattr(sys, name, open(os.devnull, 'w', encoding='utf-8'))
+
+
 def maybe_run_worker_and_exit():
+    _ensure_std_streams()
     # Packaged-build check (packaging/build.py, CI): load the heavy stacks
     # and run the bundled ANTs once, then exit -- no window.
     if len(sys.argv) > 1 and sys.argv[1] == '--self-test':

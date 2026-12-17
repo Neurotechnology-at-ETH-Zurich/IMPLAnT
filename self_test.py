@@ -93,8 +93,12 @@ def main(argv=None):
             warnings.append(name)
 
     from paths_config import _paths, _data_dir, get_ffprobe_path
-    from samri.samri_main import _resolve_ants_bin
-    ants_bin = _resolve_ants_bin(_paths['ants_bin'])
+    if 'samri.samri_main' in failures:
+        ants_bin = os.path.join(getattr(sys, '_MEIPASS', ''), _paths['ants_bin'])
+    else:
+        from samri.samri_main import _resolve_ants_bin
+        ants_bin = _resolve_ants_bin(_paths['ants_bin'])
+    print(f"     ANTs folder: {ants_bin}")
     suffix = '.exe' if os.name == 'nt' else ''
     for tool in ANTS_TOOLS:
         path = os.path.join(ants_bin, tool + suffix)
