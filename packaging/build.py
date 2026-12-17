@@ -82,10 +82,13 @@ def self_test():
     report = os.path.join(DIST, 'self-test.txt')
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen',
                IMPLANT_DATA_DIR=os.path.join(DIST, 'self-test-data'))
-    result = subprocess.run([app_executable(), '--self-test', report], env=env, timeout=1800)
+    try:
+        code = subprocess.run([app_executable(), '--self-test', report], env=env, timeout=900).returncode
+    except subprocess.TimeoutExpired:
+        code = 'timeout'
     if os.path.exists(report):
         print(open(report, encoding='utf-8').read())
-    if result.returncode != 0:
+    if code != 0:
         sys.exit("The packaged app failed its self-test (report above).")
     shutil.rmtree(os.path.join(DIST, 'self-test-data'), ignore_errors=True)
 

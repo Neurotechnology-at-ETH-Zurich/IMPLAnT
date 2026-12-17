@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=IMPLAnT
+Comment=MRI-guided electrode implant planning, localisation and electrophysiology
+Exec=@EXEC@
+Icon=implant
+Terminal=false
+Categories=Science;MedicalSoftware;Education;

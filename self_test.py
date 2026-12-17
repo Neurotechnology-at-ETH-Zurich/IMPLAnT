@@ -6,6 +6,7 @@ does, runs the bundled ANTs tools and ffprobe once, and reports. Exits 0 if
 everything required works. Run by packaging/build.py after every build and
 by the CI workflow on each platform; also handy on a user's machine.
 """
+import faulthandler
 import importlib
 import os
 import subprocess
@@ -50,12 +51,15 @@ def _run(path, *args):
     return f"exit {r.returncode}: {out.strip()[:200]}"
 
 
-_LINES = []
+_REPORT = None        # the report file, written line by line
+HANG_SECONDS = 600    # dump every thread's stack to the report, then exit
 
 
-def print(*parts):  # noqa: A001 -- also kept for the report file
+def print(*parts):  # noqa: A001 -- also goes to the report file
     line = ' '.join(str(p) for p in parts)
-    _LINES.append(line)
+    if _REPORT is not None:
+        _REPORT.write(line + '\n')
+        _REPORT.flush()
     if sys.stdout is not None:      # a windowed Windows build has no console
         sys.stdout.write(line + '\n')
         sys.stdout.flush()
@@ -64,15 +68,25 @@ def print(*parts):  # noqa: A001 -- also kept for the report file
 def main(argv=None):
     """argv: [report_file] -- also write the report there (a windowed
     Windows build has no console to print to)."""
+    global _REPORT
     argv = sys.argv[2:] if argv is None else argv
     os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+    if argv:
+        # line by line, so a run that hangs or crashes still shows how far
+        # it got; the watchdog writes where it is stuck and exits
+        _REPORT = open(argv[0], 'w', encoding='utf-8')
+        faulthandler.enable(file=_REPORT)
+        faulthandler.dump_traceback_later(HANG_SECONDS, exit=True, file=_REPORT)
+    print(f"self-test: {sys.executable} ({sys.platform})")
     failures, warnings = [], []
     for name in REQUIRED_MODULES:
+        print(f"     importing {name} ...")
         err = _check_import(name)
         print(f"{'ok  ' if err is None else 'FAIL'} import {name}" + (f"  ({err})" if err else ''))
         if err:
             failures.append(name)
     for name in OPTIONAL_MODULES:
+        print(f"     importing {name} ...")
         err = _check_import(name)
         print(f"{'ok  ' if err is None else 'warn'} import {name}" + (f"  ({err})" if err else ''))
         if err:
@@ -84,6 +98,7 @@ def main(argv=None):
     suffix = '.exe' if os.name == 'nt' else ''
     for tool in ANTS_TOOLS:
         path = os.path.join(ants_bin, tool + suffix)
+        print(f"     running {tool} ...")
         err = _run(path, '--help') if os.path.isfile(path) else f"missing: {path}"
         print(f"{'ok  ' if err is None else 'FAIL'} {tool}" + (f"  ({err})" if err else ''))
         if err:
@@ -96,9 +111,9 @@ def main(argv=None):
 
     print(f"data folder: {_data_dir}")
     print(f"self-test: {len(failures)} failed, {len(warnings)} warnings")
-    if argv:
-        with open(argv[0], 'w', encoding='utf-8') as fh:
-            fh.write('\n'.join(_LINES) + '\n')
+    if _REPORT is not None:
+        faulthandler.cancel_dump_traceback_later()
+        _REPORT.close()
     return 1 if failures else 0
 
 
